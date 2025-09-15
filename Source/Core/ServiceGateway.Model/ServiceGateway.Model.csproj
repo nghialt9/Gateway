@@ -1,0 +1,68 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{78759CE0-FBC1-4388-8FB6-D10C7CBCA9B6}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>ServiceGateway.Model</RootNamespace>
+    <AssemblyName>ServiceGateway.Model</AssemblyName>
+    <TargetFrameworkVersion>v4.7</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <TargetFrameworkProfile />
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Enum\CultureEnum.cs" />
+    <Compile Include="Models\MonitorMessageData.cs" />
+    <Compile Include="Models\MonitorData.cs" />
+    <Compile Include="Models\RequestData.cs" />
+    <Compile Include="Models\ResourceLanguageData.cs" />
+    <Compile Include="Models\ResponseData.cs" />
+    <Compile Include="Enum\CharacterEnum.cs" />
+    <Compile Include="Enum\ConnectionEnum.cs" />
+    <Compile Include="Enum\ContentEnum.cs" />
+    <Compile Include="Enum\CurrencyEnum.cs" />
+    <Compile Include="Enum\FieldEnum.cs" />
+    <Compile Include="Enum\FileExtensionEnum.cs" />
+    <Compile Include="Enum\HttpMethodEnum.cs" />
+    <Compile Include="Enum\LogTagEnum.cs" />
+    <Compile Include="Enum\MessageQueueEnum.cs" />
+    <Compile Include="Enum\PatternEnum.cs" />
+    <Compile Include="Enum\ResourceEnum.cs" />
+    <Compile Include="Enum\ResponseEnum.cs" />
+    <Compile Include="Enum\SettingEnum.cs" />
+    <Compile Include="Enum\UnitEnum.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+  </ItemGroup>
+  <ItemGroup />
+  <ItemGroup>
+    <Reference Include="ServiceStack.Interfaces">
+      <HintPath>..\..\..\library\ServiceStack.Interfaces.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Runtime.Serialization" />
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <PropertyGroup>
+    <PostBuildEvent>
+    </PostBuildEvent>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,53 @@
+<operation>
+  <oper_type>OPTP1500</oper_type>
+  <msg_type>MSGTPRES</msg_type>
+  <sttl_type>STTT0010</sttl_type>
+  <host_date>{0}</host_date>
+  <oper_amount>
+	 <amount_value>{1}</amount_value>
+	 <currency>704</currency>
+  </oper_amount>
+  <originator_refnum>{2}</originator_refnum>
+  <is_reversal>0</is_reversal>
+  <terminal_type>TRMT0003</terminal_type>
+  <terminal_number>70009998</terminal_number>
+  <issuer>
+  	<card_number>{3}</card_number>
+	<inst_id>1001</inst_id>
+	<network_id>1001</network_id>
+  </issuer>
+  <acquirer>
+  	<inst_id>9018</inst_id>
+	<network_id>1001</network_id>
+  </acquirer>
+  <auth_data>
+	<auth_tag>
+		<tag_name>DF8411</tag_name>
+		<tag_value>0</tag_value>
+	</auth_tag>
+	<auth_tag>
+		<tag_name>DF8423</tag_name>
+		<tag_value>250220221522</tag_value>
+	</auth_tag>
+	<auth_tag>
+		<tag_name>DF8C25</tag_name>
+		<tag_value>DPPADFVC</tag_value>
+	</auth_tag>
+	<auth_tag>
+		<tag_name>DF8C21</tag_name> <!-- DPP_TRMN_INTEREST_RATE -->
+		<tag_value>{4}</tag_value>
+	</auth_tag>
+	<auth_tag>
+		<tag_name>DF8C23</tag_name> <!-- DPP_TRMN_INSTALMENTS_COUNT -->
+		<tag_value>{5}</tag_value>
+	</auth_tag>
+	<auth_tag>
+		<tag_name>DF8C24</tag_name> <!-- DPP_TRMN_INSTALMENT_AMOUNT -->
+		<tag_value>{1}</tag_value>
+	</auth_tag>
+	<auth_tag>
+		<tag_name>DF8C22</tag_name> <!-- DPP_TRMN_FIRST_INSTALMENT_DATE -->
+		<tag_value>{6}</tag_value> <!-- ddMMyyyy -->
+	</auth_tag>
+  </auth_data>
+</operation>

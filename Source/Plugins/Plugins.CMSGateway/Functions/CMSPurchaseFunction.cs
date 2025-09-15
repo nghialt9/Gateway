@@ -1,0 +1,20 @@
+﻿using Plugins.CMSGateway.Business;
+using Plugins.CMSGateway.Enum;
+using Plugins.CMSGateway.Models;
+using ServiceGateway.Core.Functions;
+using ServiceGateway.Library.Global;
+using ServiceGateway.Model.Enum;
+
+namespace Plugins.CMSGateway.Functions
+{
+    public class CMSPurchaseFunction : MasterFunction
+    {
+        protected new PurchaseRequestData RequestContent;
+        public override void Execute()
+        {
+            bool result = CardBusiness.Purchase(RequestID, RequestContent, out PurchaseResponseData purchaseResponse);
+            ResponseCode = result ? ResponseEnum.Success : ResponseEnum.BadRequest;
+            Content = purchaseResponse;
+        }
+    }
+}

@@ -1,0 +1,173 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{71792073-4DC0-4C7F-9153-05F3A3554545}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>Plugins.NotificationGateway</RootNamespace>
+    <AssemblyName>Plugins.NotificationGateway</AssemblyName>
+    <TargetFrameworkVersion>v4.7</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="BouncyCastle.Crypto, Version=1.8.1.0, Culture=neutral, PublicKeyToken=0e99375e54769942">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\..\Library\BouncyCastle.Crypto.dll</HintPath>
+    </Reference>
+    <Reference Include="EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\..\Library\EntityFramework.dll</HintPath>
+    </Reference>
+    <Reference Include="FirebaseAdmin">
+      <HintPath>..\..\..\Library\FirebaseAdmin.dll</HintPath>
+    </Reference>
+    <Reference Include="Google.Apis">
+      <HintPath>..\..\..\Library\Google.Apis.dll</HintPath>
+    </Reference>
+    <Reference Include="Google.Apis.Auth">
+      <HintPath>..\..\..\Library\Google.Apis.Auth.dll</HintPath>
+    </Reference>
+    <Reference Include="Google.Apis.Core">
+      <HintPath>..\..\..\Library\Google.Apis.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.Collections.Immutable, Version=1.2.3.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\..\Library\System.Collections.Immutable.dll</HintPath>
+    </Reference>
+    <Reference Include="System.ComponentModel.DataAnnotations" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Runtime.Serialization" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Business\CachePartnerConfigBusiness.cs" />
+    <Compile Include="Business\FirebaseBusiness.cs" />
+    <Compile Include="Business\EmailBusiness.cs" />
+    <Compile Include="Business\NotificationBusiness.cs" />
+    <Compile Include="Business\ZnsBusiness.cs" />
+    <Compile Include="Business\SmsBusiness.cs" />
+    <Compile Include="Enums\PartnerConfigEnum.cs" />
+    <Compile Include="Business\ServiceBusiness.cs" />
+    <Compile Include="Enums\ConnectionEnum.cs" />
+    <Compile Include="Enums\FileTypeEnum.cs" />
+    <Compile Include="Enums\MessageStatusEnum.cs" />
+    <Compile Include="Enums\MessageTypeEnum.cs" />
+    <Compile Include="Enums\NotificationTypeEnum.cs" />
+    <Compile Include="Enums\PluginFieldEnum.cs" />
+    <Compile Include="Enums\PluginSettingEnum.cs" />
+    <Compile Include="Functions\AppNotifyFunction.cs" />
+    <Compile Include="Functions\DOPTTCallbackFunction.cs">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Compile>
+    <Compile Include="Functions\DOPCardCallbackFunction.cs">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Compile>
+    <Compile Include="Functions\DopUpdateRenewStatusFunction.cs">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Compile>
+    <Compile Include="Functions\DopNotifyFunction.cs" />
+    <Compile Include="Functions\EmailNotifyFunction.cs" />
+    <Compile Include="Functions\NotifyQueryFunction.cs" />
+    <Compile Include="Functions\ZnsNotifyFunction.cs" />
+    <Compile Include="Functions\SmsNotifyFunction.cs" />
+    <Compile Include="Functions\VnpayNotifyFunction.cs" />
+    <Compile Include="Models\ApnPayloadData.cs" />
+    <Compile Include="Models\AppNotificationData.cs" />
+    <Compile Include="Models\AttachmentData.cs" />
+    <Compile Include="Models\DOPCard\DOPTTCallbackRequest.cs" />
+    <Compile Include="Models\DOPCard\DOPCardCallbackRequest.cs" />
+    <Compile Include="Models\DOPCard\DOPCardCallbackResponse.cs" />
+    <Compile Include="Models\DOPCard\DOPCardGetTokenRequest.cs" />
+    <Compile Include="Models\DOPCard\DOPCardGetTokenResponse.cs" />
+    <Compile Include="Models\DopUpdateRenewStatusRequest.cs">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Compile>
+    <Compile Include="Models\DopUpdateRenewStatusResponse.cs">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Compile>
+    <Compile Include="Models\EmailData.cs" />
+    <Compile Include="Models\EmailRequestData.cs" />
+    <Compile Include="Models\FilterReq.cs" />
+    <Compile Include="Models\MessageData.cs" />
+    <Compile Include="Models\MessageLogData.cs" />
+    <Compile Include="Models\PushNotificationData.cs" />
+    <Compile Include="Models\RequestValidator.cs" />
+    <Compile Include="Models\ZnsRequestData.cs" />
+    <Compile Include="Models\VnpayRequestData.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Providers\NotificationContext.cs" />
+    <Compile Include="Services\DopTTService.cs" />
+    <Compile Include="Services\DopService.cs" />
+    <Compile Include="Services\ESBService.cs" />
+    <Compile Include="Services\FirebaseService.cs" />
+    <Compile Include="Services\ZaloService.cs" />
+    <Compile Include="Services\InternalMailService.cs" />
+    <Compile Include="Services\FPTService.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\Core\ServiceGateway.Core\ServiceGateway.Core.csproj">
+      <Project>{e28f7241-1d42-4da4-9b5a-5771c0937294}</Project>
+      <Name>ServiceGateway.Core</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\Core\ServiceGateway.Library\ServiceGateway.Library.csproj">
+      <Project>{a611d48c-028c-4cef-b106-4aa3876b232a}</Project>
+      <Name>ServiceGateway.Library</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\Core\ServiceGateway.Log\ServiceGateway.Log.csproj">
+      <Project>{af5c9e43-ed69-4b42-b648-3120c5ec2387}</Project>
+      <Name>ServiceGateway.Log</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\Core\ServiceGateway.Model\ServiceGateway.Model.csproj">
+      <Project>{78759ce0-fbc1-4388-8fb6-d10c7cbca9b6}</Project>
+      <Name>ServiceGateway.Model</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="Soap\" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Resources\Plugins.NotificationGateway\EmailTemplate.html">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Resources\Plugins.NotificationGateway\EmailEnvelope.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Resources\Plugins.NotificationGateway\EmailLogo.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Resources\Plugins.NotificationGateway\DopTTPublicKey2.pem">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Resources\Plugins.NotificationGateway\DopTTPrivateKey.pem">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <None Include="Resources\Plugins.NotificationGateway\firebase_vietcredit.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

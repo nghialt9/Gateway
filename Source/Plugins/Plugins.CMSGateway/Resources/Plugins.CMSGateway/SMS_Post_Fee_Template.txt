@@ -1,0 +1,18 @@
+<operation>
+  <oper_type>OPTP0119</oper_type>
+  <msg_type>MSGTPRES</msg_type>
+  <sttl_type>STTT0010</sttl_type>
+  <oper_reason>FETP7002</oper_reason>
+  <oper_date>{0}</oper_date>
+  <host_date>{0}</host_date>
+  <oper_amount>
+	 <amount_value>11000</amount_value>
+	 <currency>704</currency>
+  </oper_amount>
+  <status>OPST0100</status>
+  <is_reversal>0</is_reversal>
+  <issuer>
+	<client_id_type>CITPACCT</client_id_type>
+	<account_number>{1}</account_number>
+  </issuer>
+</operation>

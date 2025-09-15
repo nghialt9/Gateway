@@ -1,0 +1,237 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{C20ADE66-AA31-46E7-A956-1D81B11E2B77}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>Plugins.CMSGateway</RootNamespace>
+    <AssemblyName>Plugins.CMSGateway</AssemblyName>
+    <TargetFrameworkVersion>v4.7</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\..\Library\EntityFramework.dll</HintPath>
+    </Reference>
+    <Reference Include="Oracle.ManagedDataAccess, Version=4.121.2.0, Culture=neutral, PublicKeyToken=89b483f429c47342, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\..\Library\Oracle.ManagedDataAccess.dll</HintPath>
+    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.ComponentModel.DataAnnotations" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.ServiceModel" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Business\CacheCityBusiness .cs" />
+    <Compile Include="Business\CacheDistrictBusiness.cs" />
+    <Compile Include="Business\CacheDPPCancelBusiness.cs" />
+    <Compile Include="Business\CacheDPPCreateBusiness.cs" />
+    <Compile Include="Business\CacheWardBusiness.cs" />
+    <Compile Include="Business\CRMBusiness.cs" />
+    <Compile Include="Business\CustomerServiceBusiness.cs" />
+    <Compile Include="Business\DebtConversionBusiness.cs" />
+    <Compile Include="Business\ECOMBusiness.cs" />
+    <Compile Include="Business\CardBusiness.cs" />
+    <Compile Include="Business\CustomerBusiness.cs" />
+    <Compile Include="Business\GeneralBusiness.cs" />
+    <Compile Include="Business\PaymentPlanBusiness.cs" />
+    <Compile Include="Business\InstalmentBusiness.cs" />
+    <Compile Include="Business\PhysicsCardBusiness.cs" />
+    <Compile Include="Business\PluginBusiness.cs" />
+    <Compile Include="Business\StatementBusiness.cs" />
+    <Compile Include="Business\TransactionBusiness.cs" />
+    <Compile Include="Enum\CardStatusEnum.cs" />
+    <Compile Include="Enum\CardTypeEnum.cs" />
+    <Compile Include="Enum\CustomerServiceEnum.cs" />
+    <Compile Include="Enum\ConnectionEnum.cs" />
+    <Compile Include="Enum\CardResponseEnum.cs" />
+    <Compile Include="Enum\InstalmentCodeEnum.cs" />
+    <Compile Include="Enum\FunctionAPIEnum.cs" />
+    <Compile Include="Enum\MaintenaceActionEnum.cs" />
+    <Compile Include="Enum\OperationTypeEnum.cs" />
+    <Compile Include="Enum\ReissueCardEnum.cs" />
+    <Compile Include="Enum\RequestFieldEnum.cs" />
+    <Compile Include="Enum\ResourceEnum.cs" />
+    <Compile Include="Enum\TransactionStatusEnum.cs" />
+    <Compile Include="Functions\CMSCardRenewalFunction.cs" />
+    <Compile Include="Functions\CMSCheckPINCardFunction.cs" />
+    <Compile Include="Functions\CMSECOMDailyLimitFunction.cs" />
+    <Compile Include="Functions\CMSECOMLimitPerTransFunction.cs" />
+    <Compile Include="Functions\CMSPaymentPlanCancelFunction.cs" />
+    <Compile Include="Functions\CMSPaymentPlanCreateFunction.cs" />
+    <Compile Include="Functions\CMSInstalmentLoanCreateFunction.cs" />
+    <Compile Include="Functions\CMSInstalmentLoanStatusFunction.cs" />
+    <Compile Include="Functions\CMSWithDrawFunction.cs" />
+    <Compile Include="Functions\CMSPaymentFunction.cs" />
+    <Compile Include="Functions\CMSVerifyDigitalProductIdFunction.cs" />
+    <Compile Include="Functions\CMSStatementTransactionNonListFunction.cs" />
+    <Compile Include="Functions\CMSStatementTransactionListFunction.cs" />
+    <Compile Include="Functions\CMSInstalmentLoanListFunction.cs" />
+    <Compile Include="Functions\CMSInstalmentLoanDetailFunction.cs" />
+    <Compile Include="Functions\CMSUpdateCardDeliveryAddressFunction.cs" />
+    <Compile Include="Functions\CMSUnlockATMPOSTransFunction.cs" />
+    <Compile Include="Functions\CMSRestrictionsQueryFunction.cs" />
+    <Compile Include="Functions\CMSIssuePlasticCardFunction.cs" />
+    <Compile Include="Functions\CMSChangeAccountFunction.cs" />
+    <Compile Include="Functions\CMSDisbursementCompletionFunction.cs" />
+    <Compile Include="Functions\CMSDisbursementTransferFunction.cs" />
+    <Compile Include="Functions\CMSReissueCardFunction.cs" />
+    <Compile Include="Functions\CMSPostFeeCMFFunction.cs" />
+    <Compile Include="Functions\CMSPromotionCreateFunction.cs" />
+    <Compile Include="Functions\CMSRenewCardQueryFunction.cs" />
+    <Compile Include="Functions\CMSSyncBOToFEFunction.cs" />
+    <Compile Include="Functions\CMSActivateCardFunction.cs" />
+    <Compile Include="Functions\CMSActivateVirtualCardFunction.cs" />
+    <Compile Include="Functions\CMSBlockATMPOSTransFunction.cs" />
+    <Compile Include="Functions\CMSCardsQueryFunction.cs" />
+    <Compile Include="Functions\CMSChangeCardStatusFunction.cs" />
+    <Compile Include="Functions\CMSCustomerUpdateInfoQueryFunction.cs" />
+    <Compile Include="Functions\CMSPostFeeSMSFunction.cs" />
+    <Compile Include="Functions\CMSPurchaseFunction.cs" />
+    <Compile Include="Functions\CMSPurchaseReversalFunction.cs" />
+    <Compile Include="Functions\CMSResetPINCountFunction.cs" />
+    <Compile Include="Functions\CMSLockUnlockCardQueryFunction.cs" />
+    <Compile Include="Functions\CMSReplaceCardQueryFunction.cs" />
+    <Compile Include="Functions\CMSResetPINCountQueryFunction.cs" />
+    <Compile Include="Functions\CMSECOMHistoryQueryFunction.cs" />
+    <Compile Include="Functions\CMSECOMCardInfoQueryFunction.cs" />
+    <Compile Include="Models\CMFDataObjectMapper.cs" />
+    <Compile Include="Models\DOPTTCallbackRequest.cs" />
+    <Compile Include="Models\ECOMLimitParam.cs" />
+    <Compile Include="Models\PaymentPlanRefundData.cs" />
+    <Compile Include="Models\PaymentPlanRequest.cs" />
+    <Compile Include="Models\PaymentPlanData.cs" />
+    <Compile Include="Models\InstalmentLoanDetailData.cs" />
+    <Compile Include="Models\InstalmentLoanData.cs" />
+    <Compile Include="Models\InstalmentLoanDetail.cs" />
+    <Compile Include="Models\Operation\OperationRequest.cs" />
+    <Compile Include="Models\Disbursement\DisbursementCompletionRequest.cs" />
+    <Compile Include="Models\Disbursement\DisbursementResponse.cs" />
+    <Compile Include="Models\Disbursement\DisbursementTransferRequest.cs" />
+    <Compile Include="Models\PromotionRequestData.cs" />
+    <Compile Include="Models\PurchaseResponseData.cs" />
+    <Compile Include="Models\PurchaseRequestData.cs" />
+    <Compile Include="Models\LockUnlockCardQueryData.cs" />
+    <Compile Include="Models\NumberLockUnlockCardData.cs" />
+    <Compile Include="Models\CustomerUpdateInfoQueryData.cs" />
+    <Compile Include="Models\ReissueCard\ReissueCardRequest.cs" />
+    <Compile Include="Models\RenewCardDataResponse.cs" />
+    <Compile Include="Models\RenewCardResponse.cs" />
+    <Compile Include="Models\ReplaceCardQueryData.cs" />
+    <Compile Include="Models\PINCountQueryData.cs" />
+    <Compile Include="Models\ECOMCardData.cs" />
+    <Compile Include="Models\ECOMData.cs" />
+    <Compile Include="Enum\ECOMEnum.cs" />
+    <Compile Include="Enum\PluginResponseEnum.cs" />
+    <Compile Include="Functions\CMSCardQueryFunction.cs" />
+    <Compile Include="Functions\CMSCardRegisterFunction.cs" />
+    <Compile Include="Functions\CMSCardStatusUpdateFunction.cs" />
+    <Compile Include="Functions\CMSCustomerQueryFunction.cs" />
+    <Compile Include="Functions\CMSPINResendFunction.cs" />
+    <Compile Include="Functions\CMSStatementListFunction.cs" />
+    <Compile Include="Functions\CMSStatementQueryFunction.cs" />
+    <Compile Include="Functions\CMSTransactionSearchFunction.cs" />
+    <Compile Include="Functions\CMSPINUpdateFunction.cs" />
+    <Compile Include="Functions\CMSECOMOnOffQueryFunction.cs" />
+    <Compile Include="Models\ApplicationData.cs" />
+    <Compile Include="Models\CardData.cs" />
+    <Compile Include="Models\CMSCityData.cs" />
+    <Compile Include="Models\CMSDistrictData.cs" />
+    <Compile Include="Models\CMSWardData.cs" />
+    <Compile Include="Models\RequestModels\CmsIssuePlasticCardRequest.cs" />
+    <Compile Include="Models\RequestModels\RequestValidator.cs" />
+    <Compile Include="Models\RestrictionsHistoryData.cs" />
+    <Compile Include="Models\InvoiceData.cs" />
+    <Compile Include="Models\PaymentData.cs" />
+    <Compile Include="Models\CustomerData.cs" />
+    <Compile Include="Enum\AccountStatusEnum.cs" />
+    <Compile Include="Enum\PluginFieldEnum.cs" />
+    <Compile Include="Enum\PluginSettingEnum.cs" />
+    <Compile Include="Enum\TransactionActionEnum.cs" />
+    <Compile Include="Enum\TransactionTypeEnum.cs" />
+    <Compile Include="Models\StatementData.cs" />
+    <Compile Include="Models\StatementTransactionData.cs" />
+    <Compile Include="Models\TicketData.cs" />
+    <Compile Include="Models\TransactionData.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Providers\CardContext.cs" />
+    <Compile Include="Providers\GeneralContext.cs" />
+    <Compile Include="Providers\PaymentContext.cs" />
+    <Compile Include="Providers\StatementContext.cs" />
+    <Compile Include="Providers\CustomerContext.cs" />
+    <Compile Include="Providers\TransactionContext.cs" />
+    <Compile Include="Services\CMSService.cs" />
+    <Compile Include="Services\CMSSoapService.cs" />
+    <Compile Include="Soap\CMSApplicationSoap.cs">
+      <SubType>code</SubType>
+    </Compile>
+    <Compile Include="Soap\CMSCardSoap.cs" />
+    <Compile Include="Soap\CMSEpinSoap.cs" />
+    <Compile Include="Soap\CMSPaymentSoap.cs" />
+    <Compile Include="Soap\CMSPostFeeSMSSoap.cs" />
+    <Compile Include="Tables\GeneralTable.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\Core\ServiceGateway.Core\ServiceGateway.Core.csproj">
+      <Project>{e28f7241-1d42-4da4-9b5a-5771c0937294}</Project>
+      <Name>ServiceGateway.Core</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\Core\ServiceGateway.Library\ServiceGateway.Library.csproj">
+      <Project>{a611d48c-028c-4cef-b106-4aa3876b232a}</Project>
+      <Name>ServiceGateway.Library</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\Core\ServiceGateway.Log\ServiceGateway.Log.csproj">
+      <Project>{af5c9e43-ed69-4b42-b648-3120c5ec2387}</Project>
+      <Name>ServiceGateway.Log</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\Core\ServiceGateway.Model\ServiceGateway.Model.csproj">
+      <Project>{78759ce0-fbc1-4388-8fb6-d10c7cbca9b6}</Project>
+      <Name>ServiceGateway.Model</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\Plugins.CMSGateway\PhysicsCard\UpdateDeliveryAddressTemplate.json" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Resources\Plugins.CMSGateway\CMF_Post_Fee_Template.txt" />
+    <Content Include="Resources\Plugins.CMSGateway\Instalment_Template.txt">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Resources\Plugins.CMSGateway\Instalment_Post_Fee_Template.txt">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Resources\Plugins.CMSGateway\SMS_Post_Fee_Template.txt">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="Models\SoapService\" />
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

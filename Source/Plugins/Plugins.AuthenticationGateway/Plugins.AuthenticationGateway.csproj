@@ -1,0 +1,117 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="14.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{2CCAA9A4-6943-4A3C-A494-CB9CA2DAEAD1}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>Plugins.AuthenticationGateway</RootNamespace>
+    <AssemblyName>Plugins.AuthenticationGateway</AssemblyName>
+    <TargetFrameworkVersion>v4.7</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <TargetFrameworkProfile />
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\..\Library\EntityFramework.dll</HintPath>
+    </Reference>
+    <Reference Include="LunarSoft.SqlServerConnector, Version=1.0.0.0, Culture=neutral, PublicKeyToken=8db43a93872cf078, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\..\Library\LunarSoft.SqlServerConnector.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.ComponentModel.DataAnnotations" />
+    <Reference Include="System.Configuration" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.DirectoryServices" />
+    <Reference Include="System.DirectoryServices.AccountManagement" />
+    <Reference Include="System.Web" />
+    <Reference Include="System.Web.ApplicationServices" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Business\GPSTrackingBusiness.cs" />
+    <Compile Include="Controllers\IAuthenticateController.cs" />
+    <Compile Include="Controllers\LDAPController.cs" />
+    <Compile Include="Controllers\MembershipController.cs" />
+    <Compile Include="Business\UserBusiness.cs" />
+    <Compile Include="Enum\UserResponseEnum.cs" />
+    <Compile Include="Functions\GPSTrackingDetailUserFunction.cs" />
+    <Compile Include="Functions\GPSTrackingListUserByAdminFunction.cs" />
+    <Compile Include="Functions\GPSTrackingListUserFunction.cs" />
+    <Compile Include="Functions\GPSTrackingAdvertisingQueryFunction.cs" />
+    <Compile Include="Functions\GPSTrackingVerifyUserFunction.cs" />
+    <Compile Include="Models\AdvertisingData.cs" />
+    <Compile Include="Models\GPSTrackingListUsersData.cs" />
+    <Compile Include="Models\GPSTrackingUserData.cs" />
+    <Compile Include="Models\GPSTrackingUserFullData.cs" />
+    <Compile Include="Models\UserDepartmentData.cs" />
+    <Compile Include="Providers\GPSTrackingUsersContext.cs" />
+    <Compile Include="Providers\NewHRMContext.cs" />
+    <Compile Include="Providers\UserAccountContext.cs" />
+    <Compile Include="Providers\UserProvider.cs" />
+    <Compile Include="Tables\UserTable.cs" />
+    <Compile Include="Models\UserData.cs" />
+    <Compile Include="Enum\AuthenticateTypeEnum.cs" />
+    <Compile Include="Enum\ConnectionEnum.cs" />
+    <Compile Include="Enum\PluginResponseEnum.cs" />
+    <Compile Include="Enum\PluginSettingEnum.cs" />
+    <Compile Include="Enum\FunctionEnum.cs" />
+    <Compile Include="Enum\MembershipEnum.cs" />
+    <Compile Include="Enum\UserResourceEnum.cs" />
+    <Compile Include="Enum\UserFieldEnum.cs" />
+    <Compile Include="Functions\UserAuthenticateFunction.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\Core\ServiceGateway.Core\ServiceGateway.Core.csproj">
+      <Project>{e28f7241-1d42-4da4-9b5a-5771c0937294}</Project>
+      <Name>ServiceGateway.Core</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\Core\ServiceGateway.Library\ServiceGateway.Library.csproj">
+      <Project>{a611d48c-028c-4cef-b106-4aa3876b232a}</Project>
+      <Name>ServiceGateway.Library</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\Core\ServiceGateway.Log\ServiceGateway.Log.csproj">
+      <Project>{af5c9e43-ed69-4b42-b648-3120c5ec2387}</Project>
+      <Name>ServiceGateway.Log</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\Core\ServiceGateway.Model\ServiceGateway.Model.csproj">
+      <Project>{78759ce0-fbc1-4388-8fb6-d10c7cbca9b6}</Project>
+      <Name>ServiceGateway.Model</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <PropertyGroup>
+    <PostBuildEvent>
+    </PostBuildEvent>
+  </PropertyGroup>
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
+       Other similar extension points exist, see Microsoft.Common.targets.
+  <Target Name="BeforeBuild">
+  </Target>
+  <Target Name="AfterBuild">
+  </Target>
+  -->
+</Project>

@@ -1,0 +1,198 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{A57E3E53-EE2A-4E46-B840-BF4A5555B686}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>Plugins.ScheduleGateway</RootNamespace>
+    <AssemblyName>Plugins.ScheduleGateway</AssemblyName>
+    <TargetFrameworkVersion>v4.7</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="AWSSDK.Core, Version=3.3.0.0, Culture=neutral, PublicKeyToken=885c28607f98e604, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\..\Library\AWSSDK.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="AWSSDK.S3, Version=3.3.0.0, Culture=neutral, PublicKeyToken=885c28607f98e604, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\..\Library\AWSSDK.S3.dll</HintPath>
+    </Reference>
+    <Reference Include="EntityFramework">
+      <HintPath>..\..\..\Library\EntityFramework.dll</HintPath>
+    </Reference>
+    <Reference Include="Newtonsoft.Json, Version=6.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\..\Library\Newtonsoft.Json.dll</HintPath>
+    </Reference>
+    <Reference Include="Oracle.ManagedDataAccess, Version=4.121.2.0, Culture=neutral, PublicKeyToken=89b483f429c47342, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\..\Library\Oracle.ManagedDataAccess.dll</HintPath>
+    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.ComponentModel.DataAnnotations" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Web" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Business\ApplicationBusiness.cs" />
+    <Compile Include="Business\CacheNotiNewAppConfigBusiness.cs" />
+    <Compile Include="Business\PostFeeCMFLoyaltyBusiness.cs" />
+    <Compile Include="Business\PostFeeCMFBusiness.cs" />
+    <Compile Include="Business\PostFeeSMSBusiness.cs" />
+    <Compile Include="Business\MGM2Business.cs" />
+    <Compile Include="Business\NotificationBusiness.cs" />
+    <Compile Include="Business\PluginBusiness.cs" />
+    <Compile Include="Business\ScheduleBusiness.cs" />
+    <Compile Include="Business\SendingScheduleBusiness.cs" />
+    <Compile Include="Business\TiktokBusiness.cs" />
+    <Compile Include="Enum\MessageTypeEnum.cs" />
+    <Compile Include="Enum\SourceEnum.cs" />
+    <Compile Include="Enum\ConnectionEnum.cs" />
+    <Compile Include="Enum\FunctionAPIEnum.cs" />
+    <Compile Include="Enum\PluginFieldEnum.cs" />
+    <Compile Include="Enum\MGMStepEnum.cs" />
+    <Compile Include="Enum\PluginSettingEnum.cs" />
+    <Compile Include="Enum\ScheduleEnum.cs" />
+    <Compile Include="Enum\F1StageEnum.cs" />
+    <Compile Include="Enum\StateEnum.cs" />
+    <Compile Include="Functions\ApplicationStatusSyncFunction.cs" />
+    <Compile Include="Models\AccountChangeData.cs" />
+    <Compile Include="Models\CMFFeeData.cs" />
+    <Compile Include="Models\CMFPostFeeConfig.cs" />
+    <Compile Include="Models\NotiNewAppConfigData.cs" />
+    <Compile Include="Models\OnlineData.cs" />
+    <Compile Include="Models\ProfileData.cs" />
+    <Compile Include="Models\PostFeeSMSData.cs" />
+    <Compile Include="Models\NotificationPushData.cs" />
+    <Compile Include="Models\DebtReminderData.cs" />
+    <Compile Include="Models\AdvertisingData.cs" />
+    <Compile Include="Models\F1ApplicationStepData.cs" />
+    <Compile Include="Models\F1ApplicationData.cs" />
+    <Compile Include="Models\F1CommentData.cs" />
+    <Compile Include="Models\F1DecisionData.cs" />
+    <Compile Include="Models\ZNSNotificationData.cs" />
+    <Compile Include="Models\StringeeImageTicketData.cs" />
+    <Compile Include="Models\StringeeRecordTicketData.cs" />
+    <Compile Include="Models\ResetPINCountNotiData.cs" />
+    <Compile Include="Models\PINChangeData.cs" />
+    <Compile Include="Models\SMSNotificationData.cs" />
+    <Compile Include="Models\InAppNotificationData.cs" />
+    <Compile Include="Models\LoanApplicationData.cs" />
+    <Compile Include="Models\MGMF1Data.cs" />
+    <Compile Include="Models\NotificationReminderData.cs" />
+    <Compile Include="Models\PaymentReminderData.cs" />
+    <Compile Include="Models\NotificationData.cs" />
+    <Compile Include="Models\ScheduleData.cs" />
+    <Compile Include="Models\StringeeTicketData.cs" />
+    <Compile Include="Models\StringeeTicketQuery.cs" />
+    <Compile Include="Models\StringeeVideoTicketData.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Providers\F1ApplicationContext.cs" />
+    <Compile Include="Providers\GeneralContext.cs" />
+    <Compile Include="Providers\PaymentContext.cs" />
+    <Compile Include="Providers\StringeeContext.cs" />
+    <Compile Include="Providers\UserAccountContext.cs" />
+    <Compile Include="Providers\LoanApplicationContext.cs" />
+    <Compile Include="Providers\MGMContext.cs" />
+    <Compile Include="Providers\NotificationContext.cs" />
+    <Compile Include="Providers\ScheduleContext.cs" />
+    <Compile Include="Providers\SendingNotificationContext.cs" />
+    <Compile Include="Services\AdjustService.cs" />
+    <Compile Include="Services\AmazonService.cs" />
+    <Compile Include="Services\TikTokService.cs" />
+    <Compile Include="Services\StringeeService.cs" />
+    <Compile Include="Services\VCASService.cs" />
+    <Compile Include="Tables\ApplicationTable.cs" />
+    <Compile Include="Tables\MGMTable.cs" />
+    <Compile Include="Tables\ScheduleTable.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\Core\ServiceGateway.Core\ServiceGateway.Core.csproj">
+      <Project>{e28f7241-1d42-4da4-9b5a-5771c0937294}</Project>
+      <Name>ServiceGateway.Core</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\Core\ServiceGateway.Library\ServiceGateway.Library.csproj">
+      <Project>{a611d48c-028c-4cef-b106-4aa3876b232a}</Project>
+      <Name>ServiceGateway.Library</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\Core\ServiceGateway.Log\ServiceGateway.Log.csproj">
+      <Project>{af5c9e43-ed69-4b42-b648-3120c5ec2387}</Project>
+      <Name>ServiceGateway.Log</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\Core\ServiceGateway.Model\ServiceGateway.Model.csproj">
+      <Project>{78759ce0-fbc1-4388-8fb6-d10c7cbca9b6}</Project>
+      <Name>ServiceGateway.Model</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Resources\Plugins.ScheduleGateway\TiktokPrivateKey.pem">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Resources\Plugins.ScheduleGateway\ODS_ScriptListWrongPIN3Times.sql">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Resources\Plugins.ScheduleGateway\ODS_ScriptNotificationInvoice.sql">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Resources\Plugins.ScheduleGateway\ODS_ScriptNotificationPaymentTransaction.sql">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Resources\Plugins.ScheduleGateway\Template_Transaction_Reversal.txt">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Resources\Plugins.ScheduleGateway\Template_Transaction_Purchase.txt">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Resources\Plugins.ScheduleGateway\Template_Transaction_CashWithdraw.txt">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Resources\Plugins.ScheduleGateway\Template_Reminder_PD_Title.txt">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Resources\Plugins.ScheduleGateway\Template_Reminder_PD-05.txt">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Resources\Plugins.ScheduleGateway\Template_Reminder_PD-03.txt">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Resources\Plugins.ScheduleGateway\Template_Reminder_PD-01.txt">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Resources\Plugins.ScheduleGateway\ODS_ScriptNotificationPaymentReminder.sql">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Resources\Plugins.ScheduleGateway\ODS_ScriptNotificationTransaction.sql">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Scripts\Notification_SP_InsertReminder.sql" />
+    <Content Include="Scripts\SMS_SP_InsertNotification.sql" />
+    <Content Include="Scripts\SYS_SP_InsertLogException.sql" />
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

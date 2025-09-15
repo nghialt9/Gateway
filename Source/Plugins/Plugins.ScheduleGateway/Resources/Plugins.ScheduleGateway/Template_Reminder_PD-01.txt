@@ -1,0 +1,4 @@
+﻿Đã đến kỳ sao kê thẻ vay của Quý khách với số tài khoản @AccountNumber.
+Số tiền thanh toán tối thiểu tạm tính @MinAmountDue VND.
+Thanh toán ngay kẻo hết ngày.
+Vui lòng bỏ qua nếu đã thanh toán.

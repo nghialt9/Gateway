@@ -1,0 +1,164 @@
+﻿<html>
+<head>
+    <meta charset="utf-8" />
+    <script src="./Resources/js/vue.js"></script>
+    <script src="./Resources/js/ui.js"></script>
+    <script src="./Resources/js/en.js"></script>
+    <script>ELEMENT.locale(ELEMENT.lang.en)</script>
+    <link rel="stylesheet"
+          href="./Resources/css/normalize.css" />
+    <link rel="stylesheet"
+          href="./Resources/css/index.css" />
+    <link rel="stylesheet"
+          href="./Resources/css/modal.css" />
+</head>
+<body>
+    <div id="app">
+        <template>
+            <el-row class="header">
+                <div class="header-row">
+                    <el-date-picker v-model="inputDate"
+                                    size="large"
+                                    type="datetimerange"
+                                    placeholder="Pick a day"
+                                    range-separator="-"
+                                    format="yyyy-MM-dd HH:mm:ss"
+                                    start-placeholder="Start date"
+                                    end-placeholder="End date"
+                                    :picker-options="calendarOptions"
+                                    class="header-item">
+                    </el-date-picker>
+                    <div style="max-width: 305px;" class="header-item">
+                        <el-input type="number" placeholder="From Index" value="0" min="0"
+                                  style="max-width: 150px;"
+                                  @keydown.native="isNumber"
+                                  v-model="inputFileFrom">
+                        </el-input>
+                        <el-input type=number placeholder="To Index" min="0"
+                                  style="max-width: 150px; float:right; margin-left: 5px"
+                                  @keydown.native="isNumber"
+                                  v-model="inputFileTo">
+                        </el-input>
+                    </div>
+                    <el-select v-model="inputLimit" placeholder="Limit" class="header-item">
+                        <el-option label="5" value="5"></el-option>
+                        <el-option label="10" value="10"></el-option>
+                        <el-option label="20" value="20"></el-option>
+                    </el-select>
+                    <el-button id="btnStatistic" @click="showModal('Statistic', getStatistic, '', false)">
+                        <i class="el-icon-star-on"> Statistic</i>
+                    </el-button>
+
+                </div>
+                <div class="header-row">
+                    <el-input placeholder="Search ..." v-model="inputValue01" class="input-with-select header-item">
+                        <el-select v-model="inputKey01" slot="prepend" placeholder="Search ...">
+                            <el-option label="Request ID" value="RequestID"></el-option>
+                            <el-option label="Response Code" value="ResponseCode"></el-option>
+                            <el-option label="Channel Name" value="ChannelName"></el-option>
+                            <el-option label="Function Name" value="Function"></el-option>
+                            <el-option label="Data" value="Data"></el-option>
+                            <el-option label="Response Time" value="ResponseTime"></el-option>
+                            <el-option label="Total Time" value="TotalTime"></el-option>
+                        </el-select>
+                        <el-checkbox slot="append" v-model="inputShowOnlyError">Error</el-checkbox>
+                        <el-checkbox slot="append" v-model="inputShowRawData">Raw Data</el-checkbox>
+                    </el-input>
+                    <modal v-if="isShowModal"
+                           @close="isShowModal = false"
+                           :modalHeader="modalHeader"
+                           :modalBody="modalBody"
+                           :modalFooter="modalFooter">
+                    </modal>
+                </div>
+
+                <div class="header-row">
+                    <el-input placeholder="Search ..." v-model="inputValue02" class="input-with-select header-item">
+                        <el-select v-model="inputKey02" slot="prepend" placeholder="Search ...">
+                            <el-option label="Request ID" value="RequestID"></el-option>
+                            <el-option label="Response Code" value="ResponseCode"></el-option>
+                            <el-option label="Channel Name" value="ChannelName"></el-option>
+                            <el-option label="Function Name" value="Function"></el-option>
+                            <el-option label="Data" value="Data"></el-option>
+                        </el-select>
+                    </el-input>
+                    <el-button id="btnSearch" @click="search()" class="btn header-item">
+                        <i class="el-icon-search"> SEARCH</i>
+                    </el-button>
+                    <el-button id="btnClear" @click="clear()" class="btn header-item">
+                        <i class="el-icon-delete"> CLEAR</i>
+                    </el-button>
+                </div>
+            </el-row>
+
+            <el-collapse v-loading="loading"
+                         element-loading-background="rgba(0, 0, 0, 0.7)">
+                <el-collapse-item v-for="(value, index) in arrayResult"
+                                  :key="value.RequestID + index.toString()">
+                    <template slot="title">
+                        <div>
+                            <b>{{value.Items[0].Time}}</b> |
+                            FunctionName: <b>{{value.FunctionName}}</b> |
+                            Request ID: <b>{{value.RequestID}}</b> |
+                            Response Code: <b>{{value.ResponseCode}}</b> |
+                            Response Time: <b>{{value.ResponseTime}}</b> |
+                            Total Time: <b>{{value.TotalTime}}</b> |
+                            Error: <b>{{value.IsHasError}}</b>
+                        </div>
+                    </template>
+                    <el-row v-for="(item, index) in value.Items"
+                            :key="index">
+                        <div class="copy">
+                            <el-button @click="copy(value.RequestID + index.toString())">Copy</el-button>
+                        </div>
+                        <div :ref="value.RequestID + index.toString()">
+                            <div>
+                                {{item.Time}} {{item.Message.length > 0 ? `| ${item.Message}` : ""}}
+                            </div>
+                            <pre v-html="formatSyntax(item.Content)"></pre>
+                        </div>
+                    </el-row>
+                </el-collapse-item>
+            </el-collapse>
+        </template>
+    </div>
+    <div class="go2top" onclick="app.scrollToTop();">
+        <i class="el-icon-arrow-up"></i>
+    </div>
+</body>
+</html>
+
+<script src="./Resources/js/index.js"></script>
+<script type="text/x-template" id="modal-template">
+    <transition name="modal">
+        <div class="modal-mask">
+            <div class="modal-wrapper">
+                <div class="modal-container">
+
+                    <div class="modal-header">
+                        <slot name="header">
+                            <h3 v-html="app.modalHeader" v-bind:class="{ 'error' : app.modalIsError }"></h3>
+                        </slot>
+                    </div>
+                    <hr class='modal-line'>
+
+                    <div class="modal-body">
+                        <slot name="body">
+                            <div class="center" v-html="app.modalBody"></div>
+                        </slot>
+                    </div>
+
+                    <hr class="modal-line">
+                    <div class="modal-footer">
+                        <slot name="footer">
+                            <div v-html="app.modalFooter"></div>
+                            <el-button class="modal-primary-button" @click="$emit('close')">
+                                OK
+                            </el-button>
+                        </slot>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </transition>
+</script>

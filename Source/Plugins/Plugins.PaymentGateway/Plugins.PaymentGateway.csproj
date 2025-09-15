@@ -1,0 +1,173 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{5363D07C-3178-481E-8B41-33AA364B98EB}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>Plugins.PaymentGateway</RootNamespace>
+    <AssemblyName>Plugins.PaymentGateway</AssemblyName>
+    <TargetFrameworkVersion>v4.7</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\..\Library\EntityFramework.dll</HintPath>
+    </Reference>
+    <Reference Include="Oracle.ManagedDataAccess">
+      <HintPath>..\..\..\Library\Oracle.ManagedDataAccess.dll</HintPath>
+    </Reference>
+    <Reference Include="ServiceGateway.Security, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\..\Library\ServiceGateway.Security.dll</HintPath>
+    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.ComponentModel.DataAnnotations" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Net.Http">
+      <HintPath>..\..\..\Library\System.Net.Http.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.ServiceModel" />
+    <Reference Include="System.Text.Json, Version=8.0.0.3, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\..\Library\System.Text.Json.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Attributes\FieldIndexAttribute.cs" />
+    <Compile Include="Business\CacheCMSPaymentBusiness.cs" />
+    <Compile Include="Business\CacheAPIGWConfigBusiness.cs" />
+    <Compile Include="Business\CacheDebtConversionProcess.cs" />
+    <Compile Include="Business\CMSBusiness.cs" />
+    <Compile Include="Business\DebtConversionBusiness.cs" />
+    <Compile Include="Business\PartnerBusiness.cs" />
+    <Compile Include="Business\PartnerCacheBusiness.cs" />
+    <Compile Include="Business\BVBankBusiness.cs" />
+    <Compile Include="Business\TransactionBusiness.cs" />
+    <Compile Include="Business\PayooBusiness.cs" />
+    <Compile Include="Business\PluginBusiness.cs" />
+    <Compile Include="Business\ScheduleBusiness.cs" />
+    <Compile Include="Business\SFTPBusiness.cs" />
+    <Compile Include="Business\TransactionFileBusiness.cs" />
+    <Compile Include="Business\VNPostBusiness.cs" />
+    <Compile Include="Enum\BVBankCodeEnum.cs" />
+    <Compile Include="Enum\AccountStatusEnum.cs" />
+    <Compile Include="Enum\CacheKeyNameEnum.cs" />
+    <Compile Include="Enum\ConnectionEnum.cs" />
+    <Compile Include="Enum\DebtConversionEnum.cs" />
+    <Compile Include="Enum\FunctionAPIEnum.cs" />
+    <Compile Include="Enum\OperationTypeEnum.cs" />
+    <Compile Include="Enum\PaymentEnum.cs" />
+    <Compile Include="Enum\DisbursementTypeEnum.cs" />
+    <Compile Include="Enum\PaymentTypeEnum.cs" />
+    <Compile Include="Enum\PluginSettingEnum.cs" />
+    <Compile Include="Enum\ResourceEnum.cs" />
+    <Compile Include="Enum\StateCodeEnum.cs" />
+    <Compile Include="Enum\TransactionResponseEnum.cs" />
+    <Compile Include="Functions\PaymentDisbursementFunction.cs" />
+    <Compile Include="Functions\PaymentSatatusQueryFunction.cs" />
+    <Compile Include="Functions\PaymentInquiryEscrowFunction.cs" />
+    <Compile Include="Functions\PaymentFundTransferFunction.cs" />
+    <Compile Include="Functions\PaymentInquiryFunction.cs" />
+    <Compile Include="Functions\PaymentDebtConversionFunction.cs" />
+    <Compile Include="Functions\PaymentHistoryFunction.cs" />
+    <Compile Include="Functions\PaymentResultValidateFunction.cs" />
+    <Compile Include="Functions\PaymentRuleValidateFunction.cs" />
+    <Compile Include="Functions\PaymentQRCashFunction.cs" />
+    <Compile Include="Functions\PurchaseFunction.cs" />
+    <Compile Include="Functions\PurchaseReversalFunction.cs" />
+    <Compile Include="Models\CMSPaymentData.cs" />
+    <Compile Include="Models\APIGWConfigData.cs" />
+    <Compile Include="Models\AccountInfoData.cs" />
+    <Compile Include="Models\CardData.cs" />
+    <Compile Include="Models\ApplicationData.cs" />
+    <Compile Include="Models\CardRegisterResponse.cs" />
+    <Compile Include="Models\CheckExistsAppData.cs" />
+    <Compile Include="Models\DebtConversion\DebtConversionData.cs" />
+    <Compile Include="Models\DebtConversion\DebtConversionProcessData.cs" />
+    <Compile Include="Models\DebtConversion\DebtConversionRequest.cs" />
+    <Compile Include="Models\Disbursement\OperationRequest.cs" />
+    <Compile Include="Models\Disbursement\DisbursementCompletionRequest.cs" />
+    <Compile Include="Models\Disbursement\DisbursementResponse.cs" />
+    <Compile Include="Models\Disbursement\DisbursementTransferRequest.cs" />
+    <Compile Include="Models\PartnerData.cs" />
+    <Compile Include="Models\PaymentData.cs" />
+    <Compile Include="Models\PaymentHistoryData.cs" />
+    <Compile Include="Models\PayooTransactionData.cs" />
+    <Compile Include="Models\CMSResponseData.cs" />
+    <Compile Include="Models\TransactionFileData.cs" />
+    <Compile Include="Models\TransactionFileRecordsData.cs" />
+    <Compile Include="Models\TransactionFileRequestData.cs" />
+    <Compile Include="Models\TransactionRequestData.cs" />
+    <Compile Include="Models\BVBankData.cs" />
+    <Compile Include="Models\DisbursementData.cs" />
+    <Compile Include="Models\VenderData.cs" />
+    <Compile Include="Models\TransactionSummaryData.cs" />
+    <Compile Include="Models\VNPostTransactionData.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Providers\ODSContext.cs" />
+    <Compile Include="Providers\ESBContext.cs" />
+    <Compile Include="Providers\PartnerContext.cs" />
+    <Compile Include="Providers\PaymentContext.cs" />
+    <Compile Include="Services\BVBankService.cs" />
+    <Compile Include="Services\QRCashService.cs" />
+    <Compile Include="Providers\DebtConversionContext.cs" />
+    <Compile Include="Services\DebtConversionService.cs" />
+    <Compile Include="Services\PaymentService.cs" />
+    <Compile Include="Soap\PaymentSoap.cs" />
+    <Compile Include="Tables\CESBTable.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\Plugins.PaymentGateway\BVB_VCREIBFT_pub.pem">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Include="Resources\Plugins.PaymentGateway\VCRE_BVBIBFT_pri.pem">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Include="Resources\Plugins.PaymentGateway\VCRE_BVBIBFT_pub.pem">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\Core\ServiceGateway.Core\ServiceGateway.Core.csproj">
+      <Project>{e28f7241-1d42-4da4-9b5a-5771c0937294}</Project>
+      <Name>ServiceGateway.Core</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\Core\ServiceGateway.Library\ServiceGateway.Library.csproj">
+      <Project>{a611d48c-028c-4cef-b106-4aa3876b232a}</Project>
+      <Name>ServiceGateway.Library</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\Core\ServiceGateway.Log\ServiceGateway.Log.csproj">
+      <Project>{af5c9e43-ed69-4b42-b648-3120c5ec2387}</Project>
+      <Name>ServiceGateway.Log</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\Core\ServiceGateway.Model\ServiceGateway.Model.csproj">
+      <Project>{78759ce0-fbc1-4388-8fb6-d10c7cbca9b6}</Project>
+      <Name>ServiceGateway.Model</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

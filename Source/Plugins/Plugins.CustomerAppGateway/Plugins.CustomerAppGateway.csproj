@@ -1,0 +1,517 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{AC94F0F5-527A-418D-8FB5-9F18AC4EC59C}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>Plugins.CustomerAppGateway</RootNamespace>
+    <AssemblyName>Plugins.CustomerAppGateway</AssemblyName>
+    <TargetFrameworkVersion>v4.7</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="AWSSDK.Core">
+      <HintPath>..\..\..\Library\AWSSDK.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="AWSSDK.SimpleEmail">
+      <HintPath>..\..\..\Library\AWSSDK.SimpleEmail.dll</HintPath>
+    </Reference>
+    <Reference Include="EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\..\Library\EntityFramework.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.AspNetCore.Cryptography.KeyDerivation">
+      <HintPath>..\..\..\Library\Microsoft.AspNetCore.Cryptography.KeyDerivation.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.Identity.Core">
+      <HintPath>..\..\..\Library\Microsoft.Extensions.Identity.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.Options">
+      <HintPath>..\..\..\Library\Microsoft.Extensions.Options.dll</HintPath>
+    </Reference>
+    <Reference Include="Newtonsoft.Json, Version=12.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\..\Library\Newtonsoft.Json.dll</HintPath>
+    </Reference>
+    <Reference Include="Oracle.ManagedDataAccess, Version=4.121.2.0, Culture=neutral, PublicKeyToken=89b483f429c47342, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\..\Library\Oracle.ManagedDataAccess.dll</HintPath>
+    </Reference>
+    <Reference Include="ServiceStack.Text, Version=4.5.12.0, Culture=neutral, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\..\Library\ServiceStack.Text.dll</HintPath>
+    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.ComponentModel.DataAnnotations" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Net.Http, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL" />
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.Web" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Business\AmazonBusiness.cs" />
+    <Compile Include="Business\CacheNapasBankBusiness.cs" />
+    <Compile Include="Business\CacheProductTypeBusiness.cs" />
+    <Compile Include="Business\CacheFinancialCompanyBusiness.cs" />
+    <Compile Include="Business\CacheUniversitiesBusiness.cs" />
+    <Compile Include="Business\CardDeliveryBusiness.cs" />
+    <Compile Include="Business\ApplicationBusiness.cs" />
+    <Compile Include="Business\CacheBankBusiness.cs" />
+    <Compile Include="Business\CacheMaritalStatusBusiness.cs" />
+    <Compile Include="Business\CacheDesignationBusiness.cs" />
+    <Compile Include="Business\CacheDocumentTypeBusiness.cs" />
+    <Compile Include="Business\CacheMenuBarBusiness.cs" />
+    <Compile Include="Business\CacheMenuDashboardBusiness.cs" />
+    <Compile Include="Business\CacheRelationshipBusiness.cs" />
+    <Compile Include="Business\CacheVNPayCodeBusiness.cs" />
+    <Compile Include="Business\CacheCityBusiness .cs" />
+    <Compile Include="Business\CMSBusiness.cs" />
+    <Compile Include="Business\ContactBusiness.cs" />
+    <Compile Include="Business\CMSECOMBusiness.cs" />
+    <Compile Include="Business\CheckPCBBusiness.cs" />
+    <Compile Include="Business\DisbursementBusiness.cs" />
+    <Compile Include="Business\HRMStaffBusiness.cs" />
+    <Compile Include="Business\EContractBusiness.cs" />
+    <Compile Include="Business\FAQBusiness.cs" />
+    <Compile Include="Business\GeneralBusiness.cs" />
+    <Compile Include="Business\AppBusiness.cs" />
+    <Compile Include="Business\GPSTrackingBusiness.cs" />
+    <Compile Include="Business\CustomerServiceBusiness.cs" />
+    <Compile Include="Business\MasterBusiness.cs" />
+    <Compile Include="Business\MGM2Business.cs" />
+    <Compile Include="Business\MGMBusiness.cs" />
+    <Compile Include="Business\NotificationBusiness.cs" />
+    <Compile Include="Business\CRMBusiness.cs" />
+    <Compile Include="Business\OmniBusiness.cs" />
+    <Compile Include="Business\OTPBusiness.cs" />
+    <Compile Include="Business\PaymentBusiness.cs" />
+    <Compile Include="Business\PluginBusiness.cs" />
+    <Compile Include="Business\CustomerReloadCacheBusiness.cs" />
+    <Compile Include="Business\RenewCardBusiness.cs" />
+    <Compile Include="Business\POSBusiness.cs" />
+    <Compile Include="Business\SurveyBusiness.cs" />
+    <Compile Include="Business\ProfileBusiness.cs" />
+    <Compile Include="Business\UserAccountBusiness.cs" />
+    <Compile Include="Business\VideoCallBusiness.cs" />
+    <Compile Include="Enum\EContractStepEnum.cs" />
+    <Compile Include="Enum\PaymentEnum.cs" />
+    <Compile Include="Enum\TicketHistoryTypeEnum.cs" />
+    <Compile Include="Functions\CustomerDisbursementRequestFunction.cs" />
+    <Compile Include="Enum\CRMStatusEnum.cs" />
+    <Compile Include="Enum\CustomerDisbursementStatusEnum.cs" />
+    <Compile Include="Enum\CustomerDisbursementStepEnum.cs" />
+    <Compile Include="Enum\CustomerDisbursementTypeEnum.cs" />
+    <Compile Include="Enum\LoanTypeEnum.cs" />
+    <Compile Include="Enum\AccountStatusEnum.cs" />
+    <Compile Include="Enum\BusinessCustomerTypeEnum.cs" />
+    <Compile Include="Enum\CardDeliveryEnum.cs" />
+    <Compile Include="Enum\CardLiquidationEnum.cs" />
+    <Compile Include="Enum\CustomerServiceEnum.cs" />
+    <Compile Include="Enum\LinkUploadEnum.cs" />
+    <Compile Include="Enum\LoanApplicationState.cs" />
+    <Compile Include="Enum\ApplicationStageEnum.cs" />
+    <Compile Include="Enum\CardStatusEnum.cs" />
+    <Compile Include="Enum\CardTypeEnum.cs" />
+    <Compile Include="Enum\CRMDocumentTypeEnum.cs" />
+    <Compile Include="Enum\CustomerCategoryEnum.cs" />
+    <Compile Include="Enum\DefaultValueEnum.cs" />
+    <Compile Include="Enum\DocumentTypeEnum.cs" />
+    <Compile Include="Enum\ECOMEnum.cs" />
+    <Compile Include="Enum\EContractStatusEnum.cs" />
+    <Compile Include="Enum\FAQEnum.cs" />
+    <Compile Include="Enum\FunctionAPIEnum.cs" />
+    <Compile Include="Enum\ConnectionEnum.cs" />
+    <Compile Include="Enum\GPSTrackingRequestStatusEnum.cs" />
+    <Compile Include="Enum\GPSTrackingResponseEnum.cs" />
+    <Compile Include="Enum\MGMCodeEnum.cs" />
+    <Compile Include="Enum\MGMCommissionTypeEnum.cs" />
+    <Compile Include="Enum\MGMRelationshipEnum.cs" />
+    <Compile Include="Enum\MGMStateEnum.cs" />
+    <Compile Include="Enum\NotificationTypeEnum.cs" />
+    <Compile Include="Enum\OTPActionEnum.cs" />
+    <Compile Include="Enum\PlatformEnum.cs" />
+    <Compile Include="Enum\PluginFieldEnum.cs" />
+    <Compile Include="Enum\RenewCardEnum.cs" />
+    <Compile Include="Enum\SecurityTokenResponseEnum.cs" />
+    <Compile Include="Enum\CRMTicketStatusEnum.cs" />
+    <Compile Include="Enum\SourceTypeEnum.cs" />
+    <Compile Include="Enum\TicketStatusEnum.cs" />
+    <Compile Include="Enum\TicketTypeEnum.cs" />
+    <Compile Include="Enum\UserResponseEnum.cs" />
+    <Compile Include="Enum\PluginSettingEnum.cs" />
+    <Compile Include="Enum\UserAccountStatusEnum.cs" />
+    <Compile Include="Functions\CustomerDisbursementSaveFunction.cs" />
+    <Compile Include="Functions\CustomerInsuranceQueryFunction.cs" />
+    <Compile Include="Functions\CustomerReloadCacheDataFunction.cs" />
+    <Compile Include="Functions\CustomerCardLiquidationFunction.cs" />
+    <Compile Include="Functions\CardReDeliveryFunction.cs" />
+    <Compile Include="Functions\CustomerRenewCardCreateFunction.cs" />
+    <Compile Include="Functions\CustomerRenewCardQueryFunction.cs" />
+    <Compile Include="Functions\CustomerTicketHistoryQueryFunction.cs" />
+    <Compile Include="Functions\CustomerUpdateEmailValidateFunction.cs" />
+    <Compile Include="Functions\CustomerSMSHistoryQueryFunction.cs" />
+    <Compile Include="Functions\CustomerSMSOffFunction.cs" />
+    <Compile Include="Functions\CustomerSMSOnConfirmFunction.cs" />
+    <Compile Include="Functions\CustomerSMSOnRequestFunction.cs" />
+    <Compile Include="Functions\CustomerUpdateInfoValidPhoneNumberFunction.cs" />
+    <Compile Include="Functions\CustomerVerifyEmailFunction.cs" />
+    <Compile Include="Functions\PaymentHistoryQueryFunction.cs" />
+    <Compile Include="Functions\MGMDeviceInfoSaveFunction.cs" />
+    <Compile Include="Functions\VappPermissionStatusFunction.cs" />
+    <Compile Include="Functions\VappPermissionCheckedFunction.cs" />
+    <Compile Include="Functions\VappPermissionConfigFunction.cs" />
+    <Compile Include="Functions\UniversityQueryFunction.cs" />
+    <Compile Include="Functions\AppMasterLoanQueryFunction.cs" />
+    <Compile Include="Functions\AppQueryFunction.cs" />
+    <Compile Include="Functions\CardDeliveryAppTrackingFunction.cs" />
+    <Compile Include="Functions\CardDeliveryRatingUpdateFunction.cs" />
+    <Compile Include="Functions\CustomerAccountLockFunction.cs" />
+    <Compile Include="Functions\CustomerApplicationTelcoScoringConfirmFunction.cs" />
+    <Compile Include="Functions\CustomerApplicationTelcoScoringCloseFunction.cs" />
+    <Compile Include="Functions\CustomerChipIDDataSaveFunction.cs" />
+    <Compile Include="Functions\CardDeliveryQueryFunction.cs" />
+    <Compile Include="Functions\CustomerApplicationResetFunction.cs" />
+    <Compile Include="Functions\CustomerApplicationTelcoScoringRequestFunction.cs" />
+    <Compile Include="Functions\CustomerStaffQueryFunction.cs" />
+    <Compile Include="Functions\CustomerEmbossedInfoSaveFunction.cs" />
+    <Compile Include="Functions\CustomerUpdateInfoFunction.cs" />
+    <Compile Include="Functions\CustomerUpdateInfoQueryFunction.cs" />
+    <Compile Include="Functions\CustomerResetPINCountFunction.cs" />
+    <Compile Include="Functions\CustomerResetPINCountQueryFunction.cs" />
+    <Compile Include="Functions\CustomerReplaceCardFunction.cs" />
+    <Compile Include="Functions\CustomerReplaceCardQueryFunction.cs" />
+    <Compile Include="Functions\CustomerLockUnlockCardQueryFunction.cs" />
+    <Compile Include="Functions\CustomerLockUnlockCardFunction.cs" />
+    <Compile Include="Functions\GPSTrackingFindSaleByLocationFunction.cs" />
+    <Compile Include="Functions\GPSTrackingCancelRequestFunction.cs" />
+    <Compile Include="Functions\GPSTrackingFilterRequestsFunction.cs" />
+    <Compile Include="Functions\GPSTrackingFindSaleFunction.cs" />
+    <Compile Include="Functions\GPSTrackingGetReasonFunction.cs" />
+    <Compile Include="Functions\GPSTrackingGetAppSettingsFunction.cs" />
+    <Compile Include="Functions\GPSTrackingRequestRatingFunction.cs" />
+    <Compile Include="Functions\GPSTrackingGetRequestDetailsFunction.cs" />
+    <Compile Include="Functions\GPSTrackingSaveRequestFunction.cs" />
+    <Compile Include="Functions\GPSTrackingRegisterDeviceFunction.cs" />
+    <Compile Include="Functions\CustomerDeviceUpdateConfirmFunction.cs" />
+    <Compile Include="Functions\CustomerDocumentUploadFunction.cs" />
+    <Compile Include="Functions\CustomerApplicationQueryFunction.cs" />
+    <Compile Include="Functions\CustomerApplicationSubmitFunction.cs" />
+    <Compile Include="Functions\CustomerContactSaveFunction.cs" />
+    <Compile Include="Functions\CustomerApplicationSaveFunction.cs" />
+    <Compile Include="Functions\CustomerEContractQueryFunction.cs" />
+    <Compile Include="Functions\CustomerEContractSignConfirmFunction.cs" />
+    <Compile Include="Functions\CustomerEContractSignRejectFunction.cs" />
+    <Compile Include="Functions\CustomerEContractSignRenewOTPFunction.cs" />
+    <Compile Include="Functions\CustomerEContractSignRequestFunction.cs" />
+    <Compile Include="Functions\CustomerEFormCreateFunction.cs" />
+    <Compile Include="Functions\CustomerEFormSignFunction.cs" />
+    <Compile Include="Functions\CustomerServiceRatingFunction.cs" />
+    <Compile Include="Functions\ECOMHistoryQueryFunction.cs" />
+    <Compile Include="Functions\ECOMOffFunction.cs" />
+    <Compile Include="Functions\ECOMCardInfoQueryFunction.cs" />
+    <Compile Include="Functions\CustomerUpdateInfoRequestFunction.cs" />
+    <Compile Include="Functions\CustomerUpdateInfoConfirmFunction.cs" />
+    <Compile Include="Functions\UnlockConfirmFunction.cs" />
+    <Compile Include="Functions\ResetPINCountConfirmFunction.cs" />
+    <Compile Include="Functions\UnlockCardRequestFunction.cs" />
+    <Compile Include="Functions\ResetPINCountRequestFunction.cs" />
+    <Compile Include="Functions\ECOMOnRequestFunction.cs" />
+    <Compile Include="Functions\ECOMOnConfirmFunction.cs" />
+    <Compile Include="Functions\CustomerNotifyFunction.cs" />
+    <Compile Include="Functions\CustomerPaymentRequestFunction.cs" />
+    <Compile Include="Functions\CustomerSecurityLoginFunction.cs" />
+    <Compile Include="Functions\CustomerLoanQueryFunction.cs" />
+    <Compile Include="Functions\CustomerPasswordConfirmFunction.cs" />
+    <Compile Include="Functions\CustomerAccountConfirmFunction.cs" />
+    <Compile Include="Functions\CustomerAccountLoginFunction.cs" />
+    <Compile Include="Functions\CustomerAccountQueryFunction.cs" />
+    <Compile Include="Functions\CustomerAccountRegisterFunction.cs" />
+    <Compile Include="Functions\CustomerPasswordRequestFunction.cs" />
+    <Compile Include="Functions\CustomerAccountUpdateFunction.cs" />
+    <Compile Include="Functions\CustomerAccountRequestFunction.cs" />
+    <Compile Include="Functions\CustomerPasswordResetFunction.cs" />
+    <Compile Include="Functions\CustomerPasswordUpdateFunction.cs" />
+    <Compile Include="Functions\CustomerPINConfirmFunction.cs" />
+    <Compile Include="Functions\CustomerPINRequestFunction.cs" />
+    <Compile Include="Functions\CustomerPINResendFunction.cs" />
+    <Compile Include="Functions\CustomerPINUpdateFunction.cs" />
+    <Compile Include="Functions\CustomerSecurityToggleFunction.cs" />
+    <Compile Include="Functions\CustomerStatementQueryFunction.cs" />
+    <Compile Include="Functions\CustomerTicketQueryFunction.cs" />
+    <Compile Include="Functions\CustomerTicketSaveFunction.cs" />
+    <Compile Include="Functions\CustomerTokenRegisterFunction.cs" />
+    <Compile Include="Functions\CustomerTransactionSearchFunction.cs" />
+    <Compile Include="Functions\CustomerDeviceUpdateRequestFunction.cs" />
+    <Compile Include="Functions\FAQQueryFunction.cs" />
+    <Compile Include="Functions\BalanceHistoryQueryFunction.cs" />
+    <Compile Include="Functions\MGMLeadSaveFunction.cs" />
+    <Compile Include="Functions\MGMLeadListFunction.cs" />
+    <Compile Include="Functions\MGMComissionSaveFunction.cs" />
+    <Compile Include="Functions\MGMComissionQueryFunction.cs" />
+    <Compile Include="Functions\MGMLeadValidateFunction.cs" />
+    <Compile Include="Functions\MGMTopF0QueryFunction.cs" />
+    <Compile Include="Functions\MGMContentShareFunction.cs" />
+    <Compile Include="Functions\MGMF0IntroduceUserFunction.cs" />
+    <Compile Include="Functions\MGMF0MembersQueryFunction.cs" />
+    <Compile Include="Functions\NotificationInsertFunction.cs" />
+    <Compile Include="Functions\NotificationQueryFunction.cs" />
+    <Compile Include="Functions\NotificationListFunction.cs" />
+    <Compile Include="Functions\NotificationSearchFunction.cs" />
+    <Compile Include="Functions\POSSearchFunction.cs" />
+    <Compile Include="Functions\SurveyResultSaveFunction.cs" />
+    <Compile Include="Functions\VideoTicketLocateFunction.cs" />
+    <Compile Include="Functions\VideoTicketConnectFunction.cs" />
+    <Compile Include="Functions\VideoTicketCompleteFunction.cs" />
+    <Compile Include="Functions\VideoTicketValidateFunction.cs" />
+    <Compile Include="Functions\VideoTicketUpdateFunction.cs" />
+    <Compile Include="Global\PasswordHashBase.cs" />
+    <Compile Include="Models\CheckPCBRequestData.cs" />
+    <Compile Include="Models\ApplicationAddressData.cs" />
+    <Compile Include="Models\ApplicationCardData.cs" />
+    <Compile Include="Models\ApplicationCompanyData.cs" />
+    <Compile Include="Models\CustomerDisbursementData.cs" />
+    <Compile Include="Models\CustomerDisbursementRequestData.cs" />
+    <Compile Include="Models\CustomerDisbursementResponseData.cs" />
+    <Compile Include="Models\DisbursementTicketData.cs" />
+    <Compile Include="Models\EContractCustomerDeviceQueryData.cs" />
+    <Compile Include="Models\FinancialCompanyData.cs" />
+    <Compile Include="Models\CardRenewData.cs" />
+    <Compile Include="Models\ChipIDData.cs" />
+    <Compile Include="Models\ApplicationData.cs" />
+    <Compile Include="Models\ApplicationDocumentData.cs" />
+    <Compile Include="Models\CardDeliveryTrackingData.cs" />
+    <Compile Include="Models\ContactReq.cs" />
+    <Compile Include="Models\CRMResponseTicketData.cs" />
+    <Compile Include="Models\BusinessCustomerTypeData.cs" />
+    <Compile Include="Models\CustomerEmbossedInfoRequestData.cs" />
+    <Compile Include="Models\InsuranceContractData.cs" />
+    <Compile Include="Models\InsuranceResponseData.cs" />
+    <Compile Include="Models\PaymentData.cs" />
+    <Compile Include="Models\LendinggwBVBInquiryData.cs" />
+    <Compile Include="Models\LoanApplicationDocumentData.cs" />
+    <Compile Include="Models\LoanApplicationDocumentPathData.cs" />
+    <Compile Include="Models\LoanApplicationGroupDocumentData.cs" />
+    <Compile Include="Models\NapasBankData.cs" />
+    <Compile Include="Models\OmniCustomerResponseData.cs" />
+    <Compile Include="Models\ProfileHistoryRequestData.cs" />
+    <Compile Include="Models\PaymentHistoryData.cs" />
+    <Compile Include="Models\MGMDeviceInfoData.cs" />
+    <Compile Include="Models\PromotionRequestData.cs" />
+    <Compile Include="Models\RenewCardResponse.cs" />
+    <Compile Include="Models\S3UploadResponseData.cs" />
+    <Compile Include="Models\TicketDocumentData.cs" />
+    <Compile Include="Models\VappPermissionCheckedData.cs" />
+    <Compile Include="Models\VappPermissionConfigData.cs" />
+    <Compile Include="Models\UniversityData.cs" />
+    <Compile Include="Models\ProfileHistoryData.cs" />
+    <Compile Include="Models\VerifyChipWithBCAResponseData.cs" />
+    <Compile Include="Models\VerifyChipWithBCARequestData.cs" />
+    <Compile Include="Models\CreateTicketFromPortaltData.cs" />
+    <Compile Include="Models\CreateTicketFromVappRequestData.cs" />
+    <Compile Include="Models\CustomerUpdateInfoRequestData.cs" />
+    <Compile Include="Models\CustomerUpdateInfoQueryData.cs" />
+    <Compile Include="Models\DeviceUpdateRequestData.cs" />
+    <Compile Include="Models\ECOMCardData.cs" />
+    <Compile Include="Models\CardDeliveryData.cs" />
+    <Compile Include="Models\LoanApplicationDAO.cs" />
+    <Compile Include="Models\LivenessCheckData.cs" />
+    <Compile Include="Models\LockUnlockCardQueryData.cs" />
+    <Compile Include="Models\NumberLockUnlockCardData.cs" />
+    <Compile Include="Models\PINCountQueryData.cs" />
+    <Compile Include="Models\ReplaceCardQueryData.cs" />
+    <Compile Include="Models\RestrictionsHistoryGroupData.cs" />
+    <Compile Include="Models\RestrictionsHistoryData.cs" />
+    <Compile Include="Models\ECOMData.cs" />
+    <Compile Include="Models\EContractData.cs" />
+    <Compile Include="Models\GPSTrackingAppSettingData.cs" />
+    <Compile Include="Models\GPSTrackingCancelRequestData.cs" />
+    <Compile Include="Models\GPSTrackingDeviceData.cs" />
+    <Compile Include="Models\GPSTrackingAssignSaleData.cs" />
+    <Compile Include="Models\GPSTrackingAssignSaleRequestData.cs" />
+    <Compile Include="Models\GPSTrackingFindSaleByLocationData.cs" />
+    <Compile Include="Models\GPSTrackingGetReasonData.cs" />
+    <Compile Include="Models\GPSTrackingServiceAssignSaleData.cs" />
+    <Compile Include="Models\GPSTrackingSummaryData.cs" />
+    <Compile Include="Models\GPSTrackingGetAppSettingData.cs" />
+    <Compile Include="Models\GPSTrackingIncludeResponseData.cs" />
+    <Compile Include="Models\GPSTrackingRegisterDeviceData.cs" />
+    <Compile Include="Models\GPSTrackingSaveRequestData.cs" />
+    <Compile Include="Models\GPSTrackingResponseData.cs" />
+    <Compile Include="Models\GPSTrackingFilterRequestData.cs" />
+    <Compile Include="Models\GPSTrackingFindSaleData.cs" />
+    <Compile Include="Models\GPSTrackingGetRequestData.cs" />
+    <Compile Include="Models\GPSTrackingRatingData.cs" />
+    <Compile Include="Models\GPSTrackingRequestRowData.cs" />
+    <Compile Include="Models\GPSTrackingRequestData.cs" />
+    <Compile Include="Models\GPSTrackingRequestRatingData.cs" />
+    <Compile Include="Models\GPSTrackingSaleData.cs" />
+    <Compile Include="Models\GPSTrackingServiceAppSettingData.cs" />
+    <Compile Include="Models\GPSTrackingServiceBaseData.cs" />
+    <Compile Include="Models\GPSTrackingServiceDeviceData.cs" />
+    <Compile Include="Models\GPSTrackingServiceGenericBaseData.cs" />
+    <Compile Include="Models\GPSTrackingServicePaginationData.cs" />
+    <Compile Include="Models\GPSTrackingServiceReasonData.cs" />
+    <Compile Include="Models\GPSTrackingServiceRequestData.cs" />
+    <Compile Include="Models\GPSTrackingServiceSummaryData.cs" />
+    <Compile Include="Models\GPSTrackingServiceSaleData.cs" />
+    <Compile Include="Models\GPSTrackingServiceWrapAppSettingData.cs" />
+    <Compile Include="Models\NotificationRequestData.cs" />
+    <Compile Include="Models\LoanApplicationData.cs" />
+    <Compile Include="Models\ApplicationReferenceData.cs" />
+    <Compile Include="Models\AppNotificationData.cs" />
+    <Compile Include="Models\BankData.cs" />
+    <Compile Include="Models\CardData.cs" />
+    <Compile Include="Models\ApplicationPersonalData.cs" />
+    <Compile Include="Models\ContactData.cs" />
+    <Compile Include="Models\ContactPhoneData.cs" />
+    <Compile Include="Models\CustomerAccountRequestData.cs" />
+    <Compile Include="Models\InAppNotificationData.cs" />
+    <Compile Include="Models\LocationCityLinkData.cs" />
+    <Compile Include="Models\LocationData.cs" />
+    <Compile Include="Models\LocationDistrictLinkData.cs" />
+    <Compile Include="Models\LocationWardData.cs" />
+    <Compile Include="Models\LoginRecordData.cs" />
+    <Compile Include="Models\MasterData.cs" />
+    <Compile Include="Models\MasterDesignationData.cs" />
+    <Compile Include="Models\MasterDocumentTypeData.cs" />
+    <Compile Include="Models\MasterMaritalStatusData.cs" />
+    <Compile Include="Models\MasterRelationshipData.cs" />
+    <Compile Include="Models\MenuBarData.cs" />
+    <Compile Include="Models\MenuDashboardData.cs" />
+    <Compile Include="Models\MGMData.cs" />
+    <Compile Include="Models\MGMLeadRequestData.cs" />
+    <Compile Include="Models\MGMLeadData.cs" />
+    <Compile Include="Models\MGMBankData.cs" />
+    <Compile Include="Models\MGMPostData.cs" />
+    <Compile Include="Models\MGMCommissionData.cs" />
+    <Compile Include="Models\MGMCommissionRequestData.cs" />
+    <Compile Include="Models\MGMRequestData.cs" />
+    <Compile Include="Models\NotificationPayLoadData.cs" />
+    <Compile Include="Models\NotificationPushData.cs" />
+    <Compile Include="Models\OptionData.cs" />
+    <Compile Include="Models\SMSNotificationData.cs" />
+    <Compile Include="Models\FlashSaleData.cs" />
+    <Compile Include="Models\LocationCityData.cs" />
+    <Compile Include="Models\CustomerAccountData.cs" />
+    <Compile Include="Models\CustomerProfileData.cs" />
+    <Compile Include="Models\DeviceData.cs" />
+    <Compile Include="Models\AuthenticateData.cs" />
+    <Compile Include="Models\LocationDistrictData.cs" />
+    <Compile Include="Models\AppData.cs" />
+    <Compile Include="Models\FAQData.cs" />
+    <Compile Include="Models\NotificationListData.cs" />
+    <Compile Include="Models\SurveyResultData.cs" />
+    <Compile Include="Models\DocumentData.cs" />
+    <Compile Include="Models\TicketData.cs" />
+    <Compile Include="Models\TicketRequestData.cs" />
+    <Compile Include="Models\TokenFirebaseData.cs" />
+    <Compile Include="Models\InvoiceData.cs" />
+    <Compile Include="Models\ManageNotificationData.cs" />
+    <Compile Include="Models\NotificationData.cs" />
+    <Compile Include="Models\NotificationInsertData.cs" />
+    <Compile Include="Models\NotificationQueryData.cs" />
+    <Compile Include="Models\NotificationSearchData.cs" />
+    <Compile Include="Models\POSSearchData.cs" />
+    <Compile Include="Models\POSData.cs" />
+    <Compile Include="Models\TokenSecurityData.cs" />
+    <Compile Include="Models\StatementData.cs" />
+    <Compile Include="Models\TransactionData.cs" />
+    <Compile Include="Models\GPSTrackingDeviceRowData.cs" />
+    <Compile Include="Models\UserAccountData.cs" />
+    <Compile Include="Models\UserProfileData.cs" />
+    <Compile Include="Models\VerifyEmailManagement.cs" />
+    <Compile Include="Models\VNPayCodeData.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Providers\ContactContext.cs" />
+    <Compile Include="Providers\DisbursementContext.cs" />
+    <Compile Include="Providers\FAQContext.cs" />
+    <Compile Include="Providers\GeneralContext.cs" />
+    <Compile Include="Providers\CardDeliveryContext.cs" />
+    <Compile Include="Providers\LoanApplicationContext.cs" />
+    <Compile Include="Providers\MGMContext.cs" />
+    <Compile Include="Providers\NotificationContext.cs" />
+    <Compile Include="Providers\PluginContext.cs" />
+    <Compile Include="Providers\PortalModuleContext.cs" />
+    <Compile Include="Providers\POSContext.cs" />
+    <Compile Include="Providers\SurveyContext.cs" />
+    <Compile Include="Providers\GPSTrackingContext.cs" />
+    <Compile Include="Providers\VappPermissionContext.cs" />
+    <Compile Include="Providers\UserAccountContext.cs" />
+    <Compile Include="Business\ScheduleBusiness.cs" />
+    <Compile Include="Services\CommonService.cs" />
+    <Compile Include="Services\OmniService.cs" />
+    <Compile Include="Services\GPSTrackingService.cs" />
+    <Compile Include="Services\LoanService.cs" />
+    <Compile Include="Tables\CardDeliveryTable.cs" />
+    <Compile Include="Tables\DisbursementTable.cs" />
+    <Compile Include="Tables\LoanApplicationTable.cs" />
+    <Compile Include="Tables\ContactTable.cs" />
+    <Compile Include="Tables\FAQTable.cs" />
+    <Compile Include="Tables\GeneralTable.cs" />
+    <Compile Include="Tables\MGMTable.cs" />
+    <Compile Include="Tables\NotificationTable.cs" />
+    <Compile Include="Tables\PortalModuleTable.cs" />
+    <Compile Include="Tables\SurveyTable.cs" />
+    <Compile Include="Tables\GPSTrackingTable.cs" />
+    <Compile Include="Tables\ProfileHistoryTable.cs" />
+    <Compile Include="Tables\UserAccountTable.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\Core\ServiceGateway.Core\ServiceGateway.Core.csproj">
+      <Project>{e28f7241-1d42-4da4-9b5a-5771c0937294}</Project>
+      <Name>ServiceGateway.Core</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\Core\ServiceGateway.Library\ServiceGateway.Library.csproj">
+      <Project>{a611d48c-028c-4cef-b106-4aa3876b232a}</Project>
+      <Name>ServiceGateway.Library</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\Core\ServiceGateway.Log\ServiceGateway.Log.csproj">
+      <Project>{af5c9e43-ed69-4b42-b648-3120c5ec2387}</Project>
+      <Name>ServiceGateway.Log</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\Core\ServiceGateway.Model\ServiceGateway.Model.csproj">
+      <Project>{78759ce0-fbc1-4388-8fb6-d10c7cbca9b6}</Project>
+      <Name>ServiceGateway.Model</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Resources\Plugins.CustomerAppGateway\VerifyEmailTemplate.html">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Resources\Plugins.CustomerAppGateway\Script_GetUnSendReminder.sql">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="app.config" />
+    <None Include="Resources\Plugins.CustomerAppGateway\Template_Insurance_Renew_Card_v1.docx">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Include="Resources\Plugins.CustomerAppGateway\Template_Insurance_Renew_Card_v2.docx">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

@@ -1,0 +1,15 @@
+﻿using System;
+
+namespace Plugins.PaymentGateway.Models.Disbursement
+{
+    public class DisbursementTransferRequest
+    {
+        public string AccountNumber { get; set; }
+        public decimal Amount { get; set; }
+        public string TerminalId { get; set; }
+        public string MerchantId { get; set; }
+        public string Trace { get; set; }
+        public DateTime DateTime { get; set; }
+        public string RefNum { get; set; }
+    }
+}

@@ -1,0 +1,1 @@
+﻿Xin chào @FullName, [Còn @PaymentDay ngày] Thẻ vay đến hạn thanh toán

@@ -1,0 +1,227 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="14.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{E28F7241-1D42-4DA4-9B5A-5771C0937294}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>ServiceGateway.Core</RootNamespace>
+    <AssemblyName>ServiceGateway.Core</AssemblyName>
+    <TargetFrameworkVersion>v4.7</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <TargetFrameworkProfile />
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Attributes\NotValidateSessionAttribute.cs" />
+    <Compile Include="Business\CoreBusiness.cs" />
+    <Compile Include="Business\PluginBusiness.cs" />
+    <Compile Include="Business\CacheBusiness.cs" />
+    <Compile Include="Business\CacheMemoryBusiness.cs" />
+    <Compile Include="Business\CacheRedisReadOnlyBusiness.cs" />
+    <Compile Include="Business\CacheRedisBusiness.cs" />
+    <Compile Include="Business\CacheSettingBusiness.cs" />
+    <Compile Include="Business\EventBusiness.cs" />
+    <Compile Include="Business\FieldBusiness.cs" />
+    <Compile Include="Business\InternalCacheBusiness.cs" />
+    <Compile Include="Business\MerchantBusiness.cs" />
+    <Compile Include="Business\MerchantCacheBusiness.cs" />
+    <Compile Include="Business\MessageQueueBusiness.cs" />
+    <Compile Include="Business\FunctionBusiness.cs" />
+    <Compile Include="Business\FunctionCacheBusiness.cs" />
+    <Compile Include="Business\MerchantRequestCacheBusiness.cs" />
+    <Compile Include="Business\ProfileCacheBusiness.cs" />
+    <Compile Include="Business\MerchantCredentialCacheBusiness.cs" />
+    <Compile Include="Business\ProfileBusiness.cs" />
+    <Compile Include="Business\SocketPoolBusiness.cs" />
+    <Compile Include="Business\ThreadPoolBusiness.cs" />
+    <Compile Include="Business\TokenBusiness.cs" />
+    <Compile Include="Business\TokenCacheBusiness.cs" />
+    <Compile Include="Business\TokenSessionCacheBusiness.cs" />
+    <Compile Include="Controllers\TaskController.cs" />
+    <Compile Include="Enum\AppTypeEnum.cs" />
+    <Compile Include="Enum\ChannelEnum.cs" />
+    <Compile Include="Extension\SoapSecurityHeader.cs" />
+    <Compile Include="Filter\RequestSessionFilter.cs" />
+    <Compile Include="Global\RedisDistributedLock.cs" />
+    <Compile Include="Interfaces\IDistributedLockBusiness.cs" />
+    <Compile Include="Models\ApplicationData.cs" />
+    <Compile Include="Models\S3UploadData.cs" />
+    <Compile Include="Models\SessionData.cs" />
+    <Compile Include="Models\TokenData.cs" />
+    <Compile Include="Models\TokenSessionData.cs" />
+    <Compile Include="Providers\CacheSettingProvider.cs" />
+    <Compile Include="Providers\DataContext.cs" />
+    <Compile Include="Models\CacheSettingData.cs" />
+    <Compile Include="Models\MerchantData.cs" />
+    <Compile Include="Models\MerchantRequestData.cs" />
+    <Compile Include="Models\SocketClientData.cs" />
+    <Compile Include="Models\SocketData.cs" />
+    <Compile Include="Models\SQLData.cs" />
+    <Compile Include="Models\TaskData.cs" />
+    <Compile Include="Models\ThreadData.cs" />
+    <Compile Include="Enum\DataProviderEnum.cs" />
+    <Compile Include="Enum\PluginFieldEnum.cs" />
+    <Compile Include="Extension\SQLParameters.cs" />
+    <Compile Include="Filter\BasicRequestFilter.cs" />
+    <Compile Include="Filter\RequestDuplicateFilter.cs" />
+    <Compile Include="Filter\ResponseSignatureFilter.cs" />
+    <Compile Include="Filter\RequestAuthenticationFilter.cs" />
+    <Compile Include="Business\SettingBusiness.cs" />
+    <Compile Include="Controllers\MasterController.cs" />
+    <Compile Include="Controllers\CacheController.cs" />
+    <Compile Include="Controllers\CoreController.cs" />
+    <Compile Include="Providers\PluginProvider.cs" />
+    <Compile Include="Providers\DataProvider.cs" />
+    <Compile Include="Providers\FunctionProvider.cs" />
+    <Compile Include="Providers\MerchantProvider.cs" />
+    <Compile Include="Providers\ProfileProvider.cs" />
+    <Compile Include="Providers\FieldProvider.cs" />
+    <Compile Include="Services\AmazonService.cs" />
+    <Compile Include="Services\SFTPService.cs" />
+    <Compile Include="Tables\FunctionTable.cs" />
+    <Compile Include="Models\FieldData.cs" />
+    <Compile Include="Models\FunctionData.cs" />
+    <Compile Include="Models\SettingData.cs" />
+    <Compile Include="Providers\SettingProvider.cs" />
+    <Compile Include="Tables\ApplicationTable.cs" />
+    <Compile Include="Tables\PluginTable.cs" />
+    <Compile Include="Tables\ProfileTable.cs" />
+    <Compile Include="Models\CacheData.cs" />
+    <Compile Include="Models\MerchantCredentialData.cs" />
+    <Compile Include="Models\MessageQueueData.cs" />
+    <Compile Include="Models\ProfileData.cs" />
+    <Compile Include="Enum\DataTypeEnum.cs" />
+    <Compile Include="Enum\SignMethodEnum.cs" />
+    <Compile Include="Extension\ApplicationSetting.cs" />
+    <Compile Include="Extension\PluginSetting.cs" />
+    <Compile Include="Extension\XMLSerializer.cs" />
+    <Compile Include="Filter\RequestPermissionFilter.cs" />
+    <Compile Include="Filter\RequestSignatureFilter.cs" />
+    <Compile Include="Filter\RequestDataFilter.cs" />
+    <Compile Include="Functions\CacheInquiryFunction.cs" />
+    <Compile Include="Functions\CacheListFunction.cs" />
+    <Compile Include="Functions\CacheReloadFunction.cs" />
+    <Compile Include="Functions\MasterFunction.cs" />
+    <Compile Include="Global\CacheBase.cs" />
+    <Compile Include="Global\MessageQueueBase.cs" />
+    <Compile Include="Global\RabbitMessageQueueBase.cs" />
+    <Compile Include="Controllers\ApplicationController.cs" />
+    <Compile Include="Global\RedisCacheBase.cs" />
+    <Compile Include="Global\SettingBase.cs" />
+    <Compile Include="Interfaces\ICacheBusiness.cs" />
+    <Compile Include="Interfaces\IPluginBusiness.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Services\InternalCacheService.cs" />
+    <Compile Include="Services\MasterService.cs" />
+    <Compile Include="Services\SoapService.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="AWSSDK.Core">
+      <HintPath>..\..\..\Library\AWSSDK.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="AWSSDK.S3">
+      <HintPath>..\..\..\Library\AWSSDK.S3.dll</HintPath>
+    </Reference>
+    <Reference Include="AWSSDK.SimpleEmail">
+      <HintPath>..\..\..\Library\AWSSDK.SimpleEmail.dll</HintPath>
+    </Reference>
+    <Reference Include="EntityFramework">
+      <HintPath>..\..\..\Library\EntityFramework.dll</HintPath>
+    </Reference>
+    <Reference Include="EntityFramework.SqlServer">
+      <HintPath>..\..\..\Library\EntityFramework.SqlServer.dll</HintPath>
+    </Reference>
+    <Reference Include="LunarSoft.SqlServerConnector, Version=1.0.0.0, Culture=neutral, PublicKeyToken=b5cabe615762e631, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\..\Library\LunarSoft.SqlServerConnector.dll</HintPath>
+    </Reference>
+    <Reference Include="Oracle.ManagedDataAccess, Version=4.121.2.0, Culture=neutral, PublicKeyToken=89b483f429c47342, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\..\Library\Oracle.ManagedDataAccess.dll</HintPath>
+    </Reference>
+    <Reference Include="Oracle.ManagedDataAccess.EntityFramework">
+      <HintPath>..\..\..\Library\Oracle.ManagedDataAccess.EntityFramework.dll</HintPath>
+    </Reference>
+    <Reference Include="RabbitMQ.Client">
+      <HintPath>..\..\..\Library\RabbitMQ.Client.dll</HintPath>
+    </Reference>
+    <Reference Include="Renci.SshNet">
+      <HintPath>..\..\..\Library\Renci.SshNet.dll</HintPath>
+    </Reference>
+    <Reference Include="ServiceGateway.Security, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\..\Library\ServiceGateway.Security.dll</HintPath>
+    </Reference>
+    <Reference Include="ServiceStack">
+      <HintPath>..\..\..\library\ServiceStack.dll</HintPath>
+    </Reference>
+    <Reference Include="ServiceStack.Interfaces">
+      <HintPath>..\..\..\library\ServiceStack.Interfaces.dll</HintPath>
+    </Reference>
+    <Reference Include="ServiceStack.Redis">
+      <HintPath>..\..\..\Library\ServiceStack.Redis.dll</HintPath>
+    </Reference>
+    <Reference Include="ServiceStack.Text, Version=4.0.56.0, Culture=neutral, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\..\library\ServiceStack.Text.dll</HintPath>
+    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.Collections" />
+    <Reference Include="System.Configuration" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Runtime" />
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.ServiceModel" />
+    <Reference Include="System.Threading.Tasks" />
+    <Reference Include="System.Web" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ServiceGateway.Library\ServiceGateway.Library.csproj">
+      <Project>{a611d48c-028c-4cef-b106-4aa3876b232a}</Project>
+      <Name>ServiceGateway.Library</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\ServiceGateway.Log\ServiceGateway.Log.csproj">
+      <Project>{af5c9e43-ed69-4b42-b648-3120c5ec2387}</Project>
+      <Name>ServiceGateway.Log</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\ServiceGateway.Model\ServiceGateway.Model.csproj">
+      <Project>{78759ce0-fbc1-4388-8fb6-d10c7cbca9b6}</Project>
+      <Name>ServiceGateway.Model</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup />
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <PropertyGroup>
+    <PostBuildEvent>
+    </PostBuildEvent>
+  </PropertyGroup>
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
+       Other similar extension points exist, see Microsoft.Common.targets.
+  <Target Name="BeforeBuild">
+  </Target>
+  <Target Name="AfterBuild">
+  </Target>
+  -->
+</Project>

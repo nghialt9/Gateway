@@ -1,0 +1,5 @@
+﻿Trân trọng thông báo @TransactionDate
+Quý khách đã thực hiện giao dịch @TransactionAmount VND
+Dư nơ hiện tại @TotalAmountDue VND
+Hạn mức còn lại @AvailableBalance VND
+Để được hỗ trợ gọi 19006515

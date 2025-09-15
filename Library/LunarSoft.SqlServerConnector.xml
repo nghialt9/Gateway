@@ -1,0 +1,725 @@
+<?xml version="1.0"?>
+<doc>
+  <assembly>
+    <name>LunarSoft.SqlServerConnector</name>
+  </assembly>
+  <members>
+    <member name="T:LunarSoft.Library.Sql.SqlServerConnector">
+      <summary>
+                Manage the connection to SQL Server Database.
+            </summary>
+    </member>
+    <member name="F:LunarSoft.Library.Sql.SqlServerConnector.ConnectionTemplate">
+      <summary>
+                The SQL Server connection template.
+            </summary>
+    </member>
+    <member name="M:LunarSoft.Library.Sql.SqlServerConnector.#ctor(System.String)">
+      <summary>
+                Initializes a new connection to SQL database.
+            </summary>
+      <param name="connectionString">
+                The connection string used to connect to the SQL database.
+            </param>
+    </member>
+    <member name="M:LunarSoft.Library.Sql.SqlServerConnector.#ctor(System.String,System.Int32)">
+      <summary>
+                Initializes a new connection to SQL database.
+            </summary>
+      <param name="connectionString">
+                The connection string used to connect to the SQL database.
+            </param>
+      <param name="commandTimeout">
+                The time in seconds to wait for the command to execute.
+            </param>
+    </member>
+    <member name="M:LunarSoft.Library.Sql.SqlServerConnector.#ctor(System.String,System.String,System.String,System.String)">
+      <summary>
+                Initializes a new connection to SQL database.
+            </summary>
+      <param name="serverName">
+                The domain name or ip address of server.
+            </param>
+      <param name="databaseName">
+                The database name to connect.
+            </param>
+      <param name="userName">
+                The user name to authenticate.
+            </param>
+      <param name="password">
+                The password to authenticate.
+            </param>
+    </member>
+    <member name="M:LunarSoft.Library.Sql.SqlServerConnector.#ctor(System.String,System.String,System.String,System.String,System.Int32)">
+      <summary>
+                Initializes a new connection to SQL database.
+            </summary>
+      <param name="serverName">
+                The domain name or ip address of server.
+            </param>
+      <param name="databaseName">
+                The database name to connect.
+            </param>
+      <param name="userName">
+                The user name to authenticate.
+            </param>
+      <param name="password">
+                The password to authenticate.
+            </param>
+      <param name="commandTimeout">
+                The time in seconds to wait for the command to execute.
+            </param>
+    </member>
+    <member name="M:LunarSoft.Library.Sql.SqlServerConnector.AddParameter(System.String,System.Data.SqlDbType,System.Object)">
+      <summary>
+                Add a command parameter for the SQL statement or stored procedure.
+            </summary>
+      <param name="parameterName">
+                The name of parameter.
+            </param>
+      <param name="dbType">
+                The SQL Server-specific data type.
+            </param>
+      <param name="value">
+                The value of parameter.
+            </param>
+    </member>
+    <member name="M:LunarSoft.Library.Sql.SqlServerConnector.AddParameter(System.String,System.Data.SqlDbType,System.Object,System.Data.ParameterDirection)">
+      <summary>
+                Add a command parameter for the SQL statement or stored procedure.
+            </summary>
+      <param name="parameterName">
+                The name of parameter.
+            </param>
+      <param name="dbType">
+                The SQL Server-specific data type.
+            </param>
+      <param name="value">
+                The value of parameter.
+            </param>
+      <param name="direction">
+        <para>Allows one of the System.Data.ParameterDirection values.</para>
+        <para>USE ParameterDirection.Input for the input parameter.</para>
+        <para>USE ParameterDirection.Output for the output parameter.</para>
+        <para>USE ParameterDirection.InputOutput for both input and output.</para>
+        <para>USE ParameterDirection.ReturnValue for a return value.</para>
+      </param>
+    </member>
+    <member name="M:LunarSoft.Library.Sql.SqlServerConnector.BuildConnection(System.String,System.String,System.String,System.String)">
+      <summary>
+                Build and returns the connection string for SQL Server database.
+            </summary>
+      <param name="serverName">
+                The domain name or ip address of server.
+            </param>
+      <param name="databaseName">
+                The database name to connect.
+            </param>
+      <param name="userName">
+                The user name to authenticate.
+            </param>
+      <param name="password">
+                The password to authenticate.
+            </param>
+      <returns>
+                The connection string used to connect to the SQL database.
+            </returns>
+    </member>
+    <member name="M:LunarSoft.Library.Sql.SqlServerConnector.CreateCommand(System.Data.SqlClient.SqlConnection,System.String,System.Data.CommandType)">
+      <summary>
+                Initializes a new Sqlcommand for the specified connection.
+            </summary>
+      <param name="connection">
+                The connection to the SQL Server database.
+            </param>
+      <param name="commandText">
+                The SQL statement or stored procedure to execute.
+            </param>
+      <param name="commandType">
+        <para>Allows one of the System.Data.CommandType values.</para>
+        <para>USE CommandType.Text for the SQL statement.</para>
+        <para>USE CommandType.StoredProcedure for the Name of a stored procedure.</para>
+      </param>
+      <returns>
+                The SqlCommand of the specified connection.
+            </returns>
+    </member>
+    <member name="M:LunarSoft.Library.Sql.SqlServerConnector.ExecuteMultipleQuery(System.String,System.Data.CommandType)">
+      <summary>
+                Executes the SQL statement or stored procedure,
+                and returns the result set as a DataSet.
+            </summary>
+      <param name="commandText">
+                The SQL statement or stored procedure to execute.
+            </param>
+      <param name="commandType">
+        <para>Allows one of the System.Data.CommandType values.</para>
+        <para>USE CommandType.Text for the SQL statement.</para>
+        <para>USE CommandType.StoredProcedure for the Name of a stored procedure.</para>
+      </param>
+      <returns>
+                The DataSet contains the results of all query commands.
+            </returns>
+    </member>
+    <member name="M:LunarSoft.Library.Sql.SqlServerConnector.ExecuteMultipleReader``2(System.String,System.Data.CommandType)">
+      <summary>
+                Executes the SQL statement or stored procedure,
+                and returns the result set as a Collection of the specified type.
+            </summary>
+      <typeparam name="T">
+                A type class that represent for the return object.
+            </typeparam>
+      <typeparam name="TCollection">
+                A type class that represent for the return collection.
+            </typeparam>
+      <param name="commandText">
+                The SQL statement or stored procedure to execute.
+            </param>
+      <param name="commandType">
+        <para>Allows one of the System.Data.CommandType values.</para>
+        <para>USE CommandType.Text for the SQL statement.</para>
+        <para>USE CommandType.StoredProcedure for the Name of a stored procedure.</para>
+      </param>
+      <returns>
+                The Collection result of the last query command.
+            </returns>
+    </member>
+    <member name="M:LunarSoft.Library.Sql.SqlServerConnector.ExecuteNonQuery(System.String,System.Data.CommandType)">
+      <summary>
+                Executes the SQL statement or stored procedure,
+                and returns the number of rows affected.
+            </summary>
+      <param name="commandText">
+                The SQL statement or stored procedure to execute.
+            </param>
+      <param name="commandType">
+        <para>Allows one of the System.Data.CommandType values.</para>
+        <para>USE CommandType.Text for the SQL statement.</para>
+        <para>USE CommandType.StoredProcedure for the Name of a stored procedure.</para>
+      </param>
+      <returns>
+                The number of rows affected from the last SQL command.
+            </returns>
+    </member>
+    <member name="M:LunarSoft.Library.Sql.SqlServerConnector.ExecuteQuery(System.String,System.Data.CommandType)">
+      <summary>
+                Executes the SQL statement or stored procedure,
+                and returns the result set as a DataTable.
+            </summary>
+      <param name="commandText">
+                The SQL statement or stored procedure to execute.
+            </param>
+      <param name="commandType">
+        <para>Allows one of the System.Data.CommandType values.</para>
+        <para>USE CommandType.Text for the SQL statement.</para>
+        <para>USE CommandType.StoredProcedure for the Name of a stored procedure.</para>
+      </param>
+      <returns>
+                The DataTable contains the results of the last query command.
+            </returns>
+    </member>
+    <member name="M:LunarSoft.Library.Sql.SqlServerConnector.ExecuteReader``1(System.String,System.Data.CommandType)">
+      <summary>
+                Executes the SQL statement or stored procedure,
+                and returns the result set as an instance of the specified type.
+            </summary>
+      <typeparam name="T">
+                A type class that represent for the return object.
+            </typeparam>
+      <param name="commandText">
+                The SQL statement or stored procedure to execute.
+            </param>
+      <param name="commandType">
+        <para>Allows one of the System.Data.CommandType values.</para>
+        <para>USE CommandType.Text for the SQL statement.</para>
+        <para>USE CommandType.StoredProcedure for the Name of a stored procedure.</para>
+      </param>
+      <returns>
+                The Object contains data of the first row in the last query command.
+            </returns>
+    </member>
+    <member name="M:LunarSoft.Library.Sql.SqlServerConnector.ExecuteScalar(System.String,System.Data.CommandType)">
+      <summary>
+                Executes the SQL statement or stored procedure,
+                and returns the cell value at the first column of the first row.
+            </summary>
+      <param name="commandText">
+                The SQL statement or stored procedure to execute.
+            </param>
+      <param name="commandType">
+        <para>Allows one of the System.Data.CommandType values.</para>
+        <para>USE CommandType.Text for the SQL statement.</para>
+        <para>USE CommandType.StoredProcedure for the Name of a stored procedure.</para>
+      </param>
+      <returns>
+                The cell value at the first column of the first row in the last query command.
+            </returns>
+    </member>
+    <member name="M:LunarSoft.Library.Sql.SqlServerConnector.Extract``1(System.Data.IDataRecord)">
+      <summary>
+                Extract data to the specified type.
+            </summary>
+      <typeparam name="T">
+                A type class that represent for the return object.
+            </typeparam>
+      <param name="reader">
+                Provides access to the column values within each row.
+                <para>A forward-only stream of rows from a SQL Server database.</para></param>
+      <returns>
+                The instance of the specified type.
+            </returns>
+    </member>
+    <member name="M:LunarSoft.Library.Sql.SqlServerConnector.Extract(System.Data.IDataRecord,System.Collections.Generic.IDictionary{System.String,System.String})">
+      <summary>
+                Extract the data to Dictionary.
+            </summary>
+      <param name="reader">
+                Provides access to the column values within each row.
+                <para>A forward-only stream of rows from a SQL Server database.</para></param>
+      <param name="dictionary">
+                The Dictionary contains data for current row.
+            </param>
+    </member>
+    <member name="M:LunarSoft.Library.Sql.SqlServerConnector.TryConvert(System.Type,System.Type,System.Object@)">
+      <summary>
+                Try to convert the source type to destination type.
+            </summary>
+      <param name="source">
+                The source type.
+            </param>
+      <param name="target">
+                The destination type.
+            </param>
+      <param name="value">
+                The pointer to object need to convert.
+            </param>
+      <returns>
+                Return true if the convertion successful, otherwise return false.
+            </returns>
+    </member>
+    <member name="M:LunarSoft.Library.Sql.SqlServerConnector.GetDefaultValue(System.Data.SqlDbType)">
+      <summary>
+                Return the default value for the specified data type.
+            </summary>
+      <param name="dbType">
+                The SQL Server-specific data type.
+            </param>
+      <returns>
+                The default value of the specified data type.
+            </returns>
+    </member>
+    <member name="M:LunarSoft.Library.Sql.SqlServerConnector.TestConnection(System.String@)">
+      <summary>
+                Indicates whether a specified connection can connect.
+            </summary>
+      <param name="message">
+                The output message.
+            </param>
+      <returns>
+                Return true if connection is open successful, otherwise return false.
+            </returns>
+    </member>
+    <member name="M:LunarSoft.Library.Sql.SqlServerConnector.TestConnection(System.String,System.String@)">
+      <summary>
+                Indicates whether a specified connection can connect.
+            </summary>
+      <param name="connectionString">
+                The connection string used to connect to the SQL database.
+            </param>
+      <param name="message">
+                The output message.
+            </param>
+      <returns>
+                Return true if connection is open successful, otherwise return false.
+            </returns>
+    </member>
+    <member name="T:LunarSoft.Library.Sql.SqlConnector">
+      <summary>
+                Manage the connection to SQL Database.
+            </summary>
+    </member>
+    <member name="T:LunarSoft.Library.Sql.SqlConnector.MessageSuite">
+      <summary>
+                A message resource collection.
+            </summary>
+    </member>
+    <member name="M:LunarSoft.Library.Sql.SqlConnector.#ctor(System.String)">
+      <summary>
+                Initializes a new connection to SQL database.
+            </summary>
+      <param name="connectionString">
+                The connection string used to connect to the SQL database.
+            </param>
+    </member>
+    <member name="M:LunarSoft.Library.Sql.SqlConnector.#ctor(System.String,System.Int32)">
+      <summary>
+                Initializes a new connection to SQL database.
+            </summary>
+      <param name="connectionString">
+                The connection string used to connect to the SQL database.
+            </param>
+      <param name="commandTimeout">
+                The time in seconds to wait for the command to execute.
+            </param>
+    </member>
+    <member name="M:LunarSoft.Library.Sql.SqlConnector.ExecuteMultipleQuery(System.String,System.Data.CommandType)">
+      <summary>
+                Executes the SQL statement or stored procedure,
+                and returns the result set as a DataSet.
+            </summary>
+      <param name="commandText">
+                The SQL statement or stored procedure to execute.
+            </param>
+      <param name="commandType">
+        <para>Allows one of the System.Data.CommandType values.</para>
+        <para>USE CommandType.Text for the SQL statement.</para>
+        <para>USE CommandType.StoredProcedure for the Name of a stored procedure.</para>
+      </param>
+      <returns>
+                The DataSet contains the results of all query commands.
+            </returns>
+    </member>
+    <member name="M:LunarSoft.Library.Sql.SqlConnector.ExecuteMultipleReader``2(System.String,System.Data.CommandType)">
+      <summary>
+                Executes the SQL statement or stored procedure,
+                and returns the result set as a Collection of the specified type.
+            </summary>
+      <typeparam name="T">
+                A type class that represent for the return object.
+            </typeparam>
+      <typeparam name="TCollection">
+                A type class that represent for the return collection.
+            </typeparam>
+      <param name="commandText">
+                The SQL statement or stored procedure to execute.
+            </param>
+      <param name="commandType">
+        <para>Allows one of the System.Data.CommandType values.</para>
+        <para>USE CommandType.Text for the SQL statement.</para>
+        <para>USE CommandType.StoredProcedure for the Name of a stored procedure.</para>
+      </param>
+      <returns>
+                The Collection result of the last query command.
+            </returns>
+    </member>
+    <member name="M:LunarSoft.Library.Sql.SqlConnector.ExecuteNonQuery(System.String,System.Data.CommandType)">
+      <summary>
+                Executes the SQL statement or stored procedure,
+                and returns the number of rows affected by INSERT, UPDATE, DELETE command.
+            </summary>
+      <param name="commandText">
+                The SQL statement or stored procedure to execute.
+            </param>
+      <param name="commandType">
+        <para>Allows one of the System.Data.CommandType values.</para>
+        <para>USE CommandType.Text for the SQL statement.</para>
+        <para>USE CommandType.StoredProcedure for the Name of a stored procedure.</para>
+      </param>
+      <returns>
+                The number of rows affected from the last SQL command.
+            </returns>
+    </member>
+    <member name="M:LunarSoft.Library.Sql.SqlConnector.ExecuteQuery(System.String,System.Data.CommandType)">
+      <summary>
+                Executes the SQL statement or stored procedure,
+                and returns the result set as a DataTable.
+            </summary>
+      <param name="commandText">
+                The SQL statement or stored procedure to execute.
+            </param>
+      <param name="commandType">
+        <para>Allows one of the System.Data.CommandType values.</para>
+        <para>USE CommandType.Text for the SQL statement.</para>
+        <para>USE CommandType.StoredProcedure for the Name of a stored procedure.</para>
+      </param>
+      <returns>
+                The DataTable contains the results of the last query command.
+            </returns>
+    </member>
+    <member name="M:LunarSoft.Library.Sql.SqlConnector.ExecuteReader``1(System.String,System.Data.CommandType)">
+      <summary>
+                Executes the SQL statement or stored procedure,
+                and returns the result set as an instance of the specified type.
+            </summary>
+      <typeparam name="T">
+                A type class that represent for the return object.
+            </typeparam>
+      <param name="commandText">
+                The SQL statement or stored procedure to execute.
+            </param>
+      <param name="commandType">
+        <para>Allows one of the System.Data.CommandType values.</para>
+        <para>USE CommandType.Text for the SQL statement.</para>
+        <para>USE CommandType.StoredProcedure for the Name of a stored procedure.</para>
+      </param>
+      <returns>
+                The Object contains data of the first row in the last query command.
+            </returns>
+    </member>
+    <member name="M:LunarSoft.Library.Sql.SqlConnector.ExecuteScalar(System.String,System.Data.CommandType)">
+      <summary>
+                Executes the SQL statement or stored procedure,
+                and returns the cell value at the first column of the first row.
+            </summary>
+      <param name="commandText">
+                The SQL statement or stored procedure to execute.
+            </param>
+      <param name="commandType">
+        <para>Allows one of the System.Data.CommandType values.</para>
+        <para>USE CommandType.Text for the SQL statement.</para>
+        <para>USE CommandType.StoredProcedure for the Name of a stored procedure.</para>
+      </param>
+      <returns>
+                The cell value at the first column of the first row in the last query command.
+            </returns>
+    </member>
+    <member name="M:LunarSoft.Library.Sql.SqlConnector.TestConnection(System.String@)">
+      <summary>
+                Indicates whether a specified connection can connect.
+            </summary>
+      <param name="message">
+                The output message.
+            </param>
+      <returns>
+                Return true if connection is open successful, otherwise return false.
+            </returns>
+    </member>
+    <member name="M:LunarSoft.Library.Sql.SqlConnector.ExecuteProcedure(System.String)">
+      <summary>
+                Executes the stored procedure,
+                and returns the number of rows affected by INSERT, UPDATE, DELETE command.
+            </summary>
+      <param name="procedureName">
+                The name of a stored procedure.
+            </param>
+      <returns>
+                The number of rows affected from the last SQL command.
+            </returns>
+    </member>
+    <member name="M:LunarSoft.Library.Sql.SqlConnector.ExecuteProcedure(System.String,System.String@)">
+      <summary>
+                Executes the stored procedure,
+                and returns the cell value at the first column of the first row.
+            </summary>
+      <param name="procedureName">
+                The name of a stored procedure.
+            </param>
+      <param name="value">
+                The cell value at the first column of the first row in the last query command.
+            </param>
+    </member>
+    <member name="M:LunarSoft.Library.Sql.SqlConnector.ExecuteProcedure(System.String,System.Data.DataTable@)">
+      <summary>
+                Executes the stored procedure, and returns the result set as a DataTable.
+            </summary>
+      <param name="procedureName">
+                The name of a stored procedure.
+            </param>
+      <param name="dataTable">
+                The DataTable contains the results of the last query command.
+            </param>
+    </member>
+    <member name="M:LunarSoft.Library.Sql.SqlConnector.ExecuteProcedure(System.String,System.Data.DataSet@)">
+      <summary>
+                Executes the stored procedure, and returns the result set as a DataSet.
+            </summary>
+      <param name="procedureName">
+                The name of a stored procedure.
+            </param>
+      <param name="dataSet">
+                The DataSet contains the results of all query commands.
+            </param>
+    </member>
+    <member name="M:LunarSoft.Library.Sql.SqlConnector.ExecuteProcedure``1(System.String,``0@)">
+      <summary>
+                Executes the stored procedure,
+                and returns the result set as an instance of the specified type.
+            </summary>
+      <typeparam name="T">
+                A type class that represent for the return object.
+            </typeparam>
+      <param name="procedureName">
+                The name of a stored procedure.
+            </param>
+      <param name="dataObject">
+                The Object contains data of the first row in the last query command.
+            </param>
+    </member>
+    <member name="M:LunarSoft.Library.Sql.SqlConnector.ExecuteProcedure(System.String,System.Collections.Generic.IDictionary{System.String,System.String}@)">
+      <summary>
+                Executes the stored procedure, and returns the result set as a Dictionary.
+            </summary>
+      <param name="procedureName">
+                The name of a stored procedure.
+            </param>
+      <param name="dictionary">
+                The Dictionary contains data of the first row in the last query command.
+            </param>
+    </member>
+    <member name="M:LunarSoft.Library.Sql.SqlConnector.ExecuteProcedure``2(System.String,``1@)">
+      <summary>
+                Executes the stored procedure,
+                and returns the result set as a Collection of the specified type.
+            </summary>
+      <typeparam name="T">
+                A type class that represent for the return object.
+            </typeparam>
+      <typeparam name="TCollection">
+                A type class that represent for the return collection.
+            </typeparam>
+      <param name="procedureName">
+                The name of a stored procedure.
+            </param>
+      <param name="collection">
+                The Collection result of the last query command.
+            </param>
+    </member>
+    <member name="M:LunarSoft.Library.Sql.SqlConnector.ExecuteProcedure(System.String,System.Collections.Generic.List{System.Collections.Generic.Dictionary{System.String,System.String}}@)">
+      <summary>
+                Executes the stored procedure,
+                and returns the result set as a Collection of dictionaries.
+            </summary>
+      <param name="procedureName">
+                The name of a stored procedure.
+            </param>
+      <param name="collection">
+                The Collection result of the last query command.
+            </param>
+    </member>
+    <member name="M:LunarSoft.Library.Sql.SqlConnector.ExecuteSql(System.String)">
+      <summary>
+                Executes the SQL statement,
+                and returns the number of rows affected by INSERT, UPDATE, DELETE command.
+            </summary>
+      <param name="sql">
+                The SQL statement.
+            </param>
+      <returns>
+                The number of rows affected from the last SQL command.
+            </returns>
+    </member>
+    <member name="M:LunarSoft.Library.Sql.SqlConnector.ExecuteSql(System.String,System.String@)">
+      <summary>
+                Executes the SQL statement,
+                and returns the cell value at the first column of the first row.
+            </summary>
+      <param name="sql">
+                The SQL statement.
+            </param>
+      <param name="value">
+                The cell value at the first column of the first row in the last query command.
+            </param>
+    </member>
+    <member name="M:LunarSoft.Library.Sql.SqlConnector.ExecuteSql(System.String,System.Data.DataTable@)">
+      <summary>
+                Executes the SQL statement, and returns the result set as a DataTable.
+            </summary>
+      <param name="sql">
+                The SQL statement.
+            </param>
+      <param name="dataTable">
+                The DataTable contains the results of the last query command.
+            </param>
+    </member>
+    <member name="M:LunarSoft.Library.Sql.SqlConnector.ExecuteSql(System.String,System.Data.DataSet@)">
+      <summary>
+                Executes the SQL statement, and returns the result set as a DataSet.
+            </summary>
+      <param name="sql">
+                The SQL statement.
+            </param>
+      <param name="dataSet">
+                The DataSet contains the results of all query commands.
+            </param>
+    </member>
+    <member name="M:LunarSoft.Library.Sql.SqlConnector.ExecuteSql``1(System.String,``0@)">
+      <summary>
+                Executes the SQL statement,
+                and returns the result set as an instance of the specified type.
+            </summary>
+      <typeparam name="T">
+                A type class that represent for the return object.
+            </typeparam>
+      <param name="sql">
+                The SQL statement.
+            </param>
+      <param name="dataObject">
+                The Object contains data of the first row in the last query command.
+            </param>
+    </member>
+    <member name="M:LunarSoft.Library.Sql.SqlConnector.ExecuteSql(System.String,System.Collections.Generic.IDictionary{System.String,System.String}@)">
+      <summary>
+                Executes the SQL statement, and returns the result set as a Dictionary.
+            </summary>
+      <param name="sql">
+                The SQL statement.
+            </param>
+      <param name="dictionary">
+                The Dictionary contains data of the first row in the last query command.
+            </param>
+    </member>
+    <member name="M:LunarSoft.Library.Sql.SqlConnector.ExecuteSql``2(System.String,``1@)">
+      <summary>
+                Executes the SQL statement,
+                and returns the result set as a Collection of the specified type.
+            </summary>
+      <typeparam name="T">
+                A type class that represent for the return object.
+            </typeparam>
+      <typeparam name="TCollection">
+                A type class that represent for the return collection.
+            </typeparam>
+      <param name="sql">
+                The SQL statement.
+            </param>
+      <param name="collection">
+                The Collection result of the last query command.
+            </param>
+    </member>
+    <member name="M:LunarSoft.Library.Sql.SqlConnector.ExecuteSql(System.String,System.Collections.Generic.List{System.Collections.Generic.Dictionary{System.String,System.String}}@)">
+      <summary>
+                Executes the SQL statement,
+                and returns the result set as a Collection of dictionaries.
+            </summary>
+      <param name="sql">
+                The SQL statement.
+            </param>
+      <param name="collection">
+                The Collection result of the last query command.
+            </param>
+    </member>
+    <member name="M:LunarSoft.Library.Sql.SqlConnector.Validate(System.String,System.String)">
+      <summary>
+                Indicates whether a specified string is null, empty, or consists only of
+                white-space characters.
+            </summary>
+      <param name="value">
+                The string to test.
+            </param>
+      <param name="exceptionMessage">
+                The message that is thrown when the test result is fail.
+            </param>
+    </member>
+    <member name="P:LunarSoft.Library.Sql.SqlConnector.AllowDBNull">
+      <summary>
+                Turn ON/OFF auto convert NULL value to default value when executing a SQL statement
+                or stored procedure.
+                <para>The default value is False.</para></summary>
+    </member>
+    <member name="P:LunarSoft.Library.Sql.SqlConnector.CommandParameters">
+      <summary>
+                The parameters collection of the SQL statement or stored procedure.
+                <para>The default value is an empty collection.</para></summary>
+    </member>
+    <member name="P:LunarSoft.Library.Sql.SqlConnector.CommandTimeout">
+      <summary>
+                The time in seconds to wait for the command to execute.
+                <para>The default value is 30 seconds.</para></summary>
+    </member>
+    <member name="P:LunarSoft.Library.Sql.SqlConnector.ConnectionString">
+      <summary>
+                The connection string used to connect to the SQL database.
+            </summary>
+    </member>
+  </members>
+</doc>

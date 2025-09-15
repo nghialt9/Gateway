@@ -1,0 +1,99 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="14.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{622C8D25-A6D3-46C4-9487-E921F30DB07C}</ProjectGuid>
+    <OutputType>WinExe</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>ServiceGateway.Application</RootNamespace>
+    <AssemblyName>ServiceGateway.Application</AssemblyName>
+    <TargetFrameworkVersion>v4.7</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+    <TargetFrameworkProfile />
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <Prefer32Bit>false</Prefer32Bit>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <PlatformTarget>x64</PlatformTarget>
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="ClusterService.cs" />
+    <Compile Include="GatewayApplication.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="App.config">
+      <SubType>Designer</SubType>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="EntityFramework.SqlServer">
+      <HintPath>..\..\Library\EntityFramework.SqlServer.dll</HintPath>
+    </Reference>
+    <Reference Include="Oracle.ManagedDataAccess.EntityFramework">
+      <HintPath>..\..\Library\Oracle.ManagedDataAccess.EntityFramework.dll</HintPath>
+    </Reference>
+    <Reference Include="ServiceStack, Version=4.5.12.0, Culture=neutral, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\library\ServiceStack.dll</HintPath>
+    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.ServiceProcess" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Core\ServiceGateway.Interface\ServiceGateway.Interface.csproj">
+      <Project>{276d971b-a75d-4a18-80d3-bfaf48613c1d}</Project>
+      <Name>ServiceGateway.Interface</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Core\ServiceGateway.Services\ServiceGateway.Services.csproj">
+      <Project>{d0c8d38d-1f3b-457c-b14d-fd4a5ddcab95}</Project>
+      <Name>ServiceGateway.Services</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Plugins\Plugins.ApplicationGateway\Plugins.ApplicationGateway.csproj">
+      <Project>{eaabda88-1ef0-4f9e-ac87-2c08b3e3de5b}</Project>
+      <Name>Plugins.ApplicationGateway</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Plugins\Plugins.CMSGateway\Plugins.CMSGateway.csproj">
+      <Project>{c20ade66-aa31-46e7-a956-1d81b11e2b77}</Project>
+      <Name>Plugins.CMSGateway</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Plugins\Plugins.CustomerAppGateway\Plugins.CustomerAppGateway.csproj">
+      <Project>{ac94f0f5-527a-418d-8fb5-9f18ac4ec59c}</Project>
+      <Name>Plugins.CustomerAppGateway</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Plugins\Plugins.NotificationGateway\Plugins.NotificationGateway.csproj">
+      <Project>{71792073-4dc0-4c7f-9153-05f3a3554545}</Project>
+      <Name>Plugins.NotificationGateway</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Plugins\Plugins.ScheduleGateway\Plugins.ScheduleGateway.csproj">
+      <Project>{a57e3e53-ee2a-4e46-b840-bf4a5555b686}</Project>
+      <Name>Plugins.ScheduleGateway</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
+       Other similar extension points exist, see Microsoft.Common.targets.
+  <Target Name="BeforeBuild">
+  </Target>
+  <Target Name="AfterBuild">
+  </Target>
+  -->
+</Project>

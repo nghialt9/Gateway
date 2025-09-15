@@ -1,0 +1,3 @@
+﻿Trân trọng thông báo @TransactionDate
+VietCredit đã giải ngân cho Quý khách @TransactionAmount VND qua ATM
+Để được hỗ trợ gọi 19006515

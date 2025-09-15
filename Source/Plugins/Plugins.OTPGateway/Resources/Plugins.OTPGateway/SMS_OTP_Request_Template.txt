@@ -1,0 +1,1 @@
+﻿VietCredit thong bao ma xac thuc OTP @OTPNumber se het han trong @OTPTimeout phut. De tranh rui ro, KHONG GUI MA OTP cho bat ky ai ke ca nhan vien VietCredit. LH 19006515
