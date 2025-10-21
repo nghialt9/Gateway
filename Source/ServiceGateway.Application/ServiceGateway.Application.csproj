@@ -75,13 +75,25 @@
       <Project>{c20ade66-aa31-46e7-a956-1d81b11e2b77}</Project>
       <Name>Plugins.CMSGateway</Name>
     </ProjectReference>
-    <ProjectReference Include="..\Plugins\Plugins.CustomerAppGateway\Plugins.CustomerAppGateway.csproj">
-      <Project>{ac94f0f5-527a-418d-8fb5-9f18ac4ec59c}</Project>
-      <Name>Plugins.CustomerAppGateway</Name>
+    <ProjectReference Include="..\Plugins\Plugins.CreditVerificationGateway\Plugins.CreditVerificationGateway.csproj">
+      <Project>{67fd037c-7e25-4bd8-a191-303ed2f6cbd6}</Project>
+      <Name>Plugins.CreditVerificationGateway</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Plugins\Plugins.CRMGateway\Plugins.CRMGateway.csproj">
+      <Project>{97f202c4-87c9-4f14-89a2-260b1f5499f6}</Project>
+      <Name>Plugins.CRMGateway</Name>
     </ProjectReference>
     <ProjectReference Include="..\Plugins\Plugins.NotificationGateway\Plugins.NotificationGateway.csproj">
       <Project>{71792073-4dc0-4c7f-9153-05f3a3554545}</Project>
       <Name>Plugins.NotificationGateway</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Plugins\Plugins.OTPGateway\Plugins.OTPGateway.csproj">
+      <Project>{215f3f14-54c7-473f-a741-8d462cbcf4af}</Project>
+      <Name>Plugins.OTPGateway</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Plugins\Plugins.PaymentGateway\Plugins.PaymentGateway.csproj">
+      <Project>{5363d07c-3178-481e-8b41-33aa364b98eb}</Project>
+      <Name>Plugins.PaymentGateway</Name>
     </ProjectReference>
     <ProjectReference Include="..\Plugins\Plugins.ScheduleGateway\Plugins.ScheduleGateway.csproj">
       <Project>{a57e3e53-ee2a-4e46-b840-bf4a5555b686}</Project>

@@ -8,9 +8,9 @@ namespace Plugins.CMSGateway.Business
 {
     public static class CustomerBusiness
     {
-        public static CustomerData GetCustomerByPhoneNumber(string phoneNumber, bool isProd = false)
+        public static CustomerData GetCustomerByPhoneNumber(string phoneNumber)
         {
-            CustomerData customer = CustomerContext.GetCustomerByPhoneNumber(phoneNumber, isProd);
+            CustomerData customer = CustomerContext.GetCustomerByPhoneNumber(phoneNumber);
             return Serialize(customer);
         }
 

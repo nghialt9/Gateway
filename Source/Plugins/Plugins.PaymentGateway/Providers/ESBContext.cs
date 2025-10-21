@@ -4,7 +4,6 @@ using System.Data;
 using System.Data.Entity;
 using System.Data.SqlClient;
 using System.Linq;
-using Plugins.PaymentGateway.Business;
 using Plugins.PaymentGateway.Models;
 
 using ServiceGateway.Core.Providers;
@@ -269,7 +268,7 @@ namespace Plugins.PaymentGateway.Providers
             }
         }
 
-        private static PaymentData QueryBalance(string accountNumber)
+        public static PaymentData QueryBalance(string accountNumber)
         {
             string result = ODSContext.QueryBalance(accountNumber);
             PaymentData payment = FunctionBase.Deserialize<PaymentData>(result);

@@ -78,7 +78,7 @@ namespace Plugins.PaymentGateway.Functions
             transaction.AdditionalString2 = AdditionalString2;
 
             // VALIDATE
-            if (TransactionBusiness.ValidatePaymentRule(
+            if (PaymentBusiness.ValidatePaymentRule(
                 transaction,
                 out PartnerData partner,
                 out CardData card,
@@ -89,11 +89,11 @@ namespace Plugins.PaymentGateway.Functions
             }
 
             // INSERT TRANSACTION
-            bool result = TransactionBusiness.InsertTransaction(transaction);
+            bool result = PaymentBusiness.InsertTransaction(transaction);
             if (result)
             {
                 // DO TRANSACTION
-                result = TransactionBusiness.ProcessPurchase(RequestID, transaction, card, partner);
+                result = PaymentBusiness.ProcessPurchase(RequestID, transaction, card, partner);
                 ResponseCode = result ? ResponseEnum.Success : ResponseEnum.Error;
                 Description = result ? ResponseEnum.GetDescription(ResponseEnum.Success) : ResponseEnum.GetDescription(ResponseEnum.Error);
                 Content = new { AuthId = transaction.SettleCode };

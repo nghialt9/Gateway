@@ -437,6 +437,84 @@ namespace Plugins.ApplicationGateway.Business
             return count;
         }
 
+        private static string GetSaleToAssign(LoanApplicationData application)
+        {
+            List<MGMRoundRobinData> rrRates = MGMContext.GetMGMRoundRobins().ToList();
+            List<SaleRegionCityData> regions = GeneralContext.GetSaleRegionCities().ToList();
+            SaleRegionCityData region = new SaleRegionCityData();
+            string currentAddress = string.Empty;
+            if (string.IsNullOrEmpty(application.CurrentAddress) == false)
+            {
+                currentAddress = FunctionBase.RemoveUnicode(application.CurrentAddress.ToUpper());
+                foreach (SaleRegionCityData item in regions)
+                {
+                    if (currentAddress.Contains(item.City.CityName))
+                    {
+                        region = item;
+                        break;
+                    }
+                }
+            }          
+            if (region != null)
+            {
+                List<MGMRoundRobinData> rrRatesByRegion = MGMContext.GetMGMRoundRobins().Where(p => p.RegionCode == region.RegionCode).ToList();
+                if (rrRatesByRegion.Count != 0)
+                {
+                    rrRates = rrRatesByRegion;
+                }
+            }
+            #region Re-calculate rate
+            int j = 0;
+            decimal sum = rrRates.Sum(p => p.RoundRobinRate);
+            foreach (MGMRoundRobinData rate in rrRates)
+            {
+                j++;
+                if (j == rrRates.Count)
+                {
+                    rate.RealRoundRobinRate = 100 - rrRates.Sum(p => p.RealRoundRobinRate);
+                }
+                else
+                {
+                    rate.RealRoundRobinRate = Math.Round(rate.RoundRobinRate / sum * 100, 0);
+                }
+            }
+            #endregion
+            MGMRoundRobinData rrRate = null;
+            if (rrRates.Sum(p => p.Count) == 0)
+            {
+                rrRate = rrRates.Aggregate((l, r) => l.RealRoundRobinRate > r.RealRoundRobinRate ? l : r);
+            }
+            else
+            {
+                rrRates.ForEach(p => p.OrderRoundRobinRate = p.RealRoundRobinRate + Math.Round(p.RealRoundRobinRate / (p.Count + 1), 0));
+                rrRates = rrRates.OrderByDescending(p => p.OrderRoundRobinRate).ToList();
+                j = 0;
+                int min = 100;
+                foreach (MGMRoundRobinData rate in rrRates)
+                {
+                    j++;
+                    decimal r1 = (decimal)(rate.Count + 1) / rrRates.Sum(p => p.Count) * 100;
+                    decimal r2 = rate.RealRoundRobinRate + rate.RealRoundRobinRate / (rate.Count + 1);
+                    if (r1 < r2)
+                    {
+                        rrRate = rate;
+                        break;
+                    }
+
+                    if (min > (int)Math.Abs(r1 - r2))
+                    {
+                        min = (int)Math.Abs(r1 - r2);
+                        rrRate = rate;
+                    }
+                }
+            }
+            if (rrRate == null)
+            {
+                rrRate = rrRates[0];
+            }      
+            return rrRate.Email;
+        }
+
         private static List<MGMF1ProcessData> GetMGMProcesses(int total)
         {
             List<MGMF1ProcessData> members =

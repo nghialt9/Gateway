@@ -10,10 +10,11 @@ using ServiceGateway.Model.Enum;
 namespace Plugins.CMSGateway.Models
 {
     [DataContract]
-    [Table("PaymentPlanV1")]
+    [Table("PaymentPlan")]
     public class PaymentPlanData
     {
         [Key]
+        [DataMember]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public long PaymentPlanId { get; set; }
 
@@ -49,9 +50,6 @@ namespace Plugins.CMSGateway.Models
 
         [DataMember]
         public long DateTimeModify { get; set; }
-
-        [NotMapped]
-        public int RefundedAmount { get; set; }
     }
 
     public class PaymentPlanCache : CacheData

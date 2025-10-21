@@ -41,6 +41,7 @@ namespace Plugins.ScheduleGateway.Providers
                 source.RewindDays = schedule.RewindDays;
                 source.DateTimeExecute = schedule.DateTimeExecute;
                 source.DateTimeRewind = schedule.DateTimeRewind;
+                source.ListParam = schedule.ListParam;
                 context.SaveChanges();
             }
 

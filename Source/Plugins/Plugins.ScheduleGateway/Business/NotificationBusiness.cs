@@ -16,19 +16,11 @@ namespace Plugins.ScheduleGateway.Business
 {
     public static class NotificationBusiness
     {
-        private static readonly string ReminderTitle;
-        private static readonly string ReminderBody01;
-        private static readonly string ReminderBody03;
-        private static readonly string ReminderBody05;
         public static int BatchSizeImport;
         private static NotiNewAppConfigData _notiNewAppConfigData;
 
         static NotificationBusiness()
         {
-            ReminderTitle = PluginSetting.Get(PluginSettingEnum.TemplateReminderTitle);
-            ReminderBody01 = PluginSetting.Get(PluginSettingEnum.TemplateReminderText01);
-            ReminderBody03 = PluginSetting.Get(PluginSettingEnum.TemplateReminderText03);
-            ReminderBody05 = PluginSetting.Get(PluginSettingEnum.TemplateReminderText05);
         }
 
 
@@ -46,14 +38,9 @@ namespace Plugins.ScheduleGateway.Business
             return NotificationContext.GetActivationMessage(dateFrom, dateTo);
         }
 
-        public static List<AccountChangeData> GetAccountChange()
+        public static List<AccountChangeData> GetAccountChange(byte rant)
         {
-            if (NotificationContext.CheckEOD())
-            {
-                return NotificationContext.GetAccountChange();
-            }
-
-            return new List<AccountChangeData>();
+            return NotificationContext.GetAccountChange(rant);
         }
 
         public static List<NotificationReminderData> GetInvoices()
@@ -270,6 +257,16 @@ namespace Plugins.ScheduleGateway.Business
         public static List<SMSNotificationData> GetReminderSMSNotifications(DateTime dateFrom)
         {
             return SendingNotificationContext.GetReminderSMSNotifications(dateFrom);
+        }
+
+        public static List<TTSPostFeeData> GetPostFeeTTSData(string requestID, byte rant)
+        {
+            return NotificationContext.GetPostFeeTTSData(requestID, rant);
+        }
+
+        public static bool InsertPostFeeTTS(List<TTSPostFeeData> postFeeDatas, int quantity)
+        {
+            return PaymentContext.BulkInsertPostFeeTTS(postFeeDatas, quantity);
         }
     }
 }

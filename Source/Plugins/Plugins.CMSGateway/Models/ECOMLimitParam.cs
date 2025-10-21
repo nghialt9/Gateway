@@ -1,10 +1,16 @@
-﻿namespace Plugins.CMSGateway.Models
+﻿using ServiceGateway.Library.Global;
+using ServiceGateway.Model.Enum;
+using System;
+
+namespace Plugins.CMSGateway.Models
 {
     public class ECOMLimitParam
     {
         public string CustomerNumber { get; set; }
         public string AccountNumber { get; set; }
         public string LimitSumValue { get; set; }
-        public string StartDate { get; set; } // Dùng cho cả 2 trường start_date
+        public string StartDate { get; set; }
+        public int Action { get; set; }
+        public DateTime DateStart => StartDate.ToDateTime(PatternEnum.DateUniversal);
     }
 }

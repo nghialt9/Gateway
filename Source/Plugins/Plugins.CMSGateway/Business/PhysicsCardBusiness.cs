@@ -34,7 +34,6 @@ namespace Plugins.CMSGateway.Business
                     req.CustomerNumber,
                     req.FullCardNumber, 
                     req.Address?.CityCode,
-                    req.Address?.DistrictCode,
                     req.Address?.WardCode)
                     || !_dicAddressTypeMap.Keys.Contains(req.Address?.AddressType)
                 )
@@ -47,7 +46,7 @@ namespace Plugins.CMSGateway.Business
             {
                 if (
                     !FunctionBase.Equals("Other", req.Address.AddressType) &&
-                    !GeneralContext.GetCombineAddressByCode(req.Address.CityCode, req.Address.DistrictCode, req.Address.WardCode)
+                    !GeneralContext.GetCombineAddressByCode(req.Address.CityCode, req.Address.WardCode)
                     )
                 {
                     responseMessage = "invalid address input";

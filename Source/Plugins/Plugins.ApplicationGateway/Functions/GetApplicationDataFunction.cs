@@ -28,9 +28,9 @@ namespace Plugins.ApplicationGateway.Functions
                 ResponseCode = ResponseEnum.NotFound;
                 return;
             }
+
             ResponseCode = ResponseEnum.Success;
             Content = response;
-            return;
         }
     }
 }

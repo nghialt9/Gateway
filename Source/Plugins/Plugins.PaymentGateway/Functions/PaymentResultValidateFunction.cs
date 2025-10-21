@@ -12,7 +12,7 @@ namespace Plugins.PaymentGateway.Functions
         public override void Execute()
         {
             // Process Payment to CMS (TransactionStatus = 00)
-            bool result = TransactionBusiness.ProcessPayment(RequestID, RequestContent, out ResponseCode, out Description);
+            bool result = PaymentBusiness.ProcessPayment(RequestID, RequestContent, out ResponseCode, out Description);
             ResponseCode = result ? ResponseEnum.Success : ResponseEnum.Error;
         }
     }

@@ -1,4 +1,5 @@
 ﻿using Plugins.CMSGateway.Business;
+using Plugins.CMSGateway.Enum;
 using Plugins.CMSGateway.Models;
 using ServiceGateway.Core.Functions;
 using ServiceGateway.Library.Global;
@@ -15,13 +16,12 @@ namespace Plugins.CMSGateway.Functions
         public override void Execute()
         {
             Dictionary<Func<ECOMLimitParam, string>, string> validationRules = new Dictionary<Func<ECOMLimitParam, string>, string>
-        {
-            { r => r.AccountNumber, "AccountNumber is required" },
-            { r => r.CustomerNumber, "CustomerNumber is required" },
-            { r => r.LimitSumValue, "LimitSumValue is required" },
-            { r => r.StartDate, "StartDate is required" },
-        };
-            RequestContent.StartDate = FunctionBase.ReformatDateString(RequestContent.StartDate, "yyyyMMdd");
+            {
+                { r => r.AccountNumber, "AccountNumber is required" },
+                { r => r.CustomerNumber, "CustomerNumber is required" },
+                { r => r.LimitSumValue, "LimitSumValue is required" },
+                { r => r.StartDate, "StartDate is required" },
+            };
 
             Validator<ECOMLimitParam> validator = new Validator<ECOMLimitParam>(RequestContent, validationRules);
             ValidationResult validationResult = validator.Validate();
@@ -33,9 +33,12 @@ namespace Plugins.CMSGateway.Functions
                 return;
             }
 
-            bool result = ECOMBusiness.ECOMDailyLimit(RequestID, RequestContent);
-            ResponseCode = result ? ResponseEnum.Success : ResponseEnum.Error;
-            Description = result ? "Success" : "Fail";
+            RequestContent.Action = ECOMEnum.ECOMLimitDaily;
+            bool result = ECOMBusiness.ECOMLimit(RequestID, RequestContent);
+            if (result)
+            {
+                ResponseCode = ResponseEnum.Success;
+            }
         }
     }
 }

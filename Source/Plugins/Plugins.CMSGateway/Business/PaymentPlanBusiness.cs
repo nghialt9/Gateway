@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -24,7 +23,7 @@ namespace Plugins.CMSGateway.Business
     {
 
         // --- Configs / tuning ---
-        private const int MaxParallel = 10;
+        private const int MaxParallel = 50;
         private const byte DefaultRetryCount = 3;
         private static readonly TimeSpan PollInterval = TimeSpan.FromMinutes(1);
         private static readonly ThreadLocal<Random> Rng =
@@ -64,40 +63,25 @@ namespace Plugins.CMSGateway.Business
             return TimeSpan.FromMinutes(baseMinutes / 2.0 + jitter * (baseMinutes / 2.0));
         }
 
-        //tránh 2 luồng xử lý cùng một key
-        private sealed class Gate
-        {
-            internal readonly SemaphoreSlim Sem = new SemaphoreSlim(1, 1);
-            internal int RefCount; // số holder + waiter
-        }
-
-        private static readonly ConcurrentDictionary<string, Gate> KeyGates =
-            new ConcurrentDictionary<string, Gate>(StringComparer.Ordinal);
-
         private static void WithKeyGate(string key, Action work)
         {
-            var gate = KeyGates.GetOrAdd(key, _ => new Gate());
-            Interlocked.Increment(ref gate.RefCount);   // có thêm 1 bên dùng khóa này
-
-            gate.Sem.Wait();                            // vào vùng tới hạn
-            try
+            var lockId = $"pp:{key}";
+            if (RedisDistributedLock.TryAcquire(lockId, out var token))
             {
-                work();
-            }
-            finally
-            {
-                gate.Sem.Release();                     // nhả cho waiter tiếp theo (nếu có)
-
-                // giảm ref; nếu không còn ai (==0) thì mới gỡ và Dispose semaphore
-                if (Interlocked.Decrement(ref gate.RefCount) == 0)
+                try
                 {
-                    Gate removed;
-                    if (KeyGates.TryRemove(key, out removed) && ReferenceEquals(removed, gate))
-                    {
-                        removed.Sem.Dispose();
-                    }
+                    work();
+                }
+                finally
+                {
+                    RedisDistributedLock.Release(lockId, token);
                 }
             }
+            else
+            {
+                LogController.LogInfo($"Skip {key} because distributed lock is held.");
+            }
+
         }
 
         private static void FireAndForgetKeyed(string key, Action action)
@@ -105,21 +89,22 @@ namespace Plugins.CMSGateway.Business
             _ = Task.Run(async () =>
             {
                 string token = null;
+                string lockId = $"pp:{key}";
                 try
                 {
-                    // 1) lấy khoá phân tán theo key (nếu node khác đã giữ thì bỏ qua)
-                    if (!RedisDistributedLock.TryAcquire($"pp:{key}", out token))
-                    {
-                        LogController.LogInfo($"Skip {key} because distributed lock is held.");
-                        return;
-                    }
-
-                    // 2) giới hạn song song trong tiến trình như cũ
+                    // 1) GIỚI HẠN SONG SONG TRƯỚC
                     await WorkerGate.WaitAsync().ConfigureAwait(false);
                     try
                     {
-                        // 3) khoá in-process để tránh 2 task cùng key trong cùng node
-                        WithKeyGate(key, action);
+                        // 2) SAU KHI CÓ SLOT, MỚI THỬ LẤY LOCK (giảm thời gian “đốt TTL”)
+                        if (!RedisDistributedLock.TryAcquire(lockId, out token))
+                        {
+                            LogController.LogInfo($"Skip {key} because distributed lock is held.");
+                            return;
+                        }
+
+                        // 3) CHẠY ACTION
+                        action();
                     }
                     finally
                     {
@@ -132,9 +117,8 @@ namespace Plugins.CMSGateway.Business
                 }
                 finally
                 {
-                    // 4) nhả khoá phân tán
                     if (!string.IsNullOrEmpty(token))
-                        RedisDistributedLock.Release($"pp:{key}", token);
+                        RedisDistributedLock.Release(lockId, token);
                 }
             });
         }
@@ -245,6 +229,12 @@ namespace Plugins.CMSGateway.Business
                         PaymentContext.CMSPaymentPlanQuery(requestData, out paymentPlanDatas);
                     }
 
+                    if(paymentPlanDatas.Count == 0)
+                    {
+                        responseCode = ResponseEnum.NotFound;
+                        return false;
+                    }
+
                     WithKeyGate(key, () => CMSPaymentPlanCreateDPP(requestId, paymentPlanDatas, key: key));
 
                     return true;
@@ -276,7 +266,7 @@ namespace Plugins.CMSGateway.Business
                     return false;
                 }
 
-                FireAndForgetKeyed(key, () => CMSPaymentPlanCreateDPP(requestId, paymentPlanDatas, key: key));
+                FireAndForgetKeyed(key, () => CMSPaymentPlanCreateDPP(requestId, paymentPlanDatas));
 
                 return true;
             }
@@ -289,9 +279,11 @@ namespace Plugins.CMSGateway.Business
 
         public static bool CMSPaymentPlanCreateDPP(string requestId, List<PaymentPlanData> paymentPlanDatas, byte timesRetry = 0, string key = null)
         {
-            bool result;
+            bool result, isSucess = false;
             bool isNew = FunctionBase.IsNullOrWhiteSpace(key);
-            string accountNumber = paymentPlanDatas[0].AccountNumber, orderId = paymentPlanDatas[0].OrderId;
+            string accountNumber = paymentPlanDatas[0].AccountNumber,
+                orderId = paymentPlanDatas[0].OrderId,
+                message = string.Empty;
 
             try
             {
@@ -306,7 +298,7 @@ namespace Plugins.CMSGateway.Business
                 foreach (PaymentPlanData paymentPlanData in paymentPlanDatas.Where(i => i.IsDpp == false))
                 {
                     string operId = string.Empty;
-                    if (CustomerContext.IsPayment(paymentPlanData.OrderId, paymentPlanData.SubOrderId))
+                    if (CustomerContext.IsPayment(requestId, paymentPlanData.OrderId, paymentPlanData.SubOrderId, out message))
                     {
                         result = true;
                     }
@@ -323,11 +315,12 @@ namespace Plugins.CMSGateway.Business
                         };
 
                         result = new CMSSoapService(requestId).OperationRequest(request, out operId);
+                        message = request.Message;
                     }
 
                     if (result)
                     {
-                        PaymentContext.CMSPaymentPlanUpdate(paymentPlanData.PaymentPlanId, operId);
+                        PaymentContext.CMSPaymentPlanUpdate(paymentPlanData.PaymentPlanId, operId, out message);
                         paymentPlanData.IsDpp = true;
                         paymentPlanData.OperId = operId;
                     }
@@ -337,39 +330,27 @@ namespace Plugins.CMSGateway.Business
 
                 if (result)
                 {
-                    result = CustomerContext.UpdatePaymentPlanDPP(requestId, orderId, accountNumber, out List<PaymentPlanData> planDatas);
+                    result = CustomerContext.UpdatePaymentPlanDPP(requestId, orderId, accountNumber,
+                        out List<PaymentPlanData> planDatas, out message);
                     if (result)
                     {
                         //Update DPPID 
-                        foreach (PaymentPlanData paymentPlanData in paymentPlanDatas.Where(p => FunctionBase.IsNullOrWhiteSpace(p.DppId)))
+                        foreach (PaymentPlanData paymentPlanData in paymentPlanDatas.Where(p =>
+                            FunctionBase.IsNullOrWhiteSpace(p.DppId)))
                         {
-                            PaymentPlanData match = planDatas.Find(x => x.OrderId == paymentPlanData.OrderId && x.SubOrderId == paymentPlanData.SubOrderId);
+                            PaymentPlanData match = planDatas.Find(x =>
+                                x.OrderId == paymentPlanData.OrderId && x.SubOrderId == paymentPlanData.SubOrderId);
                             if (match != null)
                             {
                                 paymentPlanData.DppId = match.DppId;
-                                PaymentContext.CMSPaymentPlanUpdate(paymentPlanData.PaymentPlanId, paymentPlanData.OperId, paymentPlanData.DppId);
+                                PaymentContext.CMSPaymentPlanUpdate(paymentPlanData.PaymentPlanId,
+                                    paymentPlanData.OperId, out message, paymentPlanData.DppId);
                             }
                         }
 
+                        isSucess = true;
                         //remove cache
                         CacheBase.Remove<PaymentPlanCreate>(key);
-
-                        //callback to DOP
-                        object data = new
-                        {
-                            order_id = orderId,
-                            account_number = accountNumber,
-                            status = "Success",
-                            status_code = "00",
-                        };
-
-                        DOPTTCallbackRequest request = new DOPTTCallbackRequest
-                        {
-                            Router = "/callback/payment/create",
-                            Data = FunctionBase.Serialize(data)
-                        };
-
-                        DopTTCallback(requestId, request);
                     }
                 }
 
@@ -389,7 +370,28 @@ namespace Plugins.CMSGateway.Business
             catch (Exception ex)
             {
                 LogController.LogError(ex);
+                message = $"{ex.Message} {ex.InnerException?.Message}";
                 return false;
+            }
+            finally
+            {
+                //callback to DOP
+                object data = new
+                {
+                    order_id = orderId,
+                    account_number = accountNumber,
+                    status = isSucess ? "Success" : "Pending",
+                    status_code = isSucess ? "00" : "01",
+                    message
+                };
+
+                DOPTTCallbackRequest request = new DOPTTCallbackRequest
+                {
+                    Router = "/callback/payment/create",
+                    Data = FunctionBase.Serialize(data)
+                };
+
+                DopTTCallback(requestId, request);
             }
         }
 
@@ -413,7 +415,8 @@ namespace Plugins.CMSGateway.Business
                     return false;
                 }
 
-                if (requestData.OrderInfo.Any(o => o.Amount == 0) || InValidOrderAmount(paymentPlanDatas, requestData.OrderInfo))
+                //if (requestData.OrderInfo.Any(o => o.Amount == 0) || InValidOrderAmount(paymentPlanDatas, requestData.OrderInfo))
+                if (requestData.OrderInfo.Any(o => o.Amount == 0))
                 {
                     responseCode = InstalmentCodeEnum.InvalidAmountTerms;
                     responseMessage = string.Format(InstalmentCodeEnum.GetDescription(responseCode), "Amount");
@@ -469,6 +472,12 @@ namespace Plugins.CMSGateway.Business
                         PaymentContext.CMSPaymentPlanRefundQuery(requestData, out paymentPlanRefundDatas);
                     }
 
+                    if (paymentPlanRefundDatas.Count == 0)
+                    {
+                        responseCode = ResponseEnum.NotFound;
+                        return false;
+                    }
+
                     WithKeyGate(key, () => CMSPaymentPlanCancelDPP(requestId, paymentPlanRefundDatas, key: key));
 
                     return true;
@@ -500,14 +509,15 @@ namespace Plugins.CMSGateway.Business
 
         public static bool CMSPaymentPlanCancelDPP(string requestId, List<PaymentPlanRefundData> paymentPlanRefundDatas, byte timesRetry = 0, string key = null)
         {
+            string accountNumber = paymentPlanRefundDatas[0].AccountNumber;
+            string orderId = paymentPlanRefundDatas[0].OrderId;
+            string requestRefundId = paymentPlanRefundDatas[0].RequestId;
+            bool isNew = string.IsNullOrWhiteSpace(key), isSucess = false;
+            string message = string.Empty;
+            PaymentPlanRefund planCache = new PaymentPlanRefund();
+
             try
             {
-                string accountNumber = paymentPlanRefundDatas[0].AccountNumber;
-                string orderId = paymentPlanRefundDatas[0].OrderId;
-                string requestRefundId = paymentPlanRefundDatas[0].RequestId;
-                bool isNew = string.IsNullOrWhiteSpace(key);
-                PaymentPlanRefund planCache = new PaymentPlanRefund();
-
                 if (isNew)
                 {
                     key = $"{accountNumber}-{requestRefundId}";
@@ -517,19 +527,20 @@ namespace Plugins.CMSGateway.Business
 
                 foreach (PaymentPlanRefundData plan in paymentPlanRefundDatas)
                 {
-                    if (ProcessCancel(requestId, plan) && CustomerContext.GetDppInfo(requestId, plan.DppId, out DppInfo dppInfo))
-                    {
-                        ProcessCdaTran(requestId, plan, dppInfo);
-                        ProcessRepayment(requestId, plan, dppInfo);
-                        ProcessDppNew(requestId, plan, dppInfo);
-                    }
+                    DppInfo dppInfo;
+                    bool ok =
+                        ProcessCancel(requestId, plan, out message) &&
+                        CustomerContext.GetDppInfo(requestId, plan, out dppInfo, out message) &&
+                        ProcessCdaTran(requestId, plan, dppInfo, out message) &&
+                        ProcessRepayment(requestId, plan, dppInfo, out message) &&
+                        ProcessDppNew(requestId, plan, dppInfo, out message);
                 }
 
                 // Nếu tất cả đã cancel + CDA + repayment => callback DOP
                 if (paymentPlanRefundDatas.All(p => p.IsRefund && p.IsCDA && p.IsRepayment && p.IsDppNew))
                 {
                     CacheBase.Remove<PaymentPlanRefund>(key);
-                    SendDopCallback(requestId, requestRefundId, accountNumber, orderId, paymentPlanRefundDatas);
+                    isSucess = true;
                     return true;
                 }
 
@@ -545,32 +556,46 @@ namespace Plugins.CMSGateway.Business
             }
             catch (Exception ex)
             {
+                message = $"{ex.Message} {ex.InnerException?.Message}";
                 LogController.LogError(ex);
                 return false;
             }
+            finally
+            {
+                SendDopCallback(requestId, requestRefundId, accountNumber, orderId, paymentPlanRefundDatas, message, isSucess);
+            }
         }
 
-        private static bool ProcessCancel(string requestId, PaymentPlanRefundData plan)
+        private static bool ProcessCancel(string requestId, PaymentPlanRefundData plan, out string message)
         {
-            string operId = string.Empty;
-            bool result = false;
-
+            string operId = message = string.Empty;
             if (plan.IsRefund)
+            {
+                return true;
+            }
+
+            bool result;
+            if (CustomerContext.IsReFund(requestId, plan.DppId, out message))
             {
                 result = true;
             }
-
-            OperationRequest request = new OperationRequest
+            else
             {
-                AccountNumber = plan.AccountNumber,
-                Amount = plan.Amount,
-                NetworkRefnum = plan.DppId,
-                Type = OperationTypeEnum.DPP_PURCHASE_REFUND
-            };
+                OperationRequest request = new OperationRequest
+                {
+                    AccountNumber = plan.AccountNumber,
+                    Amount = plan.Amount,
+                    NetworkRefnum = plan.DppId,
+                    Type = OperationTypeEnum.DPP_PURCHASE_REFUND
+                };
 
-            if (result || new CMSSoapService(requestId).OperationRequest(request, out operId))
+                result = new CMSSoapService(requestId).OperationRequest(request, out operId);
+                message = request.Message;
+            }
+
+            if (result)
             {
-                PaymentContext.CMSPaymentPlanRefundUpdate(plan.PaymentPlanRefundId, operId);
+                PaymentContext.CMSPaymentPlanRefundUpdate(plan.PaymentPlanRefundId, operId, out message);
                 plan.IsRefund = true;
                 plan.OperId = operId;
                 return true;
@@ -579,15 +604,16 @@ namespace Plugins.CMSGateway.Business
             return false;
         }
 
-        private static bool ProcessCdaTran(string requestId, PaymentPlanRefundData plan, DppInfo dppInfo)
+        private static bool ProcessCdaTran(string requestId, PaymentPlanRefundData plan, DppInfo dppInfo, out string message)
         {
+            message = string.Empty;
             if (plan.IsCDA) return true;
 
             Debt debtCda = dppInfo.Actions.FirstOrDefault(d => d.Action == ActionEnum.CDA);
 
-            if (debtCda == null || debtCda.Amount <= 0)
+            if (debtCda == null || debtCda.Amount <= 0 || CustomerContext.IsCDA(requestId, debtCda.DebtId, out message))
             {
-                bool up = PaymentContext.CMSPaymentPlanRefundUpdate(plan.PaymentPlanRefundId, plan.OperId, nameof(plan.IsCDA));
+                bool up = PaymentContext.CMSPaymentPlanRefundUpdate(plan.PaymentPlanRefundId, plan.OperId, out message, nameof(plan.IsCDA));
                 if (up) plan.IsCDA = true;
                 return up;
             }
@@ -600,46 +626,58 @@ namespace Plugins.CMSGateway.Business
                 Type = OperationTypeEnum.CDA_TRAN
             };
 
-            return SendOperation(requestId, plan, req, nameof(plan.IsCDA), val => plan.IsCDA = val);
+            return SendOperation(requestId, plan, req, nameof(plan.IsCDA), val => plan.IsCDA = val, out message);
         }
 
-        private static bool ProcessRepayment(string requestId, PaymentPlanRefundData plan, DppInfo dppInfo)
+        private static bool ProcessRepayment(string requestId, PaymentPlanRefundData plan, DppInfo dppInfo, out string message)
         {
+            message = string.Empty;
             if (plan.IsRepayment) return true;
-            //*/
+
             string operId = string.Empty;
             bool allOk = true;
+            int i = 0;
             foreach (Debt debt in dppInfo.Actions.Where(d => d.Action == ActionEnum.RePayment))
             {
+                string id = debt.DebtId == "0" ? plan.DppId : debt.DebtId;
+                string netRef = $"901{id}{debt.Amount}{i}";
+                if (CustomerContext.IsRePayment(requestId, debt.DebtId, netRef, out message))
+                {
+                    continue;
+                }
+
                 OperationRequest req = new OperationRequest
                 {
                     AccountNumber = plan.AccountNumber,
                     Amount = debt.Amount,
                     OriginatorRefnum = debt.DebtId,
+                    NetworkRefnum = netRef,
                     OperType = Enum.ResourceEnum.RefundRepayment,
                     Type = debt.Amount > 0 ? OperationTypeEnum.REPAYMENT : OperationTypeEnum.ZERO_REPAYMENT
                 };
 
                 // chỉ trả True khi tất cả là true
                 allOk &= new CMSSoapService(requestId).OperationRequest(req, out operId);
+                message = FunctionBase.IsNullOrWhiteSpace(req.Message) ? message : req.Message;
             }
 
             if (!allOk) return false;
 
-            bool up = PaymentContext.CMSPaymentPlanRefundUpdate(plan.PaymentPlanRefundId, operId, nameof(plan.IsRepayment));
+            bool up = PaymentContext.CMSPaymentPlanRefundUpdate(plan.PaymentPlanRefundId, operId, out message, nameof(plan.IsRepayment));
             if (up) plan.IsRepayment = true;
             return up;
         }
 
-        private static bool ProcessDppNew(string requestId, PaymentPlanRefundData plan, DppInfo dppInfo)
+        private static bool ProcessDppNew(string requestId, PaymentPlanRefundData plan, DppInfo dppInfo, out string message)
         {
+            message = string.Empty;
             if (plan.IsDppNew) return true;
 
             Debt debtDppNew = dppInfo.Actions.FirstOrDefault(d => d.Action == ActionEnum.DppNew);
 
-            if (debtDppNew == null || debtDppNew.Amount <= 0)
+            if (debtDppNew == null || debtDppNew.Amount <= 0 || CustomerContext.IsPayment(requestId, plan.RequestId, plan.SubOrderId, out message))
             {
-                bool up = PaymentContext.CMSPaymentPlanRefundUpdate(plan.PaymentPlanRefundId, plan.OperId, nameof(plan.IsDppNew));
+                bool up = PaymentContext.CMSPaymentPlanRefundUpdate(plan.PaymentPlanRefundId, plan.OperId, out message, nameof(plan.IsDppNew));
 
                 if (up)
                 {
@@ -662,17 +700,17 @@ namespace Plugins.CMSGateway.Business
 
             plan.Tenor = debtDppNew.Tenor;
 
-            if (SendOperation(requestId, plan, req, nameof(plan.IsDppNew), val => plan.IsDppNew = val))
+            if (SendOperation(requestId, plan, req, nameof(plan.IsDppNew), val => plan.IsDppNew = val, out message))
             {
-                CustomerContext.GetDppId(requestId, plan.OperId, out string dppId);
-                PaymentContext.CMSPaymentPlanUpdate(plan.PaymentPlanId, plan.OperId, property: nameof(plan.IsRefund));
+                CustomerContext.GetDppId(requestId, plan.OperId, out string dppId, out message);
+                PaymentContext.CMSPaymentPlanUpdate(plan.PaymentPlanId, plan.OperId, out message, property: nameof(plan.IsRefund));
                 return PaymentContext.CMSPaymentPlanCreate(new PaymentPlanRequest
                 {
                     AccountNumber = plan.AccountNumber,
                     OrderId = plan.OrderId,
                     IsDpp = true,
                     OrderInfo = new List<Order> { new Order { Amount = debtDppNew.Amount, SubOrderId = plan.SubOrderId, Tenor = debtDppNew.Tenor, DppId = dppId } }
-                }, out _, out _);
+                }, out _, out message);
             }
 
             return true;
@@ -683,28 +721,38 @@ namespace Plugins.CMSGateway.Business
             PaymentPlanRefundData plan,
             OperationRequest req,
             string property,
-            Action<bool> markFlag)
+            Action<bool> markFlag,
+            out string message)
         {
             if (new CMSSoapService(requestId).OperationRequest(req, out string operId))
             {
                 plan.OperId = operId;
-                bool ok = PaymentContext.CMSPaymentPlanRefundUpdate(plan.PaymentPlanRefundId, operId, property: property);
+                bool ok = PaymentContext.CMSPaymentPlanRefundUpdate(plan.PaymentPlanRefundId, operId, out message, property: property);
                 if (ok) markFlag(true);
                 return ok;
             }
 
+            message = req.Message;
             return false;
         }
 
-        private static void SendDopCallback(string requestId, string refundRequestId, string accountNumber, string orderId, List<PaymentPlanRefundData> plans)
+        private static void SendDopCallback(
+            string requestId, 
+            string refundRequestId, 
+            string accountNumber, 
+            string orderId,
+            List<PaymentPlanRefundData> plans,
+            string message,
+            bool isSucess)
         {
             object data = new
             {
                 AccountNumber = accountNumber,
                 OrderId = orderId,
                 RequestId = refundRequestId,
-                OrderInfo = plans.Select(s => new { s.SubOrderId, s.Amount, s.Tenor, s.OperId }).ToList(),
-                ResultCode = "0"
+                OrderInfo = plans?.Select(s => new { s.SubOrderId, s.Amount, s.Tenor, s.OperId }).ToList(),
+                ResultCode = isSucess ? "00" : "01",
+                Message = message
             };
 
             DOPTTCallbackRequest request = new DOPTTCallbackRequest

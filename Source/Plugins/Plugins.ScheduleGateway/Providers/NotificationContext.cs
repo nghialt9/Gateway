@@ -7,12 +7,10 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 using Oracle.ManagedDataAccess.Client;
-using Oracle.ManagedDataAccess.Types;
 using Plugins.ScheduleGateway.Enum;
 using Plugins.ScheduleGateway.Models;
 
 using ServiceGateway.Core.Enum;
-using ServiceGateway.Core.Extension;
 using ServiceGateway.Core.Providers;
 using ServiceGateway.Library.Global;
 using ServiceGateway.Log.Controllers;
@@ -30,7 +28,7 @@ namespace Plugins.ScheduleGateway.Providers
             select * from table(SYS_DWH_PRD.EXT_SCHEDULEGATEWAY_NOTIFICATION_PAYMENT_TRANSACTION_FNC(:DateStart,:DateEnd))
         ";
         private static readonly string ScriptNotificationAccountChange = @"
-            select * from table (acc_api_account_pkg.acc_change_callback_eod_fnc())
+            select * from table (acc_api_account_pkg.acc_change_callback_eod_fnc(i_rank => :Rank))
         ";
         private static readonly string ScriptNotificationInvoice = @"
             select * from table(SYS_DWH_PRD.EXT_SCHEDULEGW_NOTIFY_INVOICE_FNC())
@@ -195,13 +193,15 @@ namespace Plugins.ScheduleGateway.Providers
         }
 
 
-        public static List<AccountChangeData> GetAccountChange()
+        public static List<AccountChangeData> GetAccountChange(byte rank)
         {
             List<AccountChangeData> result;
+            List<object> parameters = new List<object>();
+            parameters.Add(new OracleParameter("Rank", rank));
             using (NotificationContext context = new NotificationContext(ConnectionEnum.CMS, DataProviderEnum.Oracle))
             {
                 result = context.Database
-                    .SqlQuery<AccountChangeData>(ScriptNotificationAccountChange)
+                    .SqlQuery<AccountChangeData>(ScriptNotificationAccountChange, parameters.ToArray())
                     .ToList();
             }
 
@@ -439,6 +439,34 @@ namespace Plugins.ScheduleGateway.Providers
             }
 
             return outParameter.Value == null || outParameter.Value == DBNull.Value ? string.Empty : (string)outParameter.Value;
+        }
+
+        private static readonly string ScriptPostFeeTTS = @"
+            select * from table (acc_api_fee_pkg.post_fee_eod_fnc(i_rank => :Rank))
+        ";
+
+        public static List<TTSPostFeeData> GetPostFeeTTSData(string requestID, byte rank)
+        {
+            try
+            {
+                List<TTSPostFeeData> result;
+                List<object> parameters = new List<object>();
+                parameters.Add(new OracleParameter("Rank", rank));
+
+                using (NotificationContext context = new NotificationContext(ConnectionEnum.CMS, DataProviderEnum.Oracle))
+                {
+                    result = context.Database
+                        .SqlQuery<TTSPostFeeData>(ScriptPostFeeTTS, parameters.ToArray())
+                        .ToList();
+                    LogController.LogTrace(requestID, $"Response from CMS func: acc_api_fee_pkg.post_fee_eod_fnc rank: {rank} and result : {result.Count}");
+                    return result;
+                }
+            }
+            catch (Exception ex)
+            {
+                LogController.LogError(ex);
+                return null;
+            }
         }
     }
 }

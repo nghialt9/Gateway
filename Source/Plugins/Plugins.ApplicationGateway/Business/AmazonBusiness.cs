@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using Amazon;
 using Amazon.SimpleEmail.Model;
 using Plugins.ApplicationGateway.Enum;
@@ -8,7 +9,6 @@ using ServiceGateway.Core.Extension;
 using ServiceGateway.Core.Models;
 using ServiceGateway.Core.Services;
 using ServiceGateway.Model.Enum;
-using System.Threading.Tasks;
 
 namespace Plugins.ApplicationGateway.Business
 {

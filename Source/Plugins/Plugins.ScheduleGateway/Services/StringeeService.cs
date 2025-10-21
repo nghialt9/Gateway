@@ -10,7 +10,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Net;
-using ServiceGateway.Log.Controllers;
 
 namespace Plugins.ScheduleGateway.Services
 {
@@ -90,6 +89,7 @@ namespace Plugins.ScheduleGateway.Services
                         stream.CopyTo(ms);
 
                         new AmazonService().UploadFile(pathFile, ms, out content);
+
                         return content;
                     }
                 }

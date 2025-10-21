@@ -47,16 +47,5 @@
         public const string VNPostImportTimes02Hour = "VNPostImportTimes02Hour";
         public const string VNPostVendorID = "VNPostVendorID";
 
-        public static string BVBankServiceURL = "BVBankServiceURL";
-        public static string BVBankClientCode = "BVBankClientCode";
-        /// <summary>
-        /// Provide by BVBank
-        /// </summary>
-        public static string BVBankPublicKey = "BVBankPublicKey";
-        /// <summary>
-        /// Key of VCRE
-        /// </summary>
-        public static string BVBankPrivateKey = "BVBankPrivateKey";
-
     }
 }

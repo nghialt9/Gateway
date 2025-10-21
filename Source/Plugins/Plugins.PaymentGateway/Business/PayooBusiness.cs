@@ -136,7 +136,7 @@ namespace Plugins.PaymentGateway.Business
             }
             catch (Exception exception)
             {
-                TransactionBusiness.SendEmailNotify(
+                TransactionFileBusiness.SendEmailNotify(
                     "Payoo thanh toán fail",
                     "VHHT@vietcredit.com.vn;MIS@vietcredit.com.vn;CORE@vietcredit.com.vn;PhngPTNV2@vietcredit.com.vn", 
                     $"Lỗi khi xử lý thanh toán Payoo: {FunctionBase.Serialize(exception)}");

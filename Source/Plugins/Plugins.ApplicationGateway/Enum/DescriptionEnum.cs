@@ -6,5 +6,6 @@
         public const string IdentityNumberValidate = "CMND/CCCD không đúng định dạng";
         public const string ActionCodeValidate = "Vui lòng nhập đúng loại ActionCode";
         public const string CardIdValidate = "Vui lòng nhập CardID";
+        public const string ApplicationGUIDvalidate = "Vui lòng nhập đúng ApplicationGUID";
     }
 }

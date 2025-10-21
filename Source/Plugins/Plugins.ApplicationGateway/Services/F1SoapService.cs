@@ -632,7 +632,7 @@ namespace Plugins.ApplicationGateway.Services
 
             dynamicFormDetails syncForm = new dynamicFormDetails();
             syncForm.dynamicFormName = "SyncVCAS";
-            syncForm.dynamicFormData =
+            syncForm.dynamicFormData = 
                 BuildSyncFields(applicationRequest.ApplicationGUID, applicationRequest.RequestID, "", "", "");
             #endregion
 
@@ -891,7 +891,7 @@ namespace Plugins.ApplicationGateway.Services
             customerDet.personInfo = personInfo;
             customerDet.updateIdentificationDetails = identifications.ToArray();
 
-            if (applicationRequest.AddressInfo != null &&
+            if (applicationRequest.AddressInfo != null && 
                 applicationRequest.AddressInfo.Count > 0)
             {
                 customerDet.updateAddressDetails = listAddresses.ToArray();
@@ -909,7 +909,7 @@ namespace Plugins.ApplicationGateway.Services
 
             updateDynamicFormDetails syncForm = new updateDynamicFormDetails();
             syncForm.dynamicFormName = "SyncVCAS";
-            syncForm.dynamicFormData =
+            syncForm.dynamicFormData = 
                 BuildSyncFields(applicationRequest.ApplicationGUID, applicationRequest.RequestID, "", "", "");
             #endregion
 
@@ -943,9 +943,9 @@ namespace Plugins.ApplicationGateway.Services
             communicationDetails.phoneNumber = new[] { primaryPhone };
             communicationDetails.preferredLanguage = F1ValueEnum.ReferenceLanguage;
             communicationDetails.officialEmailId = string.Empty;
-            communicationDetails.primaryEmailId =
-                string.IsNullOrWhiteSpace(applicationRequest.PersonalInfo.Email) == false
-                    ? applicationRequest.PersonalInfo.Email
+            communicationDetails.primaryEmailId = 
+                string.IsNullOrWhiteSpace(applicationRequest.PersonalInfo.Email) == false 
+                    ? applicationRequest.PersonalInfo.Email 
                     : F1ValueEnum.DefaultEmail;
 
             #endregion
@@ -1226,11 +1226,11 @@ namespace Plugins.ApplicationGateway.Services
             if (!string.IsNullOrEmpty(applicationRequest.CompanyEstablishmentDate))
             {
                 thong_tin_doanh_nghiep.Add("ngay_thang_nam_thanh_lap_cty", applicationRequest.CompanyEstablishmentDate);
-            }
+            }           
             thong_tin_doanh_nghiep.Add("loai_hinh_cong_ty", applicationRequest.CompanyType);
             thong_tin_doanh_nghiep.Add("so_dien_thoai_ban_cong_ty", so_dien_thoai_ban_cong_ty);
             thong_tin_doanh_nghiep.Add("so_dien_thoai_di_dong_cong_ty", so_dien_thoai_di_dong_cong_ty);
-
+            
             if (!string.IsNullOrEmpty(applicationRequest.BranchWorkPhone) && applicationRequest.BranchWorkPhone.Length > 4)
             {
                 stdCode = applicationRequest.BranchWorkPhone.Substring(0, 4);
@@ -1263,7 +1263,7 @@ namespace Plugins.ApplicationGateway.Services
             if (!string.IsNullOrEmpty(applicationRequest.InsuranceIssueDate))
             {
                 thong_tin_bao_hiem.Add("ngay_thang_phat_hanh_the_bao_hiem", applicationRequest.InsuranceIssueDate);
-            }
+            } 
             thong_tin_bao_hiem.Add("loai_bh_bat_buoc", applicationRequest.TypeOfInsurance);
             thong_tin_bao_hiem.Add("bao_hiem_khac", applicationRequest.OtherInsurance);
 

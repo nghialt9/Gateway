@@ -8,9 +8,7 @@ using Plugins.ScheduleGateway.Enum;
 using Plugins.ScheduleGateway.Models;
 using Plugins.ScheduleGateway.Providers;
 using Plugins.ScheduleGateway.Services;
-using ServiceGateway.Core.Business;
 using ServiceGateway.Core.Extension;
-using ServiceGateway.Library.Extension;
 using ServiceGateway.Library.Global;
 using ServiceGateway.Log.Controllers;
 using ServiceGateway.Model.Enum;
@@ -52,6 +50,7 @@ namespace Plugins.ScheduleGateway.Business
         internal static readonly Timer TimerPostFeeSMS;
 
         internal static readonly Timer TimerPostFeeCMF;
+        internal static readonly Timer TimerPostFeeTTS;
 
 
         static ScheduleBusiness()
@@ -66,17 +65,17 @@ namespace Plugins.ScheduleGateway.Business
             TimerSyncNotification.AutoReset = true;
             TimerSyncNotification.Start();
 
-            TimerSyncPaymentNotification = new Timer(UnitEnum.Minute * 1);
+            TimerSyncPaymentNotification = new Timer(UnitEnum.Minute * 30);
             TimerSyncPaymentNotification.Elapsed += ProcessOnSyncPaymentNotification;
             TimerSyncPaymentNotification.AutoReset = true;
             TimerSyncPaymentNotification.Start();
 
-            TimerSyncReminder = new Timer(UnitEnum.Minute * 1);
+            TimerSyncReminder = new Timer(UnitEnum.Minute * 30);
             TimerSyncReminder.Elapsed += ProcessOnSyncReminder;
             TimerSyncReminder.AutoReset = true;
             TimerSyncReminder.Start();
 
-            TimerSyncInvoice = new Timer(UnitEnum.Minute * 1);
+            TimerSyncInvoice = new Timer(UnitEnum.Minute * 30);
             TimerSyncInvoice.Elapsed += ProcessOnSyncInvoice;
             TimerSyncInvoice.AutoReset = true;
             TimerSyncInvoice.Start();
@@ -124,10 +123,15 @@ namespace Plugins.ScheduleGateway.Business
             TimerPostFeeCMF.AutoReset = true;
             TimerPostFeeCMF.Start();
 
-            TimerSyncAccountChange = new Timer(UnitEnum.Hour * 1); //edit to hour or 30'
+            TimerSyncAccountChange = new Timer(UnitEnum.Minute * 30); //edit to hour or 30'
             TimerSyncAccountChange.Elapsed += ProcessOnAccountChange;
             TimerSyncAccountChange.AutoReset = true;
             TimerSyncAccountChange.Start();
+
+            TimerPostFeeTTS = new Timer(UnitEnum.Minute * 30); //edit to hour or 30'
+            TimerPostFeeTTS.Elapsed += ProcessPostFeeTTS;
+            TimerPostFeeTTS.AutoReset = true;
+            TimerPostFeeTTS.Start();
         }
 
         public static void Initialize()
@@ -753,24 +757,14 @@ namespace Plugins.ScheduleGateway.Business
                 }
 
                 string requestID = FunctionBase.GetGUID();
-                InsensitiveDictionary<object> payload = new InsensitiveDictionary<object>();
-                payload.Add("CIFNumber", cifNumber);
-                payload.Add("NotificationType", "ResetPINCount");
+                Dictionary<string, object> content = new Dictionary<string, object>();
+                content.Add("PhoneNumber", phoneNumber);
+                content.Add("Content", ResetPINCountNotiMessage);
+                content.Add("ShortMessage", ResetPINCountNotiMessage);
+                content.Add("Type", "1");
+                content.Add("ProductType", "1");
 
-                DebtReminderData item = new DebtReminderData();
-                item.Message = ResetPINCountNotiMessage;
-                item.PhoneNumber = phoneNumber;
-                item.ShortMsg = ResetPINCountNotiMessage;
-                item.Title = "VietCredit thông báo";
-                item.Payload = payload;
-                item.CreatedBy = 8;
-
-                string tokenDatas = NotificationContext.InsertAppNotification(item);
-                if (string.IsNullOrWhiteSpace(tokenDatas) == false)
-                {
-                    item.Tokens = tokenDatas;
-                    SendNotification(item);
-                }
+                NotificationBusiness.SendNotification(requestID, content);
             }
             catch (Exception exception)
             {
@@ -895,10 +889,12 @@ namespace Plugins.ScheduleGateway.Business
         private static bool StringeeSyncImage(Row rowData, StringeeTicketQuery videoTicket)
         {
             int totalCountImages = 0;
+			
             if (FunctionBase.IsNullOrWhiteSpace(rowData.Note) || rowData.Note.StartsWith("{") == false)
             {
                 return true;
             }
+
             Note note = JsonConvert.DeserializeObject<Note>(rowData.Note);
             if (note == null)
             {
@@ -997,26 +993,6 @@ namespace Plugins.ScheduleGateway.Business
             imageData.FileID = fileID;
 
             return imageData;
-        }
-
-        private static bool SendNotification(DebtReminderData debtReminderData)
-        {
-            NotificationPushData message = new NotificationPushData();
-            message.To = debtReminderData.Tokens;
-            message.Title = debtReminderData.Title;
-            message.Content = debtReminderData.ShortMsg;
-            if (debtReminderData.Payload.Count > 0)
-            {
-                message.Payload = debtReminderData.Payload;
-            }
-
-            RequestData requestInfo = new RequestData();
-            requestInfo.RequestID = FunctionBase.GetGUID();
-            requestInfo.Function = FunctionAPIEnum.AppNotify;
-            requestInfo.Data = FunctionBase.Serialize(message);
-
-            ResponseData responseInfo = CoreBusiness.Execute(requestInfo);
-            return responseInfo.ResponseCode == ResponseEnum.Success;
         }
 
         public static ScheduleData GetScheduleByName(string scheduleName)
@@ -1173,6 +1149,7 @@ namespace Plugins.ScheduleGateway.Business
             }
             return false;
         }
+
 
         private static void LogStart(string requestID, string scheduleName, string message)
         {
@@ -1371,7 +1348,7 @@ namespace Plugins.ScheduleGateway.Business
                 string requestID = FunctionBase.GetGUID();
                 LogStart(requestID, scheduleName, $"Begin Schedule for {scheduleName}");
 
-                TiktokBusiness.BatchSizeGet = schedule.RangeDays;
+                TiktokBusiness.BatchSizeGet = (int)schedule.DateTimeRewind;
                 NotificationBusiness.BatchSizeImport = schedule.RangeMinutes;
 
                 if (SyncAccountChange())
@@ -1395,14 +1372,81 @@ namespace Plugins.ScheduleGateway.Business
 
         private static bool SyncAccountChange()
         {
-            List<AccountChangeData> accountChangDatas = NotificationBusiness.GetAccountChange();
-
-            if (accountChangDatas.Count > 0)
+            if (NotificationContext.CheckEOD() == false)
             {
-                NotificationBusiness.InsertAccountChanges(accountChangDatas);
-                return true;
+                return false;
             }
-            return false;
+
+            byte rant = 1;
+            bool allOK = true;
+
+            while (true)
+            {
+                List<AccountChangeData> accountChangDatas = NotificationBusiness.GetAccountChange(rant);
+
+                if (accountChangDatas == null || accountChangDatas.Count == 0)
+                    break;
+
+                allOK &= NotificationBusiness.InsertAccountChanges(accountChangDatas);
+
+                rant++;
+            }
+
+            return allOK;
+        }
+
+        private static void ProcessPostFeeTTS(object source, ElapsedEventArgs e)
+        {
+            TimerPostFeeTTS.Stop();
+
+            try
+            {
+                string scheduleName = ScheduleEnum.PostFeeTTS;
+                ScheduleData schedule = GetScheduleByName(scheduleName);
+                if (schedule == null)
+                {
+                    return;
+                }
+
+                DateTime dateTimeExecute = FunctionBase.GetDate(schedule.DateTimeExecute.ToString());
+                if (schedule.RangeDays != DateTime.Now.Day)
+                {
+                    return;
+                }
+                if (dateTimeExecute.ToString(PatternEnum.Date) == DateTime.Now.ToString(PatternEnum.Date))
+                {
+                    return;
+                }
+
+                // Start Schedule
+                string requestID = FunctionBase.GetGUID();
+                LogStart(requestID, scheduleName, $"Begin Schedule for {scheduleName}");
+
+                PostFeeTTSBusiness.QuantityImport = schedule.RangeMinutes;
+                PostFeeTTSBusiness.QuantityBatchFile = schedule.DateTimeRewind;
+
+                bool ok;
+                string nextParam;
+                if (FunctionBase.IsNullOrWhiteSpace(schedule.ListParam))
+                    ok = PostFeeTTSBusiness.SyncFeeTTS(requestID, out nextParam);
+                else
+                    ok = PostFeeTTSBusiness.SyncFeeTTS(requestID, schedule.ListParam, out nextParam);
+
+                schedule.ListParam = ok ? string.Empty : nextParam;
+                if (ok)
+                    schedule.DateTimeExecute = long.Parse(DateTime.Now.ToString(PatternEnum.DateTime));
+                UpdateScheduleStatus(schedule);
+
+                LogEnd(requestID, scheduleName, $"End Schedule for {scheduleName}");
+            }
+            catch (Exception exception)
+            {
+                LogController.LogError(exception);
+            }
+            finally
+            {
+                TimerPostFeeTTS.Start();
+            }
         }
     }
 }

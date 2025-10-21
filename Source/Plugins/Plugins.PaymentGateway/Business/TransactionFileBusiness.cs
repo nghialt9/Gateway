@@ -1,8 +1,10 @@
 ﻿using System.Collections.Generic;
+using Plugins.PaymentGateway.Enum;
 using Plugins.PaymentGateway.Models;
 using Plugins.PaymentGateway.Providers;
-
+using ServiceGateway.Core.Business;
 using ServiceGateway.Library.Global;
+using ServiceGateway.Model.Models;
 
 namespace Plugins.PaymentGateway.Business
 {
@@ -45,6 +47,21 @@ namespace Plugins.PaymentGateway.Business
         public static bool ProcessTransactions(out long totalRecords)
         {
             return ESBContext.ProcessTransactions(out totalRecords);
+        }
+
+        public static void SendEmailNotify(string title, string email, string content)
+        {
+            Dictionary<string, object> data = new Dictionary<string, object>();
+            data.Add("To", email);
+            data.Add("Title", title);
+            data.Add("Content", content);
+
+            RequestData requestInfo = new RequestData();
+            requestInfo.RequestID = FunctionBase.GetGUID();
+            requestInfo.Function = FunctionAPIEnum.EmailNotify;
+            requestInfo.Data = FunctionBase.Serialize(data);
+
+            CoreBusiness.Execute(requestInfo);
         }
     }
 }

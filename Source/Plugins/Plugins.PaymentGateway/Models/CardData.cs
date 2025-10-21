@@ -7,7 +7,6 @@
         public string AccountStatus { get; set; }
         public long CardID { get; set; }
         public string CardNumber { get; set; }
-        public string FullCardNumber { get; set; }
         public long CardTypeID { get; set; }
         public string CardHolderName { get; set; }
         public string CurrencyCode { get; set; }

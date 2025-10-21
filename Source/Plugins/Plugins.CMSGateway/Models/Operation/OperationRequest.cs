@@ -14,5 +14,6 @@ namespace Plugins.CMSGateway.Models.Operation
         public byte OperCount { get; set; }
         public string MerchantName { get; set; }
         public string OperType { get; set; }
+        public string Message { get; set; }
     }
 }

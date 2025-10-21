@@ -25,5 +25,6 @@ namespace Plugins.PaymentGateway.Models
         public string TerminalCode { get; set; }
         public long PaymentDate { get; set; }
         public string ReturnUrl { get; set; }
+        public string Language { get; set; }
     }
 }

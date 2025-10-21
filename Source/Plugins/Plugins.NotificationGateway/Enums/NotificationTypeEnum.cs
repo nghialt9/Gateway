@@ -7,6 +7,6 @@
         public const string Notification = "NOTIFICATION";
         public const string Vnpay = "VNPAY";
         public const string ZNS = "ZNS";
-        public const string Dop = "DOP";
+		public const string Dop = "DOP";
     }
 }

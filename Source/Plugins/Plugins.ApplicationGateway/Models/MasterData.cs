@@ -23,7 +23,6 @@ namespace Plugins.ApplicationGateway.Models
         public object HouseType { get; set; } = new List<object>();
         public object IncomeType { get; set; } = new List<object>();
         public object SourceIncome { get; set; } = new List<object>();
-        public object Napas247Members { get; set; } = new List<object>();
         public object PaymentConfig { get; set; } = new List<object>();
         public object PurposeOfLoan { get; set; } = new List<object>();
         public object EmployeeLevel { get; set; } = new List<object>();

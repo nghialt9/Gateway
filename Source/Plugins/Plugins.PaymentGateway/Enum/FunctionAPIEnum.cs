@@ -5,7 +5,6 @@
         public const string CMSCardQuery = "CMSCardQuery";
         public const string CMSPurchase = "CMSPurchase";
         public const string CMSPurchaseReversal = "CMSPurchaseReversal";
-        public const string CMSDisbursement = "CMSDisbursement";
 
         public const string CMSCardRegister = "CMSCardRegister";
         public const string CMSDisbursementTransfer = "CMSDisbursementTransfer";

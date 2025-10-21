@@ -8,7 +8,6 @@ using Plugins.PaymentGateway.Models;
 
 using ServiceGateway.Core.Providers;
 using ServiceGateway.Library.Global;
-using ServiceGateway.Log.Controllers;
 using ServiceGateway.Model.Enum;
 
 using ConnectionEnum = Plugins.PaymentGateway.Enum.ConnectionEnum;
@@ -25,19 +24,11 @@ namespace Plugins.PaymentGateway.Providers
 
         public static bool InsertTransactionRequest(TransactionRequestData transaction)
         {
-            try
+            using (PaymentContext context = new PaymentContext())
             {
-                using (PaymentContext context = new PaymentContext())
-                {
-                    context.Transactions.Add(transaction);
-                    context.SaveChanges();
-                    return true;
-                }
-            }
-            catch (Exception ex)
-            {
-                LogController.LogError(ex);
-                return false;
+                context.Transactions.Add(transaction);
+                context.SaveChanges();
+                return true;
             }
         }
 
@@ -184,31 +175,6 @@ namespace Plugins.PaymentGateway.Providers
             }
 
             return false;
-        }
-
-        public static TransactionRequestData GetDisburments(
-            string accountNumber,
-            string transactionType,
-            string terminalCode)
-        {
-            try
-            {
-                using (PaymentContext context = new PaymentContext())
-                {
-                    TransactionRequestData source = context.Transactions
-                        .FirstOrDefault(item =>
-                            item.AccountNumber == accountNumber &&
-                            item.TransactionType == transactionType &&
-                            item.TerminalCode == terminalCode);
-
-                    return source;
-                }
-            }
-            catch (Exception ex)
-            {
-                LogController.LogError(ex);
-                return null;
-            }
         }
     }
 }

@@ -1,7 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Data.Entity.Infrastructure;
-using System.IO;
 using System.Linq;
 using Newtonsoft.Json;
 using Oracle.ManagedDataAccess.Client;
@@ -204,6 +202,7 @@ namespace Plugins.ApplicationGateway.Providers
         private static string ScriptCheckCMSExistByApplicationNumber = @"
              select sys_dwh_prd.api_data_intergration_pkg.check_exists_app_on_cms_fasmo_func(:ApplicationNumber) from dual
         ";
+
         public static bool CheckExistCMSByApplicationNumber(string applicationNumber)
         {
             int isOnCMS = 0;

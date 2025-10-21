@@ -18,7 +18,6 @@ namespace Plugins.ApplicationGateway.Functions
             { r => r.CustomerNumber, "CustomerNumber is required" },
             { r => r.Address?.CityCode, "CityCode is required" },
             { r => r.Address?.WardCode, "WardCode is required" },
-            { r => r.Address?.DistrictCode, "DistrictCode is required" },
             { r => r.Address?.House, "Address house is required" }
         };
 

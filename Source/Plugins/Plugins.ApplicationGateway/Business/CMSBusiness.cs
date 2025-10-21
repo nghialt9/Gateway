@@ -33,6 +33,7 @@ namespace Plugins.ApplicationGateway.Business
                 accountNumber = application.AccountNumber = content.AccountNumber;
                 application.CardId = content.CardId;
             }
+
             return result;
         }
 
@@ -79,50 +80,26 @@ namespace Plugins.ApplicationGateway.Business
             return result;
         }
 
-        public static bool GetRestrictions(string requestID, string cardId, string memNumber, out RestrictionData restrictionData)
-        {
-            restrictionData = null;
-            object data = new
-            {
-                CardId = cardId,
-                MemNumber = memNumber
-            };
-
-            RequestData requestInfo = new RequestData();
-            requestInfo.RequestID = requestID;
-            requestInfo.Function = FunctionAPIEnum.CMSRestrictionsQuery;
-            requestInfo.Data = FunctionBase.Serialize(data);
-
-            ResponseData responseInfo = CoreBusiness.Execute(requestInfo);
-
-            bool result = responseInfo.ResponseCode == ResponseEnum.Success;
-            if (result)
-            {
-                restrictionData = FunctionBase.Deserialize<RestrictionData>(responseInfo.Data);
-            }
-
-            return result;
-        }
-
         public static bool LockUnlockCard(
-                string requestID,
-                string cardID,
-                string cardStatus,
-                string memNumber,
-                bool isLock,
-                string lockCardReason,
-                string cifNumber,
-                string accountNumber,
-                string note,
-                out object outcome,
-                out string responseCode,
-                out string description)
+            string requestID,
+            string cardID,
+            string cardStatus,
+            string memNumber,
+            bool isLock,
+            string lockCardReason,
+            string cifNumber,
+            string accountNumber,
+            string note,
+            out object outcome,
+            out string responseCode,
+            out string description)
         {
             outcome = null;
             try
             {
                 string ticketType = TicketTypeEnum.TicketTypeUnLockCard;
-                bool saveTicket = false;
+                bool saveTicket;
+
                 if (isLock)
                 {
                     ticketType = TicketTypeEnum.TicketTypeLockCard;
@@ -131,6 +108,7 @@ namespace Plugins.ApplicationGateway.Business
                 // Check number of request lock or unlock a day
                 bool getTicket = CRMBusiness.NumberOfLockUnlockRequest(requestID, cifNumber, ticketType,
                     out NumberLockUnlockCardData numberOfRequest, out responseCode, out description);
+
                 if (getTicket)
                 {
                     if (numberOfRequest != null && numberOfRequest.NumberOfRequest >= 10)
@@ -156,27 +134,27 @@ namespace Plugins.ApplicationGateway.Business
                     createTicketLockCardData.CardStatusChange = $"{cardStatus}-{CardStatusEnum.TemporaryBlockedByClient}";
 
                     saveTicket = CRMBusiness.CreateTicketFromVAPP(requestID, createTicketLockCardData, out outcome, out responseCode, out description);
-                    if (saveTicket == true)
+
+                    if (saveTicket)
                     {
                         responseCode = string.Empty;
                         description = string.Empty;
                         return CardBusiness.ChangeCardStatus(requestID, cardID, CardStatusEnum.TemporaryBlockedByClient, memNumber);
                     }
-                    else
-                    {
-                        LogController.LogTrace(requestID, $"CRMCreateTicketFromVapp with error: {responseCode} - {description}");
-                        return false;
-                    }
+
+                    LogController.LogTrace(requestID, $"CRMCreateTicketFromVapp with error: {responseCode} - {description}");
+                    return false;
                 }
 
                 // Unlock Card Flow
-                if (numberOfRequest.IsLockedByCustomer == false)
+                if (numberOfRequest != null && numberOfRequest.IsLockedByCustomer == false)
                 {
                     responseCode = ResponseEnum.BadRequest;
                     description = "Thẻ bị khóa bởi VietCredit. KH không thể thực hiện mở khóa thẻ. Vui lòng liên hệ TĐ 19006515";
                     LogController.LogTrace(requestID, $"Card was locked by VietCredit. Customer can not unlock");
                     return false;
                 }
+
                 bool getLastTicketLockCard = CRMBusiness.GetTicket(requestID, cifNumber, TicketTypeEnum.TicketTypeLockCard, out TicketData lastTicketLockCard, out responseCode, out description);
                 if (!getLastTicketLockCard || lastTicketLockCard == null)
                 {
@@ -199,10 +177,11 @@ namespace Plugins.ApplicationGateway.Business
                 createTicketData.CardStatusChange = $"{CardStatusEnum.TemporaryBlockedByClient}-{lastStatusBeforeLock}";
 
                 saveTicket = CRMBusiness.CreateTicketFromVAPP(requestID, createTicketData, out outcome, out responseCode, out description);
-                if (saveTicket == true)
+                if (saveTicket)
                 {
                     responseCode = string.Empty;
                     description = string.Empty;
+
                     if (lastStatusBeforeLock == CardStatusEnum.Activate)
                     {
                         // If card status before lock is 00. Can't update status from 20 --> 00. Must change status from 20 --> 12, after that activate card to change from 12 --> 00
@@ -210,20 +189,21 @@ namespace Plugins.ApplicationGateway.Business
                         {
                             return CardBusiness.ActivateCard(requestID, cardID, memNumber);
                         }
+
                         LogController.LogTrace(requestID, $"Failed to UpdateCardStatus from 20 --> 12");
                         return false;
                     }
+
                     if (lastStatusBeforeLock == CardStatusEnum.ForcedPINChange)
                     {
                         return CardBusiness.ChangeCardStatus(requestID, cardID, CardStatusEnum.NotActivate, memNumber);
                     }
+
                     return CardBusiness.ChangeCardStatus(requestID, cardID, lastStatusBeforeLock, memNumber);
                 }
-                else
-                {
-                    LogController.LogTrace(requestID, $"CRMCreateTicketFromVapp with error: {responseCode} - {description}");
-                    return false;
-                }
+
+                LogController.LogTrace(requestID, $"CRMCreateTicketFromVapp with error: {responseCode} - {description}");
+                return false;
             }
             catch (Exception exception)
             {
@@ -232,6 +212,31 @@ namespace Plugins.ApplicationGateway.Business
                 description = exception.Message;
                 return false;
             }
+        }
+
+        public static bool GetRestrictions(string requestID, string cardId, string memNumber, out RestrictionData restrictionData)
+        {
+            restrictionData = null;
+            object data = new
+            {
+                CardId = cardId,
+                MemNumber = memNumber
+            };
+
+            RequestData requestInfo = new RequestData();
+            requestInfo.RequestID = requestID;
+            requestInfo.Function = FunctionAPIEnum.CMSRestrictionsQuery;
+            requestInfo.Data = FunctionBase.Serialize(data);
+
+            ResponseData responseInfo = CoreBusiness.Execute(requestInfo);
+
+            bool result = responseInfo.ResponseCode == ResponseEnum.Success;
+            if (result)
+            {
+                restrictionData = FunctionBase.Deserialize<RestrictionData>(responseInfo.Data);
+            }
+
+            return result;
         }
 
         public static bool GetCMSCard(

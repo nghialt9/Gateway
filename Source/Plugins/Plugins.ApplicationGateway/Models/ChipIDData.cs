@@ -56,7 +56,6 @@ namespace Plugins.ApplicationGateway.Models
         public string OCRDataRaw { get; set; }
         public string QRCodeRaw { get; set; }
         public string Channel { get; set; }
-        public string DSCERT { get; set; }
         public string Partner { get; set; }
     }
 }

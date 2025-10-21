@@ -73,7 +73,7 @@ namespace Plugins.ScheduleGateway.Business
             CMFPostFeeConfig cmfConfig = GetPostFeeCMFConfig(type) ?? new CMFPostFeeConfig();
 
             string[] productIdList = cmfConfig.ProductIdList.Split(',');
-            return F1ApplicationContext.GetCMFFeeData(cmfConfig.ProductCondition, productIdList.ToList());
+            return F1ApplicationContext.GetCMFFeeData(cmfConfig.ProductCondition, productIdList.ToList(), true);
         }
 
         public static CMFPostFeeConfig GetPostFeeCMFConfig(string type)

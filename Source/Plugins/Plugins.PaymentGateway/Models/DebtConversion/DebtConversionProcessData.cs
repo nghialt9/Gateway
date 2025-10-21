@@ -34,7 +34,7 @@ namespace Plugins.PaymentGateway.Models.DebtConversion
         public int SleepODSSecond { get; set; }
         public int MinutesCycleSchedule { get; set; }
         public DebtConversionEnum[] ProcessArray { get; set; }
-        public Dictionary<long, string> ProcessingAccount { get; set; } = new Dictionary<long, string>();
+        public HashSet<long> ProcessingIds { get; set; }
 
     }
 

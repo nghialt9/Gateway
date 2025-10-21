@@ -69,7 +69,7 @@ namespace Plugins.CMSGateway.Providers
                 Where AccountNumber = @AccountNumber
                 And DateTimeCreate = @DateTimeCreate
                 And IsPost = 1";
-
+        
         public static List<string> GetDataSMSPostFee(int totalRecords)
         {
             try
@@ -119,6 +119,7 @@ namespace Plugins.CMSGateway.Providers
                 return false;
             }
         }
+
         public static List<CMFDataObjectMapper> GetDataCMFPostFee(int totalRecords)
         {
             List<CMFDataObjectMapper> data = new List<CMFDataObjectMapper>();
@@ -128,7 +129,6 @@ namespace Plugins.CMSGateway.Providers
                 List<object> parameters = new List<object>();
                 parameters.Add(new SqlParameter("DateTimeCreate", dateCreate));
                 parameters.Add(new SqlParameter("TotalRecords", totalRecords));
-
 
                 using (PaymentContext context = new PaymentContext())
                 {
@@ -419,11 +419,12 @@ namespace Plugins.CMSGateway.Providers
         }
 
         private static readonly string ScriptUpdatePaymentPlan = @"
-                Update PaymentPlanV1 Set IsDpp = 1, OperId = @OperId, DateTimeModify = @DateTimeModify{0}
+                Update PaymentPlan Set IsDpp = 1, OperId = @OperId, DateTimeModify = @DateTimeModify{0}
                 Where PaymentPlanId = @PaymentPlanId";
 
-        public static bool CMSPaymentPlanUpdate(long id, string operId, string dppId = "", string property = "")
+        public static bool CMSPaymentPlanUpdate(long id, string operId, out string message, string dppId = "", string property = "")
         {
+            message = string.Empty;
             try
             {
                 string sql = string.Empty;
@@ -456,6 +457,7 @@ namespace Plugins.CMSGateway.Providers
             }
             catch (Exception exception)
             {
+                message = $"{exception.Message} {exception.InnerException?.Message}";
                 LogController.LogError("Update PaymentPlan error:" + exception);
                 return false;
             }
@@ -465,8 +467,9 @@ namespace Plugins.CMSGateway.Providers
                 Update PaymentPlanRefund Set IsRefund = 1, OperId = @OperId, DateTimeModify = @DateTimeModify{0}
                 Where PaymentPlanRefundId = @PaymentPlanRefundId";
 
-        public static bool CMSPaymentPlanRefundUpdate(long id, string operId, string property = "")
+        public static bool CMSPaymentPlanRefundUpdate(long id, string operId, out string message, string property = "")
         {
+            message = string.Empty;
             try
             {
                 string sql = string.Empty;
@@ -494,7 +497,117 @@ namespace Plugins.CMSGateway.Providers
             }
             catch (Exception exception)
             {
+                message = $"{exception.Message} {exception.InnerException?.Message}";
                 LogController.LogError("Update PaymentPlanRefund error:" + exception);
+                return false;
+            }
+        }
+
+        private static readonly string ScriptGetTTSPostFee = @"
+                SET XACT_ABORT ON;
+
+                BEGIN TRY
+                    BEGIN TRAN;
+
+                    IF OBJECT_ID('tempdb..#BatchTTS') IS NOT NULL DROP TABLE #BatchTTS;
+                    CREATE TABLE #BatchTTS (
+                        AccountNumber VARCHAR(10) NOT NULL,
+                        CreditLimit   INT         NOT NULL,
+                        SubRequestId  VARCHAR(50) NOT NULL,
+                        CONSTRAINT PK_BatchTTS PRIMARY KEY CLUSTERED (AccountNumber, SubRequestId)
+                    );
+
+                    ;WITH Pick AS (
+                        SELECT TOP (@TotalRecords) T.*
+                        FROM TTSPostFee AS T WITH (ROWLOCK, READPAST, UPDLOCK) -- READPAST + UPDLOCK giúp nhiều tiến trình lấy batch khác nhau mà không tranh chấp
+                        WHERE T.DateImport = @DateImport
+                          AND T.IsPost = 0
+                          AND T.[Status] = 'New'
+                    )
+                    UPDATE P
+                       SET P.[Status] = 'Active'
+                    OUTPUT inserted.AccountNumber,
+                           inserted.FeeAmount,           -- CreditLimit
+                           inserted.SubRequestId
+                      INTO #BatchTTS (AccountNumber, CreditLimit, SubRequestId)
+                    FROM Pick AS P;
+
+                    SELECT AccountNumber, CreditLimit, SubRequestId
+                    FROM #BatchTTS;
+
+                    COMMIT;
+                END TRY
+                BEGIN CATCH
+                    IF @@TRANCOUNT > 0 ROLLBACK;
+                    THROW;
+                END CATCH;";
+
+        public static List<CMFDataObjectMapper> GetDataTTSPostFee(int totalRecords)
+        {
+            List<CMFDataObjectMapper> data = new List<CMFDataObjectMapper>();
+            try
+            {
+                int dateImport = FunctionBase.ConvertToInteger(DateTime.Now.ToString(PatternEnum.Date));
+                List<object> parameters = new List<object>();
+                parameters.Add(new SqlParameter("DateImport", dateImport));
+                parameters.Add(new SqlParameter("TotalRecords", totalRecords));
+
+                using (PaymentContext context = new PaymentContext())
+                {
+                    data = context.Database.SqlQuery<CMFDataObjectMapper>(ScriptGetTTSPostFee, parameters.ToArray()).ToList();
+                }
+
+                return data;
+            }
+            catch (Exception exception)
+            {
+                LogController.LogError("Get Data From CMFPostFee error:" + exception);
+                return null;
+            }
+        }
+
+        private static readonly string ScriptUpdateTTSPostFee = @"
+                SET XACT_ABORT ON;
+                BEGIN TRY
+                  BEGIN TRAN;
+
+                  UPDATE T WITH (ROWLOCK)
+                    SET T.IsPost = @IsPost,
+                        T.[Status] = @Status
+                  FROM dbo.TTSPostFee AS T
+                  WHERE T.DateImport = @DateImport
+                    AND T.[Status]   = 'Active'
+                    AND T.IsPost     = 0;
+
+                  SELECT @@ROWCOUNT AS AffectedRows;
+
+                  COMMIT;
+                END TRY
+                BEGIN CATCH
+                  IF @@TRANCOUNT > 0 ROLLBACK;
+                  THROW;
+                END CATCH;";
+
+        public static bool UpdateTTSPostFee(bool result, string status)
+        {
+            try
+            {
+                int dateImport = FunctionBase.ConvertToInteger(DateTime.Now.ToString(PatternEnum.Date));
+                List<object> parameters = new List<object>();
+                parameters.Add(new SqlParameter("DateImport", dateImport));
+                parameters.Add(new SqlParameter("IsPost", result));
+                parameters.Add(new SqlParameter("Status", status));
+
+                using (PaymentContext context = new PaymentContext())
+                {
+                    context.Database.ExecuteSqlCommand(ScriptUpdateTTSPostFee, parameters.ToArray());
+                }
+
+                return true;
+            }
+            catch (Exception exception)
+            {
+                LogController.LogError("Update Data To CMFPostFee error:" + exception);
                 return false;
             }
         }

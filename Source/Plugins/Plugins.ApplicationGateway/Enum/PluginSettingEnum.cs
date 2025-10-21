@@ -18,10 +18,6 @@
 
         public const string PCBGatewayUrl = "PCBGatewayUrl";
         public const string PCBGatewayToken = "PCBGatewayToken";
-        public const string PCBTelcoScoringVersion = "PCBTelcoScoringVersion";
-        public const string PCBTelcoScoringNotRequiredConsent = "PCBTelcoScoringNotRequiredConsent";
-        public const string PCBTelcoScoringOTPMaxAttempt = "PCBTelcoScoringOTPMaxAttempt";
-        public const string PCBTelcoScoringOTPMaxNGeneration = "PCBTelcoScoringOTPMaxNGeneration";
 
         public const string ScoreServiceUrl = "ScoreServiceUrl";
 
@@ -91,7 +87,7 @@
         public const string KalapaM2IDURL = "KalapaM2IDURL";
         public const string KalapaIDTamperingURL = "KalapaIDTemperingURL";
         public const string KalapaFamilyURL = "KalapaFamilyURL";
-        public const string KalapaID2MURL = "KalapaID2MURL";
+		public const string KalapaID2MURL = "KalapaID2MURL";
         public const string KalapaAntifraudURL = "KalapaAntifraudURL";
 
         public const string VerifyChipGetTokenURL = "VerifyChipGetTokenURL";
@@ -102,6 +98,7 @@
         public const string IsAllowReverifyChip = "IsAllowReverifyChip";
         public const string IsVerifyChipWithBCA = "IsVerifyChipWithBCA";
 
+
         public const string RPAGetTokenURL = "RPAGetTokenURL";
         public const string RPACreateJobURL = "RPACreateJobURL";
         public const string RPAAuthorization = "RPAAuthorization";
@@ -111,6 +108,7 @@
 
         public const string UsernameCAS = "UsernameCAS";
         public const string BranchCodeCAS = "BranchCodeCAS";
+
         public const string MGMShareContent = "MGMShareContent";
 
         public const string VCASServiceNotifyURL = "vCAS_ServiceNotifyURL";
@@ -118,6 +116,7 @@
 
         public const string CardDeliveryTrackingURL = "CardDeliveryTrackingURL";
         public const string CardDeliveryApiKey = "CardDeliveryApiKey";
+
         public const string CardDeliveryUserName = "247ExpressUserName";
         public const string CardDeliveryPassword = "247ExpressPassword";
         public const string CardDeliveryGetTokenURL = "247ExpressGetTokenURL";
@@ -148,11 +147,7 @@
         public const string CredoLabScoringURL = "CredoLabScoringURL";
         public const string CredoLabUserEmail = "CredoLabUserEmail";
         public const string CredoLabPassword = "CredoLabPassword";
-
-        public const string VietmapSearchURL = "VietmapSearchURL";
-        public const string VietmapSearchApikey = "VietmapSearchApikey";
-        public const string VietmapSearchApiVersion = "VietmapSearchApiVersion";
-
+        
         public const string F1ServiceURL = "F1ServiceURL";
         public const string F1GrantType = "F1GrantType";
         public const string F1ClientId = "F1ClientId";
@@ -178,7 +173,6 @@
 
         //Notify Vnpay
         public const string EContractNotifyVnPay = "EContractNotifyVnPay";
-
         public const string RejectNotifyVnPay = "RejectNotifyVnPay";
         public const string SendbackNotifyVnPay = "SendbackNotifyVnPay";
         public const string SendbackNotifyCSEmail = "SendbackNotifyCSEmail";
@@ -186,7 +180,6 @@
 
         //Email
         public const string EmailSendingLimit = "EmailSendingLimit";
-
         public const string EmailSendingLockTime = "EmailSendingLockTime";
         public const string Website_URL_ValidateEmail = "Website_URL_ValidateEmail";
         public const string EmailLogoUrl = "EmailLogoUrl";
@@ -196,54 +189,24 @@
         public const string AWSAccessID = "AWSAccessID";
         public const string AWSSecretKey = "AWSSecretKey";
         public const string VerifyEmailTemplate = "VerifyEmailTemplate";
-
-        //GTEL config
-        public const string GtelApiKey = "GtelApiKey";
-
-        public const string GtelCode = "GtelCode";
-        public const string GtelApiBaseUrl = "GtelApiBaseUrl";
-        public const string GtelVerifyPath = "GtelVerifyPath";
+        public const string IsEnableMigrate = "IsEnableMigrate";
         public const string VerifyChipPercent = "VerifyChipPercent";
-
-        //Opes config
-        public const string OpesServiceTokenURL = "OpesServiceTokenURL";
-
-        public const string OpesServiceURL = "OpesServiceURL";
-        public const string OpesPublicKey = "OpesPublicKey";
-        public const string VCDInsRate = "VCDInsRate";
-        public const string OpesUserName = "OpesUserName";
-        public const string OpesPassword = "OpesPassword";
-        public const string VCDPrivateKey = "VCDPrivateKey";
-        public const string VCDPassPhrase = "VCDPassPhrase";
-
         // Vega config
         public const string VegaBaseUrl = "VegaBaseUrl";
-
         public const string VegaVerifyChipPath = "VegaVerifyChipPath";
-
         // Vega header
         public const string VegaAppId = "VegaAppId";
-
         public const string VegaAccessToken = "VegaAccessToken";
         public const string VegaPartner = "VegaPartner";
-        public const string VerifyChipRate = "VerifyChipRate";
-        public const string IsEnableMigrate = "IsEnableMigrate";
-
-        public const string WebServiceURL = "WebServiceURL";
-        public const string WebServiceKey = "WebServiceKey";
-
-        //ReDeliveryCard
-
         public const string ReExecutionTime = "ReExecutionTime";
 
         //DOP API
-        public const string DOPOrderReceiveUrl = "DOPOrderReceiveUrl";
-
-        public const string DOPGetTokenUrl = "DOPGetTokenUrl";
+        public const string DOPServiceUrl = "DOPServiceUrl";
         public const string DOPClientId = "DOPClientId";
         public const string DOPClientSecret = "DOPClientSecret";
-        public const string DOPGrantType = "DOPGrantType";
-
+		
+		public const string WebServiceURL = "WebServiceURL";
+        public const string WebServiceKey = "WebServiceKey";
         public const string PasswordSecretKey = "PasswordSecretKey";
 
         //OTP

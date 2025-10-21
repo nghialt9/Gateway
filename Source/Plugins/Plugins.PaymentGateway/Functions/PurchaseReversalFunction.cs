@@ -34,7 +34,7 @@ namespace Plugins.PaymentGateway.Functions
 
             // Duplicate Request?
             TransactionRequestData transactionExist =
-                TransactionBusiness.GetTransactionRequest(accountNumber, transactionReference, PaymentEnum.PurchaseReversal);
+                PaymentBusiness.GetTransactionRequest(accountNumber, transactionReference, PaymentEnum.PurchaseReversal);
 
             if (transactionExist != null)
             {
@@ -43,7 +43,7 @@ namespace Plugins.PaymentGateway.Functions
                 return;
             }
 
-            TransactionRequestData purchaseExist = TransactionBusiness.GetTransactionRequest(accountNumber, transactionReference, PaymentEnum.Purchase);
+            TransactionRequestData purchaseExist = PaymentBusiness.GetTransactionRequest(accountNumber, transactionReference, PaymentEnum.Purchase);
 
             // RspCode: (ResponseCode Gateway: 404)
             if (purchaseExist == null)
@@ -119,11 +119,11 @@ namespace Plugins.PaymentGateway.Functions
             transaction.AdditionalString2 = AdditionalString2;
 
             // INSERT TRANSACTION
-            bool result = TransactionBusiness.InsertTransaction(transaction);
+            bool result = PaymentBusiness.InsertTransaction(transaction);
             if (result)
             {
                 // Process Purchase to CMS (TransactionStatus = 00)
-                result = TransactionBusiness.ProcessPurchaseReversal(RequestID, purchaseExist);
+                result = PaymentBusiness.ProcessPurchaseReversal(RequestID, purchaseExist);
                 ResponseCode = result ? ResponseEnum.Success : ResponseEnum.Error;
                 Description = result ? ResponseEnum.GetDescription(ResponseEnum.Success) : ResponseEnum.GetDescription(ResponseEnum.Error);
                 Content = new { AuthId = transaction.SettleCode};

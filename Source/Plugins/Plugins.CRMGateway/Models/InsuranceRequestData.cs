@@ -18,7 +18,5 @@
         public string ResidentialAddressStreet { get; set; }
         public string CLC { get; set; }
         public string OTPType { get; set; }
-        public string ConfirmDate { get; set; }
-
     }
 }

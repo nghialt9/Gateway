@@ -26,10 +26,10 @@ namespace Plugins.ApplicationGateway.Models.RequestModels
             {
                 try
                 {
-                    string rs = GeneralBusiness.GetCity(CityCode).LocalName;
+                    string rs = GeneralBusiness.GetNewCity(CityCode).CityName;
                     if (FunctionBase.IsNullOrWhiteSpace(rs))
                     {
-                        throw new Exception("rs is null");
+                        return CityCode;
                     }
                     return rs;
                 }
@@ -52,7 +52,7 @@ namespace Plugins.ApplicationGateway.Models.RequestModels
                     string rs = GeneralBusiness.GetDistrict(DistrictCode).LocalName;
                     if (FunctionBase.IsNullOrWhiteSpace(rs))
                     {
-                        throw new Exception("rs is null");
+                        return DistrictCode;
                     }
                     return rs;
                 }
@@ -72,10 +72,10 @@ namespace Plugins.ApplicationGateway.Models.RequestModels
             {
                 try
                 {
-                    string rs = GeneralBusiness.GetWard(WardCode).LocalName;
+                    string rs = GeneralBusiness.GetNewWard(WardCode).WardName;
                     if (FunctionBase.IsNullOrWhiteSpace(rs))
                     {
-                        throw new Exception("rs is null");
+                        return WardCode;
                     }
                     return rs;
                 }

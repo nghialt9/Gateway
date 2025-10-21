@@ -76,7 +76,6 @@ namespace Plugins.ApplicationGateway.Providers
             List<object> parameters = new List<object>();
             parameters.Add(new OracleParameter("CustomerNumber", customerNumber));
 
-            DbRawSqlQuery<long> result;
             using (F1Context context = new F1Context())
             {
                 return context.Database

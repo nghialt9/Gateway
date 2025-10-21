@@ -18,7 +18,6 @@ namespace Plugins.ApplicationGateway.Models
         public string MerchantKey { get; set; }
         public string IpnUrl { get; set; }
         public string LogoUrl { get; set; }
-        public string PromotionText { get; set; }
         public string TerminalCodeApp { get; set; }
         public string TerminalCodeWeb { get; set; }
         public int MinAmount { get; set; }

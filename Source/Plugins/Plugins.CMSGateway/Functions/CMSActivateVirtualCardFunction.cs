@@ -13,21 +13,28 @@ namespace Plugins.CMSGateway.Functions
         public override void Execute()
         {
             string accountNumber = GetFieldValue(PluginFieldEnum.AccountNumber);
+            string cardId = GetFieldValue(PluginFieldEnum.CardId);
             int memNumber = FunctionBase.ConvertToInteger(GetFieldValue(RequestFieldEnum.MemNumber));
 
-            if (accountNumber == null)
+            if (FunctionBase.IsNullOrWhiteSpace(cardId) && FunctionBase.IsNullOrWhiteSpace(accountNumber))
             {
                 return;
             }
 
-            CardData card = CardBusiness.GetCardByAccountNumber(accountNumber);
-            if (card == null)
+            if (FunctionBase.IsNullOrWhiteSpace(cardId))
             {
-                ResponseCode = ResponseEnum.NotFound;
-            }
+                CardData card = CardBusiness.GetCardByAccountNumber(accountNumber, false);
+                if (card == null)
+                {
+                    ResponseCode = ResponseEnum.NotFound;
+                    return;
+                }
 
+                cardId = card.CardID.ToString();
+            }
+            
             //1.doChangeCardStatusRequest change CardStatus from 18-> 12
-            bool result = CardBusiness.CMSUpdateCardStatus(RequestID, card.CardID.ToString(), memNumber, CardStatusEnum.NotActivate);
+            bool result = CardBusiness.CMSUpdateCardStatus(RequestID, cardId, memNumber, CardStatusEnum.NotActivate);
 
             if (result == false) 
             {
@@ -37,7 +44,7 @@ namespace Plugins.CMSGateway.Functions
             }
 
             //2.doActivateCardRequest change CardStatus from 12-> 0
-            if (CardBusiness.ActivateCard(RequestID, card.CardID.ToString(), memNumber))
+            if (CardBusiness.ActivateCard(RequestID, cardId, memNumber))
             {
                 ResponseCode = ResponseEnum.Success;
             }

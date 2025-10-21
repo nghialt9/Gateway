@@ -1,5 +1,8 @@
-﻿using Plugins.CRMGateway.Enum;
+﻿using System.Collections.Generic;
+
+using Plugins.CRMGateway.Enum;
 using Plugins.CRMGateway.Models;
+
 using ServiceGateway.Core.Extension;
 using ServiceGateway.Core.Services;
 using ServiceGateway.Library.Global;
@@ -41,48 +44,11 @@ namespace Plugins.CRMGateway.Services
             request.IsFromEContract = ticket.IsHasEContract;
             request.IsLivenessCheck = ticket.IsLivenessCheck;
             request.LivenessCheckRequestID = ticket.LivenessCheckRequestID;
-            request.LivenessCheckType = ticket.LivenessCheckType;
-            request.DeviceID = ticket.DeviceID;
+            request.LivenessCheckType = ticket.LivenessCheckType;			
+			request.DeviceID = ticket.DeviceID;
             request.Latitude = ticket.Latitude;
             request.Longitude = ticket.Longitude;
             request.TicketType = ticket.TicketType;
-
-            string content = FunctionBase.Serialize(request);
-            string response = Post(url, content);
-            return FunctionBase.Deserialize<CRMResponseData>(response);
-        }
-
-        public CRMResponseData CreateOrUpdateTicketDisbursement(TicketDisbursementRequestData ticket)
-        {
-            List<CRMDocumentData> documents = new List<CRMDocumentData>();
-            foreach (TicketDocumentData document in ticket.Documents)
-            {
-                CRMDocumentData item = new CRMDocumentData();
-                item.FileName = document.DocumentName;
-                item.FileContent = document.DocumentURL;
-                item.DocumentType = document.DocumentType;
-
-                documents.Add(item);
-            }
-
-            string url = $"{CRMServiceURL}/CreateOrUpdateDisburse";
-            CRMDisbursementRequestData request = new CRMDisbursementRequestData();
-            request.Id = ticket.TicketGUID;
-            request.CIF = ticket.CIFNumber;
-            request.ApplicationNumber = ticket.ApplicationNumber;
-            request.FullName = ticket.FullName;
-            request.Identity = ticket.IdentityNumber;
-            request.AccountNumber = ticket.AccountNumber;
-            request.AccountId = ticket.AccountID.ToString();
-            request.DisbursedAmountRequest = ticket.RequestAmount;
-            request.PeriodNumber = ticket.TenorNumber.ToString();
-            request.Bank = ticket.BankCode + "-" + ticket.BankName;
-            request.BankAccount = ticket.BankAccountNumber;
-            request.AccountHolder = ticket.BankAccountName;
-            request.DisbursementPurpose = ticket.Description;
-            request.IsAutoApprove = ticket.IsAuto;
-
-            request.Documents = FunctionBase.Serialize(documents);
 
             string content = FunctionBase.Serialize(request);
             string response = Post(url, content);
@@ -95,7 +61,7 @@ namespace Plugins.CRMGateway.Services
             string response = Get(url);
             return FunctionBase.Deserialize<CRMResponseData>(response);
         }
-
+		
         public CRMResponseData ImportCardRenewalStudent(CRMCardRenewalStudentData cardRenewalStudentData)
         {
             string url = $"{CRMServiceURL}/ImportDataCardUpgrade";
@@ -103,11 +69,10 @@ namespace Plugins.CRMGateway.Services
             string response = Post(url, content);
             return FunctionBase.Deserialize<CRMResponseData>(response);
         }
-
         public CRMResponseData GetTicketCreateCustomerFeedBack(CRMCustomerFeedBackData customerFeedBack)
         {
             string url = $"{CRMServiceURL}/CreateTicketFromPortal";
-            var createTicketCustomerFeedBack = new CRMCustomerFeedBackData
+            CRMCustomerFeedBackData createTicketCustomerFeedBack = new CRMCustomerFeedBackData
             {
                 Subject = customerFeedBack.Subject,
                 FieldDetail = customerFeedBack.FieldDetail,
@@ -214,19 +179,6 @@ namespace Plugins.CRMGateway.Services
             request.RegisteredAddressStreet = data.RegisteredAddressStreet;
             request.Email = data.Email;
             request.OTPType = data.OTPType;
-            request.ConfirmDate = data.ConfirmDate;
-
-            string content = FunctionBase.Serialize(request);
-            string response = Post(url, content);
-            return FunctionBase.Deserialize<CRMResponseData>(response);
-        }
-
-        public CRMResponseData UpdateStatusDisbursementTicket(string ticketGUID, string responseStatus)
-        {
-            string url = $"{CRMServiceURL}/UpdatedDisburseStatus";
-            CRMDisbursementRequestData request = new CRMDisbursementRequestData();
-            request.Id = ticketGUID;
-            request.Status = responseStatus;
 
             string content = FunctionBase.Serialize(request);
             string response = Post(url, content);

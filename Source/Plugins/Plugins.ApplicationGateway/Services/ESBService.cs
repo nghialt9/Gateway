@@ -10,8 +10,6 @@ using ServiceGateway.Model.Models;
 using System;
 using System.Collections.Generic;
 using System.Net;
-using System.Security.Cryptography;
-using System.Text;
 
 namespace Plugins.ApplicationGateway.Services
 {
@@ -114,32 +112,6 @@ namespace Plugins.ApplicationGateway.Services
                 data.Add("applicationNumber", applicationNumber);
                 data.Add("rpaTransactionID", rpaTransactionID);
                 data.Add("companyAddress", companyAddress);
-                string content = FunctionBase.Serialize(data);
-                string response = Post(url, content);
-                RPAResponse result = FunctionBase.Deserialize<RPAResponse>(response);
-                responseCode = result.Code;
-                message = result.Message;
-                return result.Data;
-            }
-            catch (Exception ex)
-            {
-                LogController.LogTrace(RequestID, ex);
-                responseCode = ResponseEnum.BadRequest;
-                message = ex.Message;
-                return false;
-            }
-        }
-        public bool CheckDomainFromRPA(string accessToken, string applId, string email,
-            out string responseCode, out string message)
-        {
-            try
-            {
-                string url = $"{OmniServiceURL}/api/v1/rpa/whois";
-                Headers.Remove(PluginFieldEnum.Authorization);
-                Headers.Add(PluginFieldEnum.Authorization, "Bearer " + accessToken);
-                Dictionary<string, object> data = new Dictionary<string, object>();
-                data.Add("email", email);
-                data.Add("applicationNumber", applId);
                 string content = FunctionBase.Serialize(data);
                 string response = Post(url, content);
                 RPAResponse result = FunctionBase.Deserialize<RPAResponse>(response);

@@ -1,6 +1,5 @@
 ﻿using Plugins.ApplicationGateway.Enum;
 using Plugins.ApplicationGateway.Models;
-using Plugins.ApplicationGateway.Models.DataModels.GtelService;
 using Plugins.ApplicationGateway.Providers;
 using Plugins.ApplicationGateway.Services;
 using ServiceGateway.Core.Extension;
@@ -8,7 +7,6 @@ using ServiceGateway.Library.Global;
 using ServiceGateway.Log.Controllers;
 using ServiceGateway.Model.Enum;
 using System;
-using System.Linq;
 using System.Text.RegularExpressions;
 
 namespace Plugins.ApplicationGateway.Business
@@ -103,9 +101,9 @@ namespace Plugins.ApplicationGateway.Business
             int ele1 = int.Parse(rate[0]);
             int ele2 = rate.Length > 1 ? int.Parse(rate[1]) : 10 - ele1;
 
-            bool isException = false;
             // flag check result
             bool result;
+            bool isException;
             if (randomNumber <= ele1)
             {
                 LogController.LogInfo($"Case 1: {ele1} with randomNumber {randomNumber}");
@@ -116,7 +114,7 @@ namespace Plugins.ApplicationGateway.Business
                 if (result)
                 {
                     return true;
-                } 
+                }
                 else if (!isException)
                 {
                     return false;
@@ -125,18 +123,7 @@ namespace Plugins.ApplicationGateway.Business
                 // verify from FPT
                 result = VerifyFPT(requestID, out responseCode, chipData, out dataResponse, out isException);
                 LogController.LogInfo($"result FPT: {result} and isException: {isException}");
-                if (result)
-                {
-                    return true;
-                }
-                else if (!isException)
-                {
-                    return false;
-                }
 
-                // verify from GTEL
-                result = VerifyGTEL(requestID, out responseCode, chipData, out dataResponse);
-                LogController.LogInfo($"result GTEL: {result} and isException: {isException}");
                 return result;
             }
             else if (randomNumber <= ele1 + ele2)
@@ -158,31 +145,12 @@ namespace Plugins.ApplicationGateway.Business
                 // verify from Vega
                 result = VerifyVega(requestID, chipData, out responseCode, out dataResponse, out isException);
                 LogController.LogInfo($"result Vega: {result} and isException: {isException}");
-                if (result)
-                {
-                    return true;
-                }
-                else if (!isException)
-                {
-                    return false;
-                }
 
-                // verify from GTEL
-                result = VerifyGTEL(requestID, out responseCode, chipData, out dataResponse);
-                LogController.LogInfo($"result GTEL: {result} and isException: {isException}");
                 return result;
             }
             else
             {
                 LogController.LogInfo($"Case last with randomNumber {randomNumber}");
-
-                // verify from GTEL
-                result = VerifyGTEL(requestID, out responseCode, chipData, out dataResponse);
-                LogController.LogInfo($"result GTEL: {result} and isException: {isException}");
-                if (result)
-                {
-                    return true;
-                }
 
                 // verify from Vega
                 result = VerifyVega(requestID, chipData, out responseCode, out dataResponse, out isException);
@@ -199,6 +167,7 @@ namespace Plugins.ApplicationGateway.Business
                 // verify from FPT
                 result = VerifyFPT(requestID, out responseCode, chipData, out dataResponse, out isException);
                 LogController.LogInfo($"result FPT: {result} and isException: {isException}");
+
                 return result;
             }
         }
@@ -211,7 +180,7 @@ namespace Plugins.ApplicationGateway.Business
 
             LogController.LogInfo($"Verify Chip {chipIDData.IDNumber} with result {resultVerify}");
 
-            PortalModuleContext.UpdateChipIDDataWithPartner(
+            PortalModuleContext.UpdateChipIDData(
                      chipIDData.Id,
                      verifyChipResponse.Result.Result,
                      resultVerify,
@@ -252,7 +221,7 @@ namespace Plugins.ApplicationGateway.Business
                 );
                 LogController.LogInfo($"Verify Chip {chipIDData.IDNumber} {FunctionBase.Serialize(verifyChipResponse)}");
 
-                PortalModuleContext.UpdateChipIDDataWithPartner(
+                PortalModuleContext.UpdateChipIDData(
                     chipIDData.Id, 
                     verifyChipResponse.Result.Result, 
                     resultVerifyChip, 
@@ -268,61 +237,6 @@ namespace Plugins.ApplicationGateway.Business
             verifyChipResponse = new VerifyChipResponseData();
             return false;
         }
-
-        public static bool VerifyGTEL(string requestID, out string responseCode, ChipIDData chipIDData, out VerifyChipResponseData verifyChipResponse)
-        {
-            string lastItem = chipIDData.PlaceOfOrigin.Split(',').LastOrDefault();
-            string province = (string.Empty + lastItem).Trim();
-
-            GtelService gtelService = new GtelService(requestID);
-            GtelBaseResponse<VerifyResponse> gtelResponse = gtelService.Verify(requestID, new VerifyRequest
-            {
-                DsCert = chipIDData.DSCERT.Replace("\n", "").Replace("\r", ""),
-                IdCard = chipIDData.IDNumber,
-                DeviceType = "mobile",
-                Province = province,
-            });
-
-            PortalModuleContext.UpdateChipIDDataWithPartner(
-                    chipIDData.Id,
-                    gtelResponse?.Data?.responds?.result,
-                    gtelResponse?.Data?.is_valid_id_card,
-                    FunctionBase.GetDateTimeModify(),
-                    gtelResponse?.Success.ToString(),
-                    gtelResponse?.Data?.transaction_code,
-                    PartnerEnum.GTEL
-                );
-
-            if (
-                gtelResponse != null
-                && gtelResponse.Success
-                && gtelResponse.Data.is_valid_id_card
-                && gtelResponse.Data.responds.result
-                )
-            {
-                VerifyResponse responseData = gtelResponse.Data;
-
-                verifyChipResponse = new VerifyChipResponseData
-                {
-                    Result = new VerifyChipResponseDetailData
-                    {
-                        ExitCode = responseData.responds.exitcode,
-                        Result = responseData.responds.result,
-                        Message = responseData.responds.message,
-                        ActivityID = responseData.responds.responseId,
-                    },
-                    Signature = responseData.signature,
-                };
-
-                responseCode = ResponseEnum.Success;
-                return true;
-            }
-
-            responseCode = ResponseEnum.Error;
-            verifyChipResponse = new VerifyChipResponseData();
-            return false;
-        }
-
 
         public static bool IsBase64String(string base64)
         {

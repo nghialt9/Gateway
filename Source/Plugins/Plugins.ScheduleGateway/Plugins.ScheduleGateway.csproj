@@ -62,6 +62,7 @@
     <Compile Include="Business\CacheNotiNewAppConfigBusiness.cs" />
     <Compile Include="Business\PostFeeCMFLoyaltyBusiness.cs" />
     <Compile Include="Business\PostFeeCMFBusiness.cs" />
+    <Compile Include="Business\PostFeeTTSBusiness.cs" />
     <Compile Include="Business\PostFeeSMSBusiness.cs" />
     <Compile Include="Business\MGM2Business.cs" />
     <Compile Include="Business\NotificationBusiness.cs" />
@@ -82,6 +83,7 @@
     <Compile Include="Functions\ApplicationStatusSyncFunction.cs" />
     <Compile Include="Models\AccountChangeData.cs" />
     <Compile Include="Models\CMFFeeData.cs" />
+    <Compile Include="Models\TTSPostFeeData.cs" />
     <Compile Include="Models\CMFPostFeeConfig.cs" />
     <Compile Include="Models\NotiNewAppConfigData.cs" />
     <Compile Include="Models\OnlineData.cs" />

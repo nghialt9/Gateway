@@ -10,7 +10,7 @@ namespace Plugins.ApplicationGateway.Functions
     public class VerifyChipIDWithBCAFunction : MasterFunction
     {
         public override void Execute()
-        {   
+        {
             string idNumber = GetFieldValue(PluginFieldEnum.IDNumber);
             string dob = GetFieldValue(PluginFieldEnum.DOB);
             string doe = GetFieldValue(PluginFieldEnum.DOE);

@@ -22,7 +22,7 @@
         public const string ShareContent = "ShareContent";
         public const string IsRegisteredCard = "IsRegisteredCard";
         public const string TopLimit = "TopLimit";
-        public const string IdentityFrontImage = "IdentityFrontImage";
+		public const string IdentityFrontImage = "IdentityFrontImage";
         public const string IdentityBackImage = "IdentityBackImage";
         public const string SelfieImage = "SelfieImage";
         public const string IDNumber = "IDNumber";
@@ -30,10 +30,8 @@
         public const string LoanApplicationID = "LoanApplicationID";
         public const string DOE = "DOE";
         public const string ChipID = "ChipID";
-
         // 247 express
         public const string CardDeliveryExternalCode = "ExternalCode";
-
         public const string CardDeliveryFullName = "FullName";
         public const string CardDeliveryAddress = "Address";
         public const string CardDeliveryPhoneNumber = "PhoneNumber";
@@ -44,29 +42,14 @@
         public const string FullName = "FullName";
         public const string OrderCode = "OrderCode";
         public const string ImportID = "ImportID";
-
         // staff card
         public static string EmployeeID = "EmployeeID";
-
-        // telco scoring
-        public static string TelcoScoring = "TelcoScoring";
-
-        public static string OTPNumber = "OTPNumber";
-        public static string AccountQuery = "AccountQuery";
-        public static string FrequentContacts = "FrequentContacts";
-
-        //collecting
-        public static string PublicDays = "PublicDays";
-
-        public static string IsUsePublic = "IsUsePublic";
-        public static string SchoolTaxCode = "SchoolTaxCode";
-
         //CredoLab
         public static string ReferenceNumber = "ReferenceNumber";
-
-        //Vietmap
-        public static string Text = "Text";
-
+        //collecting
+        public static string PublicDays = "PublicDays";
+        public static string IsUsePublic = "IsUsePublic";
+        public static string SchoolTaxCode = "SchoolTaxCode";
         //Omni
         public static string Scope = "Scope";
 
@@ -77,10 +60,6 @@
 
         public static string ReloadCacheDatas = "ReloadCacheDatas";
         public static string CIFNumber = "CIFNumber";
-        public static string ImgUrl = "ImgUrl";
-        public static string OpesChanel = "x-opes-chn";
-        public static string OpesTime = "x-opes-timestamp";
-
         //CMSBlockUnblock
         //public static string CardID = "CardID";
 
@@ -93,7 +72,6 @@
 
         //CRM ticket
         public const string Subject = "Subject";
-
         public const string FieldDetail = "FieldDetail";
         public const string CardStatusChange = "CardStatusChange";
         public const string Description = "Description";
@@ -106,12 +84,6 @@
         public const string Longitude = "Longitude";
 
         public const string CurrentAddress = "CurrentAddress";
-        public const string IsLoan = "IsLoan";
-
-        //CMS
-
-        #region Card
-
         //Card Delivery
         public const string DeliveryAddress = "DeliveryAddress";
 
@@ -121,6 +93,6 @@
 
         public const string IsUpdateTicket = "IsUpdateTicket";
 
-        #endregion Card
+        public const string IsLoan = "IsLoan";
     }
 }

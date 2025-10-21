@@ -1,7 +1,6 @@
 ﻿using Plugins.ApplicationGateway.Business;
 using Plugins.ApplicationGateway.Enum;
 using Plugins.ApplicationGateway.Models;
-using Plugins.ApplicationGateway.Services;
 using ServiceGateway.Core.Functions;
 using ServiceGateway.Model.Enum;
 
@@ -25,8 +24,8 @@ namespace Plugins.ApplicationGateway.Functions
                 ResponseCode = ResponseEnum.BadRequest;
                 return;
             }
-            var cardDelivery = CardDeliveryBusiness.CheckCardDelivery(externalCode);
 
+            var cardDelivery = CardDeliveryBusiness.CheckCardDelivery(externalCode);
             if (cardDelivery != null)
             {
                 ResponseCode = ResponseEnum.BadRequest;
@@ -39,7 +38,7 @@ namespace Plugins.ApplicationGateway.Functions
                 FullName = fullName,
                 Address = address,
                 PhoneNumber = phoneNumber,
-                Ward = ward,
+                Ward = ward ,
                 District = district,
                 Province = province,
                 FileName = fileName,
@@ -49,7 +48,6 @@ namespace Plugins.ApplicationGateway.Functions
             {
                 CardDeliveryBusiness.DopOrderReceive(RequestID, externalCode, phoneNumber);
                 ResponseCode = ResponseEnum.Success;
-                return;
             }
         }
     }

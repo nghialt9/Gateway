@@ -24,5 +24,6 @@ namespace Plugins.ScheduleGateway.Models
         public bool IsDisable { get; set; }
         public int UserIDModify { get; set; }
         public long DateTimeModify { get; set; }
+        public string ListParam { get; set; }
     }
 }

@@ -65,7 +65,6 @@ namespace Plugins.CRMGateway.Business
                     ticket.CardStatusChange = requestData.CardStatusChange;
                     ticket.Description = requestData.Description;
                     ticket.TicketGUID = response.ID;
-                    ticket.PlasticType = requestData.PlasticType;
                     ticket.IsLivenessCheck = requestData.IsLivenessCheck;
                     ticket.LivenessCheckRequestID = requestData.LivenessCheckRequestID;
                     ticket.LivenessCheckType = requestData.LivenessCheckType;

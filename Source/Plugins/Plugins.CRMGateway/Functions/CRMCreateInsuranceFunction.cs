@@ -13,7 +13,6 @@ namespace Plugins.CRMGateway.Functions
         {
             bool result;
             InsuranceData insurance;
-
             if (RequestContent == null)
             {
                 return;
@@ -70,8 +69,6 @@ namespace Plugins.CRMGateway.Functions
                 return;
             else if (ValidateInvalidDate(RequestContent.IdentityCardIssuedDate, "Date"))
                 return;
-            else if (ValidateInvalidDateTime(RequestContent.ConfirmDate, "Date"))
-                return;
 
             // Helper method to validate null values
             bool ValidateNull(string value, string propertyName)
@@ -88,17 +85,6 @@ namespace Plugins.CRMGateway.Functions
             bool ValidateInvalidDate(string value, string propertyName)
             {
                 if (FunctionBase.IsInvalidDate(value, "MM/dd/yyyy"))
-                {
-                    Description = $"{propertyName} is not valid";
-                    return true;
-                }
-                return false;
-            }
-
-            // Helper method to validate invalid dates time
-            bool ValidateInvalidDateTime(string value, string propertyName)
-            {
-                if (FunctionBase.IsInvalidDate(value, "yyyy/MM/dd HHmmss"))
                 {
                     Description = $"{propertyName} is not valid";
                     return true;

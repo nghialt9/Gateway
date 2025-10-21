@@ -1,7 +1,8 @@
-﻿using Plugins.ApplicationGateway.Tables;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+
+using Plugins.ApplicationGateway.Tables;
 
 namespace Plugins.ApplicationGateway.Models
 {

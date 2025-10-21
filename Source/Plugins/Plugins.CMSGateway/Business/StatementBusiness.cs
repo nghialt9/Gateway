@@ -1,10 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.IO;
 using System.Text.RegularExpressions;
 using System.Threading;
-using Microsoft.SqlServer.Server;
 using Plugins.CMSGateway.Enum;
 using Plugins.CMSGateway.Models;
 using Plugins.CMSGateway.Providers;
@@ -18,14 +16,19 @@ namespace Plugins.CMSGateway.Business
 {
     public static class StatementBusiness
     {
+        private static string PostFeeCMSFolder = PluginSetting.Get(PluginSettingEnum.CMSFolder);
+
         private static string FolderExport = FunctionBase.ConvertToPathFormat(PluginSetting.Get(PluginSettingEnum.PostFeeSMSFolderStorage));
         private static string FileNameTemplate = PluginSetting.Get(PluginSettingEnum.PostFeeSMSSFTPExportFileName);
         private static string ContentTemplate = PluginSetting.Get(PluginSettingEnum.PostFeeSMSFileContent);
-        private static string PostFeeCMSFolder = PluginSetting.Get(PluginSettingEnum.CMSFolder);
+
         private static string PostFeeCMFFolderStorage = PluginSetting.Get(PluginSettingEnum.PostFeeCMFFolderStorage);
         private static string PostFeeCMFFileContent = PluginSetting.Get(PluginSettingEnum.PostFeeCMFFileContent);
         private static string PostFeeCMFExportFileName = PluginSetting.Get(PluginSettingEnum.PostFeeCMFExportFileName);
-    
+
+        private static string PostFeeTTSFolderStorage = PluginSetting.Get(PluginSettingEnum.PostFeeTTSFolderStorage);
+        private static string PostFeeTTSFileContent = PluginSetting.Get(PluginSettingEnum.PostFeeTTSFileContent);
+        private static string PostFeeTTSExportFileName = PluginSetting.Get(PluginSettingEnum.PostFeeTTSExportFileName);
 
         public static List<InvoiceData> GetTopInvoices(string cifNumber)
         {
@@ -117,6 +120,7 @@ namespace Plugins.CMSGateway.Business
 
                 if (accountNumbers == null)
                 {
+                    Thread.Sleep(1000);
                     goto Next;
                 }
 
@@ -156,13 +160,13 @@ namespace Plugins.CMSGateway.Business
             LogController.LogInfo($"Start Post Fee CMF");
             int totalRecords = 0;
             int numOfFile = 1;
-        Next:
+            Next:
             {
                 List<CMFDataObjectMapper> data = PaymentContext.GetDataCMFPostFee(numOFRecords);
 
-
                 if (data == null)
                 {
+                    Thread.Sleep(1000);
                     goto Next;
                 }
 
@@ -179,7 +183,7 @@ namespace Plugins.CMSGateway.Business
                 Thread.Sleep(1000);
                 goto Next;
             }
-        End:
+            End:
             {
                 LogController.LogInfo($"Post Fee CMF: Process {totalRecords} records. End Post Fee CMF.");
             }
@@ -279,6 +283,76 @@ namespace Plugins.CMSGateway.Business
                 });
 
                 LogController.LogInfo($"Post Fee CMF by Batch Fail: {ex}");
+            }
+        }
+
+        public static bool PostFeeTTS(string requestId, int numOFRecords)
+        {
+            LogController.LogInfo($"Start Post Fee TTS");
+            int totalRecords = 0;
+            int numOfFile = 1;
+            Next:
+            {
+                List<CMFDataObjectMapper> data = PaymentContext.GetDataTTSPostFee(numOFRecords);
+
+                if (data == null)
+                {
+                    Thread.Sleep(1000);
+                    goto Next;
+                }
+
+                if (data.Count == 0)
+                {
+                    goto End;
+                }
+
+                CreateBatchFileTTS(data, numOfFile++);
+                totalRecords += data.Count;
+                Thread.Sleep(1000);
+                goto Next;
+            }
+            End:
+            {
+                LogController.LogTrace(requestId, $"Post Fee CMF: Process {totalRecords} records. End Post Fee CMF.");
+            }
+
+            return true;
+        }
+
+        public static void CreateBatchFileTTS(List<CMFDataObjectMapper> TTSFeeData, int numOfFile)
+        {
+            try
+            {
+                string xmlPostFeeTTS = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
+                                   "<clearing xmlns=\"http://bpc.ru/sv/SVXP/clearing\">\n" +
+                                       "<file_type>FLTP1700</file_type>";
+
+                DateTime now = DateTime.Now;
+                string strNow = now.ToString("yyyy-MM-ddTHH:mm:ss");
+                string fileName = string.Format(PostFeeTTSExportFileName, now.ToString(PatternEnum.DateTime), numOfFile.ToString().PadLeft(6, '0'));
+
+                foreach (var item in TTSFeeData)
+                {
+                    xmlPostFeeTTS += $"\n{string.Format(PostFeeTTSFileContent, strNow, item.CreditLimit, item.SubRequestId, item.AccountNumber)}";
+                }
+
+                string storeFolder = FunctionBase.ConvertToPathFormat(
+                        PostFeeTTSFolderStorage +
+                        now.ToString(PatternEnum.YearMonth) + "/" +
+                        now.ToString(PatternEnum.Date));
+
+                FunctionBase.CreateFolder(storeFolder);
+                storeFolder = FunctionBase.ConvertToPathFormat(storeFolder);
+
+                xmlPostFeeTTS += "\n</clearing>";
+                File.WriteAllText($"{storeFolder}{fileName}", xmlPostFeeTTS);
+                UploadFile($"{storeFolder}{fileName}", fileName);
+                PaymentContext.UpdateTTSPostFee(true, TransactionStatusEnum.Paid);
+            }
+            catch (Exception ex)
+            {
+                PaymentContext.UpdateTTSPostFee(false, TransactionStatusEnum.New);
+                LogController.LogInfo($"Post Fee TTS by Batch Fail: {ex}");
             }
         }
     }

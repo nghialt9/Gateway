@@ -1,5 +1,6 @@
 ﻿using Plugins.CMSGateway.CMSPaymentSoap;
 using Plugins.CMSGateway.CMSPostFeeSMSSoap;
+using Plugins.CMSGateway.Enum;
 using Plugins.CMSGateway.Models;
 using Plugins.CMSGateway.Models.Operation;
 using Plugins.CMSGateway.Services;
@@ -9,6 +10,7 @@ using ServiceGateway.Model.Enum;
 using System;
 using System.Collections.Generic;
 using System.ServiceModel.Channels;
+using Plugins.CMSGateway.Providers;
 
 namespace Plugins.CMSGateway.Business
 {
@@ -180,46 +182,33 @@ namespace Plugins.CMSGateway.Business
             }
         }
 
-        public static bool ECOMLimitPerTrans(string requestID, ECOMLimitParam param)
+        public static bool ECOMLimit(string requestID, ECOMLimitParam param)
         {
             string operId;
             try
             {
-                OperationRequest requestContent = new OperationRequest
+                CMSSoapService cmsService = new CMSSoapService(requestID);
+                if (cmsService.EComLimit(param))
                 {
-                    AccountNumber = param.AccountNumber,
-                    Type = Enum.OperationTypeEnum.ZERO_REPAYMENT,
-                    Amount = 0
-                };
+                    OperationRequest requestContent = new OperationRequest
+                    {
+                        AccountNumber = param.AccountNumber,
+                        Type = OperationTypeEnum.ZERO_REPAYMENT,
+                        Amount = 0
+                    };
 
-                new CMSSoapService(requestID).EComLimitPerTrans(param);
-                return new CMSSoapService(requestID).OperationRequest(requestContent, out operId);
+                    if (cmsService.OperationRequest(requestContent, out operId))
+                    {
+                        CardData data = CardContext.GetCardByAccountNumber(FunctionBase.ConvertToLong(requestContent.AccountNumber));
+                        return CardBusiness.SyncDataFromBOToFE(requestID, data.CardID.ToString());
+                    }
+                }
 
-            }
-            catch (Exception exception)
-            {
-                LogController.LogTrace(requestID, exception);
                 return false;
             }
-        }
-
-        public static bool ECOMDailyLimit(string requestID, ECOMLimitParam param)
-        {
-            string operId;
-            try
-            {
-                OperationRequest requestContent = new OperationRequest
-                {
-                    AccountNumber = param.AccountNumber,
-                    Type = Enum.OperationTypeEnum.ZERO_REPAYMENT,
-                    Amount = 0
-                };
-                new CMSSoapService(requestID).EComDailyLimit(param);
-                return new CMSSoapService(requestID).OperationRequest(requestContent, out operId); ;
-            }
             catch (Exception exception)
             {
-                LogController.LogTrace(requestID, exception);
+                LogController.LogTrace(requestID, exception, ContentEnum.Text, ECOMEnum.GetDescription(param.Action));
                 return false;
             }
         }

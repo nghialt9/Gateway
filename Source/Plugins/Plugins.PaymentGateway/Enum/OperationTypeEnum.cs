@@ -6,6 +6,7 @@
         DEBT_RESTRUCT_2,
         FASMO_DISBURSEMENT,
         CREDIT_ADJUSTMENT,
-        REPAYMENT
+        PAYMENT,
+        REPAYMENT,
     }
 }

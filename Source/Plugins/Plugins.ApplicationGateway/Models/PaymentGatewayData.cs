@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.Runtime.Serialization;
 using Newtonsoft.Json;
 using Plugins.ApplicationGateway.Enum;
@@ -22,6 +23,7 @@ namespace Plugins.ApplicationGateway.Models
         public bool IsMobile { get; set; }
         public string BankTranNo { get; set; }
         public string InstRepayId { get; set; }
+        public string Language { get; set; }
         public bool IsDop => BankCode?.ToLower() == "dop";
     }
 

@@ -11,7 +11,7 @@ namespace Plugins.CMSGateway.Models
         public string AccountStatus { get; set; }
         public string CurrencyCode { get; set; }
 
-        public long? CardID { get; set; }
+        public long CardID { get; set; }
         public string CardNumber { get; set; }
         public string CardHolderName { get; set; }
         public string CardType { get; set; }
@@ -44,12 +44,11 @@ namespace Plugins.CMSGateway.Models
         public long Holding { get; set; }
         public string HoldingDesc { get; set; }
 
-        public bool IsCorporateCard =>
+        public bool IsCorporateCard => 
             FunctionBase.IsInArray(
-                CardType,
+                CardType, 
                 CardTypeEnum.HouseiCard, CardTypeEnum.HousesCard);
 
         public bool IsPersonalCard => IsCorporateCard == false;
-        public string Embossing_Request { get; set; }
     }
 }

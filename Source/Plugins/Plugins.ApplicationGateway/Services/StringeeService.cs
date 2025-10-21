@@ -38,8 +38,6 @@ namespace Plugins.ApplicationGateway.Services
             List<StringeeFieldData> fieldValues = new List<StringeeFieldData>();
 
             fieldValues.Add(new StringeeFieldData(StringeeFieldEnum.SubmitLoanApp, ticketData.ApplicationNumber));
-            //fieldValues.Add(new StringeeFieldData(StringeeFieldEnum.CustomerIDCard, ticketData.IdentityNumber));
-            //fieldValues.Add(new StringeeFieldData(StringeeFieldEnum.CustomerPhoneNumber, ticketData.PhoneNumber));
             fieldValues.Add(new StringeeFieldData(StringeeFieldEnum.CustomerUserName, ticketData.UserName));
 
             return fieldValues;

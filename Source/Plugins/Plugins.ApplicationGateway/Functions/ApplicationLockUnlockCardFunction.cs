@@ -32,18 +32,18 @@ namespace Plugins.ApplicationGateway.Functions
             }
 
             bool result = CMSBusiness.LockUnlockCard(
-            RequestID,
-            cardID,
-            cardStatus,
-            memNumber,
-            isLock,
-            lockCardReason,
-            cifNumber,
-            accountNumber,
-            note,
-            out object outcome,
-            out ResponseCode,
-            out Description);
+                RequestID,
+                cardID,
+                cardStatus,
+                memNumber,
+                isLock,
+                lockCardReason,
+                cifNumber,
+                accountNumber,
+                note,
+                out object outcome,
+                out ResponseCode,
+                out Description);
 
             if (result)
             {

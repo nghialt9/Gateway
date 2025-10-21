@@ -236,6 +236,7 @@ namespace Plugins.ApplicationGateway.Providers
                     context.SaveChanges();
                 }
 
+
                 source.ApplicationNumber = application.ApplicationNumber;
                 source.CustomerNumber = application.CustomerNumber;
 

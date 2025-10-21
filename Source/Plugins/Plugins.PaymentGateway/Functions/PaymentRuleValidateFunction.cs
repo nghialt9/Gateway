@@ -45,9 +45,10 @@ namespace Plugins.PaymentGateway.Functions
             transaction.DateTimeCreate = FunctionBase.GetDateTimeModify();
             transaction.DateTimeModify = 0;
             transaction.AdditionalString1 = RequestContent.ReturnUrl;
+            transaction.AdditionalString2 = RequestContent.Language;
 
             // VALIDATE
-            if (TransactionBusiness.ValidatePaymentRule(
+            if (PaymentBusiness.ValidatePaymentRule(
                 transaction,
                 out _,
                 out _,
@@ -58,7 +59,7 @@ namespace Plugins.PaymentGateway.Functions
             }
 
             // INSERT TRANSACTION
-            bool result = TransactionBusiness.InsertTransaction(transaction);
+            bool result = PaymentBusiness.InsertTransaction(transaction);
             if (result)
             {
                 ResponseCode = ResponseEnum.Success;

@@ -1,56 +1,63 @@
-﻿using Plugins.CMSGateway.CMSCardSoap;
-using Plugins.CMSGateway.CMSPaymentSoap;
-using Plugins.CMSGateway.CMSPostFeeSMSSoap;
-using Plugins.CMSGateway.Enum;
-using Plugins.CMSGateway.EpinSoap;
-using Plugins.CMSGateway.Models;
-using Plugins.CMSGateway.Models.Disbursement;
-using Plugins.CMSGateway.Models.Operation;
-using Plugins.CMSGateway.Models.ReissueCard;
-using Plugins.CMSGateway.Models.RequestModels;
-using ServiceGateway.Core.Extension;
-using ServiceGateway.Core.Services;
-using ServiceGateway.Library.Extension;
-using ServiceGateway.Library.Global;
-using ServiceGateway.Log.Controllers;
-using ServiceGateway.Model.Enum;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.ServiceModel;
 using System.Xml;
-using doAddTransactionRestrictionRequest = Plugins.CMSGateway.CMSPaymentSoap.doAddTransactionRestrictionRequest;
-using doAddTransactionRestrictionRequest1 = Plugins.CMSGateway.CMSPaymentSoap.doAddTransactionRestrictionRequest1;
-using doAddTransactionRestrictionResponse = Plugins.CMSGateway.CMSPaymentSoap.doAddTransactionRestrictionResponse;
+
+using Plugins.CMSGateway.CMSCardSoap;
+using Plugins.CMSGateway.CMSPaymentSoap;
+using Plugins.CMSGateway.Enum;
+using Plugins.CMSGateway.EpinSoap;
+using Plugins.CMSGateway.Models;
+
+using Plugins.CMSGateway.Models.Disbursement;
+
+using ServiceGateway.Core.Extension;
+using ServiceGateway.Core.Services;
+using ServiceGateway.Library.Global;
+using ServiceGateway.Log.Controllers;
+using ServiceGateway.Model.Enum;
 using doPinChangeRequest = Plugins.CMSGateway.CMSCardSoap.doPinChangeRequest;
 using doPinChangeRequest1 = Plugins.CMSGateway.CMSCardSoap.doPinChangeRequest1;
 using doPinChangeResponse = Plugins.CMSGateway.CMSCardSoap.doPinChangeResponse;
 using doPinEncryptionChangeRequest = Plugins.CMSGateway.CMSPaymentSoap.doPinChangeRequest;
 using doPinEncryptionChangeRequest1 = Plugins.CMSGateway.CMSPaymentSoap.doPinChangeRequest1;
 using doPinEncryptionChangeResponse = Plugins.CMSGateway.CMSPaymentSoap.doPinChangeResponse;
+using doResetPinCountRequest = Plugins.CMSGateway.CMSPaymentSoap.doResetPinCountRequest;
+using doResetPinCountResponse = Plugins.CMSGateway.CMSPaymentSoap.doResetPinCountResponse;
+using doResetPinCountRequest1 = Plugins.CMSGateway.CMSPaymentSoap.doResetPinCountRequest1;
+using errorCodeType = Plugins.CMSGateway.CMSPaymentSoap.errorCodeType;
+using getTransactionHistoryByDateRequest = Plugins.CMSGateway.CMSPaymentSoap.getTransactionHistoryByDateRequest;
+using getTransactionHistoryByDateRequest1 = Plugins.CMSGateway.CMSPaymentSoap.getTransactionHistoryByDateRequest1;
+using getTransactionHistoryByDateResponse = Plugins.CMSGateway.CMSPaymentSoap.getTransactionHistoryByDateResponse;
+using transactionType = Plugins.CMSGateway.CMSPaymentSoap.transactionType;
+using getCardInfoRequest = Plugins.CMSGateway.CMSPaymentSoap.getCardInfoRequest;
+using getCardInfoRequest1 = Plugins.CMSGateway.CMSPaymentSoap.getCardInfoRequest1;
+using getCardInfoResponse = Plugins.CMSGateway.CMSPaymentSoap.getCardInfoResponse;
+using getTransactionRestrictionsRequest = Plugins.CMSGateway.CMSPaymentSoap.getTransactionRestrictionsRequest;
+using getTransactionRestrictionsRequest1 = Plugins.CMSGateway.CMSPaymentSoap.getTransactionRestrictionsRequest1;
+using getTransactionRestrictionsResponse = Plugins.CMSGateway.CMSPaymentSoap.getTransactionRestrictionsResponse;
+using doAddTransactionRestrictionRequest = Plugins.CMSGateway.CMSPaymentSoap.doAddTransactionRestrictionRequest;
+using doAddTransactionRestrictionRequest1 = Plugins.CMSGateway.CMSPaymentSoap.doAddTransactionRestrictionRequest1;
+using doAddTransactionRestrictionResponse = Plugins.CMSGateway.CMSPaymentSoap.doAddTransactionRestrictionResponse;
+using doRemoveTransactionRestrictionRequest = Plugins.CMSGateway.CMSPaymentSoap.doRemoveTransactionRestrictionRequest;
+using doRemoveTransactionRestrictionRequest1 = Plugins.CMSGateway.CMSPaymentSoap.doRemoveTransactionRestrictionRequest1;
+using doRemoveTransactionRestrictionResponse = Plugins.CMSGateway.CMSPaymentSoap.doRemoveTransactionRestrictionResponse;
+using getRestrictionsHistoryRequest = Plugins.CMSGateway.CMSPaymentSoap.getRestrictionsHistoryRequest;
+using getRestrictionsHistoryRequest1 = Plugins.CMSGateway.CMSPaymentSoap.getRestrictionsHistoryRequest1;
+using getRestrictionsHistoryResponse = Plugins.CMSGateway.CMSPaymentSoap.getRestrictionsHistoryResponse;
 using doPurchaseRequest = Plugins.CMSGateway.CMSPaymentSoap.doPurchaseRequest;
 using doPurchaseRequest1 = Plugins.CMSGateway.CMSPaymentSoap.doPurchaseRequest1;
 using doPurchaseResponse = Plugins.CMSGateway.CMSPaymentSoap.doPurchaseResponse;
 using doPurchaseReversalRequest = Plugins.CMSGateway.CMSPaymentSoap.doPurchaseReversalRequest;
 using doPurchaseReversalRequest1 = Plugins.CMSGateway.CMSPaymentSoap.doPurchaseReversalRequest1;
 using doPurchaseReversalResponse = Plugins.CMSGateway.CMSPaymentSoap.doPurchaseReversalResponse;
-using doRemoveTransactionRestrictionRequest = Plugins.CMSGateway.CMSPaymentSoap.doRemoveTransactionRestrictionRequest;
-using doRemoveTransactionRestrictionRequest1 = Plugins.CMSGateway.CMSPaymentSoap.doRemoveTransactionRestrictionRequest1;
-using doRemoveTransactionRestrictionResponse = Plugins.CMSGateway.CMSPaymentSoap.doRemoveTransactionRestrictionResponse;
-using doResetPinCountRequest = Plugins.CMSGateway.CMSPaymentSoap.doResetPinCountRequest;
-using doResetPinCountRequest1 = Plugins.CMSGateway.CMSPaymentSoap.doResetPinCountRequest1;
-using doResetPinCountResponse = Plugins.CMSGateway.CMSPaymentSoap.doResetPinCountResponse;
-using errorCodeType = Plugins.CMSGateway.CMSPaymentSoap.errorCodeType;
-using getCardInfoRequest = Plugins.CMSGateway.CMSPaymentSoap.getCardInfoRequest;
-using getCardInfoRequest1 = Plugins.CMSGateway.CMSPaymentSoap.getCardInfoRequest1;
-using getCardInfoResponse = Plugins.CMSGateway.CMSPaymentSoap.getCardInfoResponse;
-using getRestrictionsHistoryRequest = Plugins.CMSGateway.CMSPaymentSoap.getRestrictionsHistoryRequest;
-using getRestrictionsHistoryRequest1 = Plugins.CMSGateway.CMSPaymentSoap.getRestrictionsHistoryRequest1;
-using getRestrictionsHistoryResponse = Plugins.CMSGateway.CMSPaymentSoap.getRestrictionsHistoryResponse;
-using getTransactionRestrictionsRequest = Plugins.CMSGateway.CMSPaymentSoap.getTransactionRestrictionsRequest;
-using getTransactionRestrictionsRequest1 = Plugins.CMSGateway.CMSPaymentSoap.getTransactionRestrictionsRequest1;
-using getTransactionRestrictionsResponse = Plugins.CMSGateway.CMSPaymentSoap.getTransactionRestrictionsResponse;
+using Plugins.CMSGateway.CMSPostFeeSMSSoap;
+using ServiceGateway.Library.Extension;
+using Plugins.CMSGateway.Models.Operation;
+using Plugins.CMSGateway.Models.RequestModels;
+using Plugins.CMSGateway.Models.ReissueCard;
 
 namespace Plugins.CMSGateway.Services
 {
@@ -70,14 +77,13 @@ namespace Plugins.CMSGateway.Services
         private static string PostFeeSMSServiceURL => PluginSetting.Get(PluginSettingEnum.CMSPostFeeSMSServiceURL);
         private static int FeeSMS => PluginSetting.Get<int>(PluginSettingEnum.CMSFeeSMS);
 
+        private static InsensitiveList ListCardFasmo => PluginSetting.Get<InsensitiveList>(PluginSettingEnum.ListCardFasmo);
         public static List<restrictionTransType> ATMPOS = new List<restrictionTransType>
         {
             restrictionTransType.ATMCASH,
             restrictionTransType.POS,
             restrictionTransType.ECOM
         };
-
-        private static InsensitiveList ListCardFasmo => PluginSetting.Get<InsensitiveList>(PluginSettingEnum.ListCardFasmo);
 
         private static readonly Dictionary<ReissueCardEnum, string> ReissueReasonDict = new Dictionary<ReissueCardEnum, string>
         {
@@ -89,8 +95,6 @@ namespace Plugins.CMSGateway.Services
         {
             IsLogMessage = true;
         }
-
-        #region PIN Process
 
         public bool ResendPIN(long cardID, string phoneNumber)
         {
@@ -172,28 +176,6 @@ namespace Plugins.CMSGateway.Services
             return response.status == 0;
         }
 
-        public bool ResetPINCount(string cardID, int memNumber)
-        {
-            CmsSvngChannel client = CreateChannel<CmsSvngChannel>(PaymentServiceURL, BasicHttpSecurityMode.None);
-            if (client == null)
-            {
-                return false;
-            }
-
-            OperationContext context = new OperationContext(client);
-            SoapSecurityHeader soapSecurityHeader = new SoapSecurityHeader(PaymentServiceUsername, PaymentServicePassword);
-            context.OutgoingMessageHeaders.Add(soapSecurityHeader);
-            OperationContext.Current = context;
-
-            doResetPinCountRequest request = new doResetPinCountRequest();
-            request.cardId = cardID;
-            request.memNumber = memNumber;
-
-            doResetPinCountResponse response = client.doResetPinCount(new doResetPinCountRequest1(request)).doResetPinCountResponse;
-            LogController.LogTrace(RequestID, $"Response {response.errorCode}:{response.errorDesc}");
-            return response.status == 0;
-        }
-
         public bool CheckPIN(string cardId, int memNumber, string encryptedPIN, out string description)
         {
             CmsSvngChannel client = CreateChannel<CmsSvngChannel>(PaymentServiceURL, BasicHttpSecurityMode.None);
@@ -219,9 +201,89 @@ namespace Plugins.CMSGateway.Services
             return response.status == 0;
         }
 
-        #endregion PIN Process
+        public List<TransactionData> SearchTransactions(string accountNumber, string dateFrom, string dateTo)
+        {
+            List<TransactionData> transactions = new List<TransactionData>();
+            CmsSvngChannel client = CreateChannel<CmsSvngChannel>(PaymentServiceURL, BasicHttpSecurityMode.None);
+            if (client == null)
+            {
+                return transactions;
+            }
 
-        #region Card Process
+            OperationContext context = new OperationContext(client);
+            SoapSecurityHeader soapSecurityHeader = new SoapSecurityHeader(PaymentServiceUsername, PaymentServicePassword);
+            context.OutgoingMessageHeaders.Add(soapSecurityHeader);
+            OperationContext.Current = context;
+
+            getTransactionHistoryByDateRequest request = new getTransactionHistoryByDateRequest();
+            request.rowStart = 0;
+            request.rowEnd = 9999;
+            request.sortDesc = false;
+            request.accountNumber = accountNumber;
+            request.dateFrom = FunctionBase.GetDate(dateFrom);
+            request.dateTo = FunctionBase.GetDate(dateTo);
+
+            getTransactionHistoryByDateResponse response = client
+                .getTransactionHistoryByDate(new getTransactionHistoryByDateRequest1(request))
+                .getTransactionHistoryByDateResponse;
+
+            if (response.errorCode == errorCodeType.SUCCESS &&
+                response.transaction != null)
+            {
+                List<string> listReversals = new List<string>();
+                foreach (transactionType transactionType in response.transaction)
+                {
+                    TransactionData transaction = new TransactionData();
+                    //transaction.CardNumber = FunctionBase.MaskCardNumber(transactionType.cardNumber);
+                    transaction.TransactionDate = transactionType.tranDate.ToString(PatternEnum.DateTime);
+                    transaction.TransactionType = transactionType.tranType;
+                    transaction.TransactionAction = TransactionActionEnum.GetDescription(transactionType.tranType);
+                    transaction.TransactionTypeName = transactionType.tranTypeName;
+                    transaction.TransactionDescription = transactionType.tranDesc;
+                    transaction.TransactionAmount = transactionType.tranAmount;
+                    transaction.CurrencyCode = transactionType.acctCurrency;
+                    //transaction.Trace = transactionType.trace;
+                    //transaction.SVTrace = transactionType.svTrace;
+                    transaction.ReferenceNumber = transactionType.refNum;
+                    //transaction.AuthID = transactionType.authId;
+                    //transaction.BillAmount = transactionType.billAmount;
+                    //transaction.BillCurrency = transactionType.billCurrency;
+                    //transaction.PostingDate = transactionType.postDate.ToString(PatternEnum.DateTime);
+                    //transaction.TransactionResult = transactionType.tranResult;
+
+                    if (transactionType.authId != "000000")
+                    {
+                        transactions.Add(transaction);
+                        continue;
+                    }
+
+                    // Transaction AuthId = 000000 - Reversal, Add to List Reversals
+                    transactionType source = response.transaction.FirstOrDefault(
+                        item =>
+                            item.authId != "000000" &&
+                            item.refNum == transactionType.refNum &&
+                            item.trace == transactionType.trace &&
+                            item.svTrace == transactionType.svTrace &&
+                            item.tranAmount == transactionType.tranAmount
+                    );
+
+                    if (source != null)
+                    {
+                        listReversals.Add(source.refNum);
+                    }
+                }
+
+                // Remove transactions has been reversal
+                if (listReversals.Count > 0)
+                {
+                    transactions = transactions
+                        .Where(item => listReversals.Contains(item.ReferenceNumber) == false)
+                        .ToList();
+                }
+            }
+
+            return transactions;
+        }
 
         public bool RegisterCard(
             ApplicationData application,
@@ -366,130 +428,13 @@ namespace Plugins.CMSGateway.Services
             return response.status == 0 && response.errorCode == errorCodeType.SUCCESS;
         }
 
-        public bool CreatePromotion(
-            PromotionRequestData promotionRequest)
-        {
-            applicationIssRequest request = CreatePromotionRequest(promotionRequest);
-            if (ToXML(request, out string content) == false)
-            {
-                return false;
-            }
-
-            // Log Request
-            if (IsLog)
-            {
-                LogTrace("Send request to CMS", content);
-            }
-
-            string result = Post(ApplicationServiceURL, content, ContentEnum.SOAP);
-            if (IsLog)
-            {
-                LogTrace("Receive response from CMS", result);
-            }
-
-            if (FromXML(result, out XmlDocument document) == false)
-            {
-                LogController.LogTrace(RequestID, "Response XML not well form.");
-                return false;
-            }
-
-            XmlNodeList cusNumbers = document.GetElementsByTagName("customer_number");
-            XmlNodeList accounts = document.GetElementsByTagName("account_number");
-            if (cusNumbers.Count == 0 ||
-                accounts.Count == 0)
-            {
-                LogController.LogTrace(RequestID, "Response XML don't have card info.");
-                return false;
-            }
-
-            return true;
-        }
-
-        private static applicationIssRequest CreatePromotionRequest(PromotionRequestData promotionRequest)
-        {
-            #region ACCOUNTS
-
-            account account = new account();
-            account.id = "account_1";
-            account.commandSpecified = true;
-            account.command = accountCommand.CMMDCRUP;
-            account.account_number = promotionRequest.AccountNumber;
-
-            #endregion ACCOUNTS
-
-            #region SERVICES
-
-            attribute_fee fee = new attribute_fee();
-            fee.value = 10000378;
-            fee.fee_rate_calc = attribute_feeFee_rate_calc.FEEM0001;
-            fee.fee_base_calc = attribute_feeFee_base_calc.FEEB0001; ;
-            fee.fee_percent_valueSpecified = true;
-            fee.fee_percent_value = 0;
-            fee.currency = "704";
-            fee.start_dateSpecified = true;
-            fee.start_date = promotionRequest.StartDate;
-            fee.end_dateSpecified = true;
-            fee.end_date = promotionRequest.EndDate;
-            fee.cycle_length_typeSpecified = true;
-            fee.cycle_length_type = attribute_feeCycle_length_type.LNGT0005;
-            fee.mod_idSpecified = true;
-            fee.mod_id = promotionRequest.ModId;
-
-            service_object serviceObject = new service_object();
-            serviceObject.ref_id = "account_1";
-            serviceObject.attribute_fee = new[] { fee };
-
-            service servicePromotion = new service();
-            servicePromotion.value = 70000018;   // Credit service
-            servicePromotion.service_object = new[] { serviceObject };
-
-            #endregion SERVICES
-
-            #region CONTRACT
-
-            contract contract = new contract();
-            contract.commandSpecified = true;
-            contract.command = contractCommand.CMMDEXPR;
-            contract.contract_typeSpecified = true;
-            contract.contract_type = contractContract_type.CNTPBANK;
-            contract.service = new[]
-            {
-                servicePromotion
-            };
-            contract.account = new[] { account };
-
-            #endregion CONTRACT
-
-            customer customer = new customer();
-            customer.id = "customer_1";
-            customer.command = customerCommand.CMMDEXPR;
-            customer.customer_number = promotionRequest.CIFNumber;
-            customer.contract = contract;
-
-            applicationType application = new applicationType();
-
-            application.application_type = applicationTypeApplication_type.APTPISSA;
-            application.application_flow_id = 1014;
-            application.application_status = applicationTypeApplication_status.APST0006;
-            application.operator_id = "QLRR2";
-            application.institution_id = 1001;
-            application.agent_idSpecified = true;
-            application.agent_id = 70000010;
-            application.customer_typeSpecified = true;
-            application.customer_type = applicationTypeCustomer_type.ENTTPERS;
-            application.customer = customer;
-
-            applicationIssRequest request = new applicationIssRequest(application);
-            return request;
-        }
-
         private static applicationIssRequest CreateRequest(ApplicationData applicationRequest)
         {
             #region CARDS
-
             sec_word word = new sec_word();
             word.secret_question = "SEQUWORD";
             word.secret_answer = "CCDE";
+
 
             notification notification = new notification();
             notification.command = notificationCommand.CMMDCRUP;
@@ -509,6 +454,7 @@ namespace Plugins.CMSGateway.Services
             cardHolderAddress.address_type = applicationRequest.AddressType;
 
             cardHolderAddress.country = "704";
+            cardHolderAddress.house = ".";
             cardHolderAddress.postal_code = !string.IsNullOrEmpty(applicationRequest.CardDeliveryAddressPostalCode) ? applicationRequest.CardDeliveryAddressPostalCode : "....";
             cardHolderAddress.region_code = !string.IsNullOrEmpty(applicationRequest.CardDeliveryAddressRegionCode) ? applicationRequest.CardDeliveryAddressRegionCode : "....";
             cardHolderAddress.address_name = new[] { cardHolderAddressName };
@@ -545,8 +491,7 @@ namespace Plugins.CMSGateway.Services
                 card.card_number = applicationRequest.CardNumber; //--add
             }
             card.cardholder = cardholder;
-
-            #endregion CARDS
+            #endregion
 
             #region ACCOUNTS
 
@@ -611,9 +556,9 @@ namespace Plugins.CMSGateway.Services
             flexibleDirectDebit.flexible_field_value = DateTime.ParseExact(applicationRequest.DirectDebitDate, "yyyyMMdd", null).ToString("yyyy-MM-dd");
             account.flexible = new[] { flexiblePayType, flexibleDirectDebit };
 
-            #endregion Thêm payment_order và flexible_field
+            #endregion
 
-            #endregion ACCOUNTS
+            #endregion
 
             #region SERVICES
 
@@ -623,7 +568,7 @@ namespace Plugins.CMSGateway.Services
 
             attribute_fee fee = new attribute_fee();
             fee.value = 10000395;   // Limit value
-            fee.fee_base_calc = attribute_feeFee_base_calc.FEEB0001;
+            fee.fee_base_calc = "FEEB0001"; //UAT dùng, Prod không dùng
             fee.fee_rate_calc = attribute_feeFee_rate_calc.FEEM0002;
             fee.fee_fixed_valueSpecified = true;
             fee.fee_fixed_value = applicationRequest.ApproveLimit.ToString(CultureInfo.InvariantCulture); // Credit Limit
@@ -652,6 +597,7 @@ namespace Plugins.CMSGateway.Services
             attributeCycle.cycle_length_typeSpecified = true;
             attributeCycle.cycle_length_type = attribute_cycleCycle_length_type.LNGT0002;
             attributeCycle.shift = new[] { shiftDay, shiftMonth };
+
 
             service_object serviceObject = new service_object();
             serviceObject.ref_id = "account_1";
@@ -691,11 +637,27 @@ namespace Plugins.CMSGateway.Services
                 new service_object { ref_id = "customer_1" }
             };
 
+            //Digitalcard
+            attribute_cycle attributeCycleDig = new attribute_cycle();
+            attributeCycleDig.value = 10000890;   // Invoicing period
+            attributeCycleDig.cycle_start_dateSpecified = true;
+            attributeCycleDig.cycle_start_date = DateTime.Now;    // Account Open Date
+            attributeCycleDig.cycle_lengthSpecified = true;
+            attributeCycleDig.cycle_length = 1;
+            attributeCycleDig.cycle_length_type = attribute_cycleCycle_length_type.LNGT0002;
+            attributeCycleDig.cycle_length_typeSpecified = true;
+            attributeCycleDig.cycle_trunc_type = attribute_cycleCycle_trunc_type.LNGT0002;
+            attributeCycleDig.cycle_trunc_typeSpecified = true;
+            attributeCycleDig.shift = new[] { shiftDay };
+
             service serviceDigitalCard = new service();
             serviceDigitalCard.value = 70000142; // Digitalcard
             serviceDigitalCard.service_object = new[]
             {
-                new service_object { ref_id = "account_1" }
+                new service_object {
+                    ref_id = "account_1",
+                    attribute_cycle = new [] { attributeCycleDig }
+                }
             };
 
             #endregion SERVICES
@@ -729,7 +691,6 @@ namespace Plugins.CMSGateway.Services
             #endregion CONTRACT
 
             #region PERSON
-
             person_name personName = new person_name();
             personName.language = person_nameLanguage.LANGENG;
             personName.surname = applicationRequest.SurName;
@@ -750,11 +711,9 @@ namespace Plugins.CMSGateway.Services
             person.gender = applicationRequest.Gender;
             person.person_name = new[] { personName };
             person.identity_card = new[] { identityCard };
-
-            #endregion PERSON
+            #endregion
 
             #region CONTACTS
-
             contact_data contactDataPrimary = new contact_data();
             contactDataPrimary.commun_method = contact_dataCommun_method.CMNM0001; // Phone Number
             contactDataPrimary.commun_address = !string.IsNullOrEmpty(applicationRequest.MobileNoCnttprmc) ? applicationRequest.MobileNoCnttprmc : "\"\"";
@@ -780,11 +739,9 @@ namespace Plugins.CMSGateway.Services
             contactNotification.preferred_langSpecified = true;
             contactNotification.preferred_lang = contactPreferred_lang.LANGENG;
             contactNotification.contact_data = new[] { contactPhoneNotification, contactEmailNotification };
-
-            #endregion CONTACTS
+            #endregion
 
             #region ADDRESS
-
             address_name addressName = new address_name();
             addressName.region = !string.IsNullOrEmpty(applicationRequest.RegionAdtphome) ? applicationRequest.RegionAdtphome : "..";
             addressName.city = !string.IsNullOrEmpty(applicationRequest.CityAdtphome) ? applicationRequest.CityAdtphome : "..";
@@ -798,6 +755,7 @@ namespace Plugins.CMSGateway.Services
             address.country = "704";
             address.postal_code = !string.IsNullOrEmpty(applicationRequest.PostalCodeAdtphome) ? applicationRequest.PostalCodeAdtphome : "....";
             address.region_code = !string.IsNullOrEmpty(applicationRequest.RegionCodeAdtphome) ? applicationRequest.RegionCodeAdtphome : "....";
+            address.house = ".";
             address.address_name = new[] { addressName };
 
             address_name addressAdtplglaName = new address_name();
@@ -811,6 +769,7 @@ namespace Plugins.CMSGateway.Services
             addressAdtplgla.command = addressCommand.CMMDCRUP;
             addressAdtplgla.address_type = "ADTPLGLA";
             addressAdtplgla.country = "704";
+            addressAdtplgla.house = ".";
             addressAdtplgla.postal_code = !string.IsNullOrEmpty(applicationRequest.PostalCodeAdtplgla) ? applicationRequest.PostalCodeAdtplgla : "....";
             addressAdtplgla.region_code = !string.IsNullOrEmpty(applicationRequest.RegionCodeAdtplgla) ? applicationRequest.RegionCodeAdtplgla : "....";
             addressAdtplgla.address_name = new[] { addressAdtplglaName };
@@ -826,11 +785,12 @@ namespace Plugins.CMSGateway.Services
             addressAdtpbsna.command = addressCommand.CMMDCRUP;
             addressAdtpbsna.address_type = "ADTPBSNA";
             addressAdtpbsna.country = "704";
+            addressAdtpbsna.house = ".";
             addressAdtpbsna.postal_code = !string.IsNullOrEmpty(applicationRequest.PostalCodeAdtpbsna) ? applicationRequest.PostalCodeAdtpbsna : "....";
             addressAdtpbsna.region_code = !string.IsNullOrEmpty(applicationRequest.RegionCodeAdtpbsna) ? applicationRequest.RegionCodeAdtpbsna : "....";
             addressAdtpbsna.address_name = new[] { addressAdtpbsnaName };
 
-            #endregion ADDRESS
+            #endregion
 
             customer customer = new customer();
             customer.id = "customer_1";
@@ -848,7 +808,6 @@ namespace Plugins.CMSGateway.Services
             customer.employment_status = customerEmployment_status.CSESEMPL;
 
             #region Thêm flexible_field
-
             flexible_field flexibleCompany = new flexible_field();
             flexibleCompany.flexible_field_name = "CST_CFC_COMPANY_NAME";
             flexibleCompany.flexible_field_value = "null";
@@ -870,8 +829,7 @@ namespace Plugins.CMSGateway.Services
             flexibleIssuePlace.flexible_field_value = applicationRequest.CstIdIssuePlace;
 
             customer.flexible = new[] { flexibleCompany, flexibleReferenceName, flexibleReferenceRelation, flexibleReferencePhone, flexibleIssuePlace };
-
-            #endregion Thêm flexible_field
+            #endregion
 
             applicationType application = new applicationType();
             application.institution_id = 1001;
@@ -886,8 +844,42 @@ namespace Plugins.CMSGateway.Services
             application.application_status = applicationTypeApplication_status.APST0006;
             application.application_type = applicationTypeApplication_type.APTPISSA;
 
+
             applicationIssRequest request = new applicationIssRequest(application);
             return request;
+        }
+
+        public bool UpdateDeliveryAddress(CmsIssuePlasticCardRequest req)
+        {
+            applicationIssRequest request = CreateUpdateDeliveryAddressRequest(req);
+            if (ToXML(request, out string content) == false)
+            {
+                return false;
+            }
+
+            IsLogMessage = false;
+            // Log Request
+            if (IsLog)
+            {
+                LogTrace("Send request to CMS", content);
+            }
+
+            string result = Post(ApplicationServiceURL, content, ContentEnum.SOAP);
+
+            if (IsLog)
+            {
+                LogTrace("Receive response from CMS", result);
+            }
+
+            /* deserialize Soap Response Message */
+            if (FromXML(result, out XmlDocument documentRes) == false)
+            {
+                LogController.LogTrace(RequestID, $"Response XML for UpdateDeliveryAddress not well form.");
+                return false;
+            }
+
+            XmlNodeList faultCodes = documentRes.GetElementsByTagName("faultcode");
+            return faultCodes.Count == 0;
         }
 
         private static applicationIssRequest CreateUpdateDeliveryAddressRequest(CmsIssuePlasticCardRequest applicationRequest)
@@ -952,10 +944,64 @@ namespace Plugins.CMSGateway.Services
                         }
                     }
                 }
+
             };
+
 
             applicationIssRequest request = new applicationIssRequest(application);
             return request;
+        }
+
+        public bool IssuePlasticCard(CmsIssuePlasticCardRequest req, out string reissueCardId, out string sequentialNumber)
+        {
+            reissueCardId = string.Empty;
+            sequentialNumber = string.Empty;
+
+            applicationIssRequest request = CreateIssuePlasticCardRequest(req);
+            if (ToXML(request, out string content) == false)
+            {
+                return false;
+            }
+
+            content = content.Replace("<employment_status>CSESEMPL</employment_status>", "");
+            IsLogMessage = false;
+            // Log Request
+            if (IsLog)
+            {
+                LogTrace("Send request to CMS", content);
+            }
+
+            string result = Post(ApplicationServiceURL, content, ContentEnum.SOAP);
+
+            if (IsLog)
+            {
+                LogTrace("Receive response from CMS", result);
+            }
+
+            /* deserialize Soap Response Message */
+            if (FromXML(result, out XmlDocument documentRes) == false)
+            {
+                LogController.LogTrace(RequestID, $"Response XML for IssuePlasticCard not well form.");
+                return false;
+            }
+
+            XmlNodeList faultCodes = documentRes.GetElementsByTagName("faultcode");
+            reissueCardId = GetFirstElementText(documentRes, "reissue_card_id");
+            sequentialNumber = GetFirstElementText(documentRes, "sequential_number");
+            return faultCodes.Count == 0;
+        }
+
+        private static string GetFirstElementText(XmlDocument doc, string tagName)
+        {
+            try
+            {
+                return doc.GetElementsByTagName(tagName).Item(0).InnerText.Trim();
+            }
+            catch (Exception ex)
+            {
+                LogController.LogError(ex);
+                return string.Empty;
+            }
         }
 
         private static applicationIssRequest CreateIssuePlasticCardRequest(CmsIssuePlasticCardRequest applicationRequest)
@@ -1003,166 +1049,12 @@ namespace Plugins.CMSGateway.Services
                         },
                     },
                 }
+
             };
+
 
             applicationIssRequest request = new applicationIssRequest(application);
             return request;
-        }
-
-        private static applicationIssRequest CreateRenewCardRequest(CmsIssuePlasticCardRequest applicationRequest)
-        {
-            applicationType application = new applicationType
-            {
-                application_type = applicationTypeApplication_type.APTPISSA,
-                application_flow_id = 5,
-                application_status = applicationTypeApplication_status.APST0006,
-                operator_id = "admin",
-                institution_id = 1001,
-                agent_id = 70000010,
-                agent_idSpecified = true,
-                customer_typeSpecified = true,
-                customer_type = applicationTypeCustomer_type.ENTTPERS,
-                customer = new customer
-                {
-                    command = customerCommand.CMMDEXPR,
-                    customer_number = FunctionBase.ToString(applicationRequest.CustomerNumber),
-                    contract = new contract
-                    {
-                        command = contractCommand.CMMDEXPR,
-                        commandSpecified = true,
-                        card = new card[]
-                        {
-                            new card
-                            {
-                                command = cardCommand.CMMDEXUP,
-                                commandSpecified = true,
-                                card_number = applicationRequest.FullCardNumber,
-                                card_type = 8017,
-                                card_typeSpecified = true,
-                                category = "CRCG0800",
-                                card_blank_type = 7041,
-                                card_blank_typeSpecified = true,
-                                expiration_date_rule = "EDRLOEXP",
-                                reissue_command = cardReissue_command.RCMDOLDN,
-                                reissue_commandSpecified = true,
-                                cardholder = new cardholder
-                                {
-                                    command = cardholderCommand.CMMDEXUP,
-                                    commandSpecified = true,
-                                }
-                            }
-                        },
-                    },
-                }
-            };
-
-            applicationIssRequest request = new applicationIssRequest(application);
-            return request;
-        }
-
-        public bool UpdateDeliveryAddress(CmsIssuePlasticCardRequest req)
-        {
-            applicationIssRequest request = CreateUpdateDeliveryAddressRequest(req);
-            if (ToXML(request, out string content) == false)
-            {
-                return false;
-            }
-
-            string result = Post(ApplicationServiceURL, content, ContentEnum.SOAP);
-
-            LogController.LogTrace(RequestID, new
-            {
-                api = "UpdateDeliveryAddress",
-                req = content,
-                res = result,
-            }, ContentEnum.JSON);
-
-            /* deserialize Soap Response Message */
-            if (FromXML(result, out XmlDocument documentRes) == false)
-            {
-                LogController.LogTrace(RequestID, $"Response XML for UpdateDeliveryAddress not well form.");
-                return false;
-            }
-
-            XmlNodeList faultCodes = documentRes.GetElementsByTagName("faultcode");
-            return faultCodes.Count == 0;
-        }
-
-        public bool CardRenewal(CmsIssuePlasticCardRequest req)
-        {
-            applicationIssRequest request = CreateRenewCardRequest(req);
-            if (ToXML(request, out string content) == false)
-            {
-                return false;
-            }
-
-            string result = Post(ApplicationServiceURL, content, ContentEnum.SOAP);
-
-            LogController.LogTrace(RequestID, new
-            {
-                api = "RenewCard",
-                req = content,
-                res = result,
-            }, ContentEnum.JSON);
-
-            /* deserialize Soap Response Message */
-            if (FromXML(result, out XmlDocument documentRes) == false)
-            {
-                LogController.LogTrace(RequestID, $"Response XML for UpdateDeliveryAddress not well form.");
-                return false;
-            }
-
-            XmlNodeList faultCodes = documentRes.GetElementsByTagName("faultcode");
-            //reissueCardId = GetFirstElementText(documentRes, "reissue_card_id");
-            //sequentialNumber = GetFirstElementText(documentRes, "sequential_number");
-            return faultCodes.Count == 0;
-        }
-
-        public bool IssuePlasticCard(CmsIssuePlasticCardRequest req, out string reissueCardId, out string sequentialNumber)
-        {
-            reissueCardId = string.Empty;
-            sequentialNumber = string.Empty;
-
-            applicationIssRequest request = CreateIssuePlasticCardRequest(req);
-            if (ToXML(request, out string content) == false)
-            {
-                return false;
-            }
-
-            content = content.Replace("<employment_status>CSESEMPL</employment_status>", "");
-            string result = Post(ApplicationServiceURL, content, ContentEnum.SOAP);
-
-            LogController.LogTrace(RequestID, new
-            {
-                api = "IssuePlasticCard",
-                req = content,
-                res = result,
-            }, ContentEnum.JSON);
-
-            /* deserialize Soap Response Message */
-            if (FromXML(result, out XmlDocument documentRes) == false)
-            {
-                LogController.LogTrace(RequestID, $"Response XML for IssuePlasticCard not well form.");
-                return false;
-            }
-
-            XmlNodeList faultCodes = documentRes.GetElementsByTagName("faultcode");
-            reissueCardId = GetFirstElementText(documentRes, "reissue_card_id");
-            sequentialNumber = GetFirstElementText(documentRes, "sequential_number");
-            return faultCodes.Count == 0;
-        }
-
-        private static string GetFirstElementText(XmlDocument doc, string tagName)
-        {
-            try
-            {
-                return doc.GetElementsByTagName(tagName).Item(0).InnerText.Trim();
-            }
-            catch (Exception ex)
-            {
-                LogController.LogError(ex);
-                return string.Empty;
-            }
         }
 
         private static bool ToXML(applicationIssRequest request, out string content)
@@ -1211,9 +1103,7 @@ namespace Plugins.CMSGateway.Services
             return false;
         }
 
-        #endregion Card Process
-
-        #region Transactions ATM POS ECOM ...
+        #region Transactions ATM POS ECOM
 
         public bool UpdateCardECOMStatus(ECOMData eCOMData)
         {
@@ -1290,58 +1180,58 @@ namespace Plugins.CMSGateway.Services
             return (response.errorCode == errorCodeType.SUCCESS);
         }
 
-        public bool GetCardInfoRequest(string cardID, out ECOMCardData eCOMCardData)
+        public bool LockATMPOSTrans(ECOMData eCOMData)
         {
-            eCOMCardData = new ECOMCardData();
-            CmsSvngChannel client = CreateChannel<CmsSvngChannel>(PaymentServiceURL, BasicHttpSecurityMode.None);
-            if (client == null)
+            bool result = false;
+            if (FunctionBase.IsNullOrWhiteSpace(eCOMData.RestrictionType))
             {
-                return false;
-            }
-
-            OperationContext context = new OperationContext(client);
-            SoapSecurityHeader soapSecurityHeader = new SoapSecurityHeader(PaymentServiceUsername, PaymentServicePassword);
-            context.OutgoingMessageHeaders.Add(soapSecurityHeader);
-            OperationContext.Current = context;
-
-            getCardInfoRequest request = new getCardInfoRequest();
-            request.Items = new[] { cardID };
-            request.ItemsElementName = new[] { ItemsChoiceType3.cardId };
-
-            getCardInfoResponse response = client
-                .getCardInfo(new getCardInfoRequest1(request))
-                .getCardInfoResponse;
-            if (response.errorCode == errorCodeType.SUCCESS)
-            {
-                eCOMCardData.CardID = response.cardId;
-                eCOMCardData.MemNumber = response.memNumber;
-                eCOMCardData.CardStatus = response.cardStatusDesc;
-                eCOMCardData.AccountStatus = GetAccountStatus(response);
-                eCOMCardData.ExpirationDate = response.expirationDate;
-                eCOMCardData.AccountNumber = response.cardAccounts != null ? response.cardAccounts.FirstOrDefault() : string.Empty;
-
-                bool result = GetTransactionRestrictions(cardID, eCOMCardData.MemNumber.ToString(),
-                    out getTransactionRestrictionsResponse response1);
-
-                if (result)
+                foreach (restrictionTransType transType in ATMPOS)
                 {
-                    // EcomOn: response.restrictions == null or not found transType == ECOM
-                    // EcomOff: response.restrictions found transType == ECOM
-                    if (response1.restrictions == null)
-                    {
-                        eCOMCardData.EcomStatus = true;
-                        return true;
-                    }
-
-                    eCOMCardData.EcomStatus = response1.restrictions.All(e => e.transType != restrictionTransType.ECOM);
-                    return true;
+                    eCOMData.Maker = $"Block {nameof(transType)} for activating virtual card";
+                    result = DoAddTransactionRestriction(eCOMData, transType);
                 }
-
-                eCOMCardData.EcomStatus = false;
-                return false;
+            }
+            else
+            {
+                string[] restrictionTypes = eCOMData.RestrictionType.Split(',');
+                foreach (string item in restrictionTypes)
+                {
+                    if (FunctionBase.IsInArray(item.ToUpper(), ECOMEnum.POS, ECOMEnum.ATM, ECOMEnum.ECOM))
+                    {
+                        eCOMData.Maker = $"Block {item} for activating virtual card";
+                        result = DoAddTransactionRestriction(eCOMData, ECOMEnum.GetDescription(item.ToUpper()));
+                    }
+                }
             }
 
-            return false;
+            return result;
+        }
+
+        public bool UnLockATMPOSTrans(string cardId, string memNumber, string restrictionType = "")
+        {
+            bool result = false;
+            if (FunctionBase.IsNullOrWhiteSpace(restrictionType))
+            {
+                foreach (restrictionTransType transType in ATMPOS)
+                {
+                    string note = $"Block {nameof(transType)} for activating physial card";
+                    result = RemoveTransactionRestriction(cardId, memNumber, note, transType);
+                }
+            }
+            else
+            {
+                string[] restrictionTypes = restrictionType.Split(',');
+                foreach (string item in restrictionTypes)
+                {
+                    if (FunctionBase.IsInArray(item.ToUpper(), ECOMEnum.POS, ECOMEnum.ATM, ECOMEnum.ECOM))
+                    {
+                        string note = $"Block {item} for activating physial card";
+                        result = RemoveTransactionRestriction(cardId, memNumber, note, ECOMEnum.GetDescription(item.ToUpper()));
+                    }
+                }
+            }
+
+            return result;
         }
 
         public bool GetTransactionRestrictions(string cardID, string memNumber, out getTransactionRestrictionsResponse response)
@@ -1374,6 +1264,76 @@ namespace Plugins.CMSGateway.Services
                 res = response,
             }, ContentEnum.JSON);
             return response.status == 0 && response.errorCode == errorCodeType.SUCCESS;
+        }
+
+        public bool GetCardInfoRequest(string cardID, out ECOMCardData eCOMCardData)
+        {
+            eCOMCardData = new ECOMCardData();
+            CmsSvngChannel client = CreateChannel<CmsSvngChannel>(PaymentServiceURL, BasicHttpSecurityMode.None);
+            if (client == null)
+            {
+                return false;
+            }
+
+            OperationContext context = new OperationContext(client);
+            SoapSecurityHeader soapSecurityHeader = new SoapSecurityHeader(PaymentServiceUsername, PaymentServicePassword);
+            context.OutgoingMessageHeaders.Add(soapSecurityHeader);
+            OperationContext.Current = context;
+
+            getCardInfoRequest request = new getCardInfoRequest();
+            request.Items = new[] { cardID };
+            request.ItemsElementName = new[] { ItemsChoiceType3.cardId };
+
+            getCardInfoResponse response = client
+                .getCardInfo(new getCardInfoRequest1(request))
+                .getCardInfoResponse;
+            if (response.errorCode == errorCodeType.SUCCESS)
+            {
+                eCOMCardData.CardID = response.cardId;
+                eCOMCardData.MemNumber = response.memNumber;
+                eCOMCardData.CardStatus = response.cardStatusDesc;
+                eCOMCardData.AccountStatus = GetAccountStatus(response);
+                eCOMCardData.ExpirationDate = response.expirationDate;
+                eCOMCardData.AccountNumber = response.cardAccounts != null ? response.cardAccounts.FirstOrDefault() : string.Empty;
+
+                bool result = GetECOMTransactionRestrictionRequest(client, cardID, eCOMCardData, out bool eCOMRestriction);
+                if (result)
+                {
+                    eCOMCardData.EcomStatus = eCOMRestriction;
+                }
+                return result;
+            }
+            return false;
+        }
+
+        public bool GetECOMTransactionRestrictionRequest(CmsSvngChannel client, string cardID, ECOMCardData eCOMCardData, out bool eCOMRestriction)
+        {
+            getTransactionRestrictionsRequest request = new getTransactionRestrictionsRequest();
+            request.Item = cardID;
+            request.ItemElementName = ItemChoiceType23.cardId;
+            request.memNumber = eCOMCardData.MemNumber.ToString();
+
+            getTransactionRestrictionsResponse response = client
+                .getTransactionRestrictions(new getTransactionRestrictionsRequest1(request))
+                .getTransactionRestrictionsResponse;
+
+            if (response.errorCode == errorCodeType.SUCCESS)
+            {
+                // EcomOn: response.restrictions == null or not found transType == ECOM
+                // EcomOff: response.restrictions found transType == ECOM
+                if (response.restrictions == null)
+                {
+                    eCOMRestriction = true;
+                    return true;
+                }
+                else
+                {
+                    eCOMRestriction = !response.restrictions.Any(e => e.transType == restrictionTransType.ECOM);
+                }
+                return true;
+            }
+            eCOMRestriction = false;
+            return false;
         }
 
         public bool GetRestrictionsHistoryRequest(
@@ -1435,65 +1395,33 @@ namespace Plugins.CMSGateway.Services
             }
             return "false";
         }
+        #endregion
 
-        public bool LockATMPOSTrans(ECOMData eCOMData)
+        #region Reset PIN Count
+        public bool ResetPINCount(string cardID, int memNumber)
         {
-            bool result = false;
-            if (FunctionBase.IsNullOrWhiteSpace(eCOMData.RestrictionType))
+            CmsSvngChannel client = CreateChannel<CmsSvngChannel>(PaymentServiceURL, BasicHttpSecurityMode.None);
+            if (client == null)
             {
-                foreach (restrictionTransType transType in ATMPOS)
-                {
-                    eCOMData.Maker = $"Block {nameof(transType)} for activating virtual card";
-                    result = DoAddTransactionRestriction(eCOMData, transType);
-                }
-            }
-            else
-            {
-                string[] restrictionTypes = eCOMData.RestrictionType.Split(',');
-                foreach (string item in restrictionTypes)
-                {
-                    if (FunctionBase.IsInArray(item.ToUpper(), ECOMEnum.POS, ECOMEnum.ATM, ECOMEnum.ECOM))
-                    {
-                        eCOMData.Maker = $"Block {item} for activating virtual card";
-                        result = DoAddTransactionRestriction(eCOMData, ECOMEnum.GetDescription(item.ToUpper()));
-                    }
-                }
+                return false;
             }
 
-            return result;
+            OperationContext context = new OperationContext(client);
+            SoapSecurityHeader soapSecurityHeader = new SoapSecurityHeader(PaymentServiceUsername, PaymentServicePassword);
+            context.OutgoingMessageHeaders.Add(soapSecurityHeader);
+            OperationContext.Current = context;
+
+            doResetPinCountRequest request = new doResetPinCountRequest();
+            request.cardId = cardID;
+            request.memNumber = memNumber;
+
+            doResetPinCountResponse response = client.doResetPinCount(new doResetPinCountRequest1(request)).doResetPinCountResponse;
+            LogController.LogTrace(RequestID, $"Response {response.errorCode}:{response.errorDesc}");
+            return response.status == 0;
         }
-
-        public bool UnLockATMPOSTrans(string cardId, string memNumber, string restrictionType = "")
-        {
-            bool result = false;
-            if (FunctionBase.IsNullOrWhiteSpace(restrictionType))
-            {
-                foreach (restrictionTransType transType in ATMPOS)
-                {
-                    string note = $"Block {nameof(transType)} for activating physial card";
-                    result = RemoveTransactionRestriction(cardId, memNumber, note, transType);
-                }
-            }
-            else
-            {
-                string[] restrictionTypes = restrictionType.Split(',');
-                foreach (string item in restrictionTypes)
-                {
-                    if (FunctionBase.IsInArray(item.ToUpper(), ECOMEnum.POS, ECOMEnum.ATM, ECOMEnum.ECOM))
-                    {
-                        string note = $"Block {item} for activating physial card";
-                        result = RemoveTransactionRestriction(cardId, memNumber, note, ECOMEnum.GetDescription(item.ToUpper()));
-                    }
-                }
-            }
-
-            return result;
-        }
-
-        #endregion Transactions ATM POS ECOM ...
+        #endregion
 
         #region SMS Post Fee
-
         public bool PostFeeSMS(string accountNumber, out string operId)
         {
             operId = string.Empty;
@@ -1540,11 +1468,9 @@ namespace Plugins.CMSGateway.Services
 
             return true;
         }
-
-        #endregion SMS Post Fee
+        #endregion
 
         #region Purchase
-
         public bool Purchase(PurchaseRequestData purchaseData, out PurchaseResponseData purchaseResponse)
         {
             purchaseResponse = new PurchaseResponseData();
@@ -1596,6 +1522,7 @@ namespace Plugins.CMSGateway.Services
                 LogController.LogError(ex);
                 return false;
             }
+
         }
 
         public bool PurchaseReversal(PurchaseRequestData purchaseData, out PurchaseResponseData purchaseResponse)
@@ -1649,10 +1576,7 @@ namespace Plugins.CMSGateway.Services
                 return false;
             }
         }
-
-        #endregion Purchase
-
-        #region Sync BO to FE
+        #endregion
 
         public bool UnloadCardData(long cardID, out string accountInfo, out string cardInfo)
         {
@@ -1728,7 +1652,119 @@ namespace Plugins.CMSGateway.Services
             return response.status == 0 && response.errorCode == errorCodeType.SUCCESS;
         }
 
-        #endregion Sync BO to FE
+        public bool CreatePromotion(
+            PromotionRequestData promotionRequest)
+        {
+
+            applicationIssRequest request = CreatePromotionRequest(promotionRequest);
+            if (ToXML(request, out string content) == false)
+            {
+                return false;
+            }
+
+            IsLogMessage = false;
+            // Log Request
+            if (IsLog)
+            {
+                LogTrace("Send request to CMS", content);
+            }
+
+            string result = Post(ApplicationServiceURL, content, ContentEnum.SOAP);
+
+            if (IsLog)
+            {
+                LogTrace("Receive response from CMS", result);
+            }
+
+            if (FromXML(result, out XmlDocument document) == false)
+            {
+                LogController.LogTrace(RequestID, "Response XML not well form.");
+                return false;
+            }
+
+            XmlNodeList cusNumbers = document.GetElementsByTagName("customer_number");
+            XmlNodeList accounts = document.GetElementsByTagName("account_number");
+            if (cusNumbers.Count == 0 ||
+                accounts.Count == 0)
+            {
+                LogController.LogTrace(RequestID, "Response XML don't have card info.");
+                return false;
+            }
+
+            return true;
+        }
+
+        private static applicationIssRequest CreatePromotionRequest(PromotionRequestData promotionRequest)
+        {
+            #region ACCOUNTS
+            account account = new account();
+            account.id = "account_1";
+            account.commandSpecified = true;
+            account.command = accountCommand.CMMDCRUP;
+            account.account_number = promotionRequest.AccountNumber;
+            #endregion
+
+            #region SERVICES
+            attribute_fee fee = new attribute_fee();
+            fee.value = 10000378;
+            fee.fee_rate_calc = attribute_feeFee_rate_calc.FEEM0001;
+            fee.fee_base_calc = "FEEB0001";
+            fee.fee_percent_valueSpecified = true;
+            fee.fee_percent_value = 0;
+            fee.currency = "704";
+            fee.start_dateSpecified = true;
+            fee.start_date = promotionRequest.StartDate;
+            fee.end_dateSpecified = true;
+            fee.end_date = promotionRequest.EndDate;
+            fee.cycle_length_typeSpecified = true;
+            fee.cycle_length_type = attribute_feeCycle_length_type.LNGT0005;
+            fee.mod_idSpecified = true;
+            fee.mod_id = promotionRequest.ModId;
+
+            service_object serviceObject = new service_object();
+            serviceObject.ref_id = "account_1";
+            serviceObject.attribute_fee = new[] { fee };
+
+            service servicePromotion = new service();
+            servicePromotion.value = 70000018;   // Credit service
+            servicePromotion.service_object = new[] { serviceObject };
+            #endregion
+
+            #region CONTRACT
+            contract contract = new contract();
+            contract.commandSpecified = true;
+            contract.command = contractCommand.CMMDEXPR;
+            contract.contract_typeSpecified = true;
+            contract.contract_type = contractContract_type.CNTPBANK;
+            contract.service = new[]
+            {
+                servicePromotion
+            };
+            contract.account = new[] { account };
+            #endregion
+
+            customer customer = new customer();
+            customer.id = "customer_1";
+            customer.command = customerCommand.CMMDEXPR;
+            customer.customer_number = promotionRequest.CIFNumber;
+            customer.contract = contract;
+
+            applicationType application = new applicationType();
+
+            application.application_type = applicationTypeApplication_type.APTPISSA;
+            application.application_flow_id = 1014;
+            application.application_status = applicationTypeApplication_status.APST0006;
+            application.operator_id = "QLRR2";
+            application.institution_id = 1001;
+            application.agent_idSpecified = true;
+            application.agent_id = 70000010;
+            application.customer_typeSpecified = true;
+            application.customer_type = applicationTypeCustomer_type.ENTTPERS;
+            application.customer = customer;
+
+            applicationIssRequest request = new applicationIssRequest(application);
+            return request;
+        }
 
         #region FEAT: PRINCIPAL DEBT CONVERSION
 
@@ -1832,7 +1868,7 @@ namespace Plugins.CMSGateway.Services
             attribute_fee fee = new attribute_fee
             {
                 value = 10000395,   // Limit value
-                fee_base_calc = attribute_feeFee_base_calc.FEEB0001,
+                fee_base_calc = "FEEB0001", //UAT dùng, Prod không dùng
                 fee_rate_calc = attribute_feeFee_rate_calc.FEEM0002,
                 fee_fixed_valueSpecified = true,
                 fee_fixed_value = Math.Abs(applicationRequest.OverDraftAmount).ToString(),
@@ -2151,7 +2187,7 @@ namespace Plugins.CMSGateway.Services
             customer customer = new customer
             {
                 id = "customer_1",
-                command = applicationRequest.IsNew ? customerCommand.CMMDCRUP : customerCommand.CMMDCREX,
+                command = customerCommand.CMMDCRPR, //UAT customerCommand.CMMDCRUP, Prod customerCommand.CMMDCRPR
                 customer_number = applicationRequest.CIFNumber.ToString(),
                 customer_categorySpecified = true,
                 customer_category = customerCustomer_category.CCTGORDN,
@@ -2404,35 +2440,6 @@ namespace Plugins.CMSGateway.Services
                         operation.is_reversal = 0;
                         break;
 
-                    case OperationTypeEnum.CREDIT_INDUE_INTEREST:
-                        operation.oper_reason = "BLTP1001";
-                        operation.oper_type = "OPTP0409";
-                        operation.msg_type = "MSGTPRES";
-                        operation.sttl_type = "STTT0000";
-                        operation.response_code = "RESP0001";
-                        operation.status = "OPST0100";
-                        operation.is_reversal = 0;
-                        break;
-
-                    case OperationTypeEnum.CREDIT_OVERDUE_INTEREST:
-                        operation.oper_reason = "BLTP1001";
-                        operation.oper_type = "OPTP0408";
-                        operation.msg_type = "MSGTPRES";
-                        operation.sttl_type = "STTT0000";
-                        operation.response_code = "RESP0001";
-                        operation.status = "OPST0100";
-                        operation.is_reversal = 0;
-                        break;
-
-                    case OperationTypeEnum.CREDIT_LATE_PAYMENT_FEE:
-                        operation.oper_reason = "BLTP1001";
-                        operation.oper_type = "OPTP0413";
-                        operation.msg_type = "MSGTPRES";
-                        operation.sttl_type = "STTT0000";
-                        operation.response_code = "RESP0001";
-                        operation.status = "OPST0100";
-                        break;
-
                     case OperationTypeEnum.CLOSE:
                         operation.oper_reason = AccountStatusEnum.Close;
                         operation.oper_type = "OPTP0172";
@@ -2458,6 +2465,10 @@ namespace Plugins.CMSGateway.Services
                         operation.merchant_number = requestContent.MerchantId;
                         operation.terminal_number = requestContent.TerminalId;
                         operation.originator_refnum = requestContent.OriginatorRefnum;
+                        if(FunctionBase.IsNullOrWhiteSpace(requestContent.NetworkRefnum) == false)
+                        {
+                            operation.network_refnum = requestContent.NetworkRefnum;
+                        }
                         operation.merchant_name = requestContent.MerchantName;
                         operation.merchant_street = "Default";
                         operation.merchant_city = "HCM";
@@ -2491,7 +2502,8 @@ namespace Plugins.CMSGateway.Services
                         operation.merchant_country = "704";
                         operation.terminal_type = "TRMT0004";
                         operation.terminal_number = "70009998";
-                        operation.acquirer = new participant {inst_id = 9018, network_id = 1001};
+                        operation.acquirer = new participant {inst_id = 9018, network_id = 1001, network_idSpecified = true
+                        };
                         break;
                     case OperationTypeEnum.DPP_PURCHASE_CANCEL:
                         operation.oper_type = "OPTP1504";
@@ -2532,6 +2544,34 @@ namespace Plugins.CMSGateway.Services
                         operation.is_reversal = 0;
                         break;
 
+                    case OperationTypeEnum.CREDIT_INDUE_INTEREST:
+                        operation.oper_reason = "BLTP1001";
+                        operation.oper_type = "OPTP0409";
+                        operation.msg_type = "MSGTPRES";
+                        operation.sttl_type = "STTT0000";
+                        operation.response_code = "RESP0001";
+                        operation.status = "OPST0100";
+                        operation.is_reversal = 0;
+                        break;
+                    case OperationTypeEnum.CREDIT_OVERDUE_INTEREST:
+                        operation.oper_reason = "BLTP1001";
+                        operation.oper_type = "OPTP0408";
+                        operation.msg_type = "MSGTPRES";
+                        operation.sttl_type = "STTT0000";
+                        operation.response_code = "RESP0001";
+                        operation.status = "OPST0100";
+                        operation.is_reversal = 0;
+                        break;
+                    case OperationTypeEnum.CREDIT_LATE_PAYMENT_FEE:
+                        operation.oper_reason = "BLTP1001";
+                        operation.oper_type = "OPTP0413";
+                        operation.msg_type = "MSGTPRES";
+                        operation.sttl_type = "STTT0000";
+                        operation.response_code = "RESP0001";
+                        operation.status = "OPST0100";
+                        operation.is_reversal = 0;
+                        break;
+
                     default:
                         LogController.LogError($"Invalid operation type: {requestContent.Type}");
                         return false;
@@ -2542,7 +2582,7 @@ namespace Plugins.CMSGateway.Services
                     operation = operation
                 };
 
-                LogController.LogTrace(RequestID, FunctionBase.Serialize(request), $"Request to CMS with: {requestContent.Type}");
+                LogController.LogTrace(RequestID, request, ContentEnum.Text,$"Request to CMS with: {requestContent.Type}");
 
                 operationResponse response = client.operation(new operationRequest1(request)).operationResponse;
                 operId = response.operation_response.oper_id.ToString();
@@ -2552,12 +2592,14 @@ namespace Plugins.CMSGateway.Services
             }
             catch (FaultException<fault> ex)
             {
+                requestContent.Message = ex.Detail.description;
                 LogController.LogTrace(RequestID,
                     $"WCF Fault Error in OperationType={requestContent.Type} and AccountNumber={requestContent.AccountNumber}: Code={ex.Detail.code}, Description={ex.Detail.description}");
                 return false;
             }
             catch (Exception ex)
             {
+                requestContent.Message = $"{ex.Message} {ex.InnerException?.Message}";
                 LogController.LogError(ex);
                 return false;
             }
@@ -2585,7 +2627,6 @@ namespace Plugins.CMSGateway.Services
         #endregion FEAT: PRINCIPAL DEBT CONVERSION
 
         #region REISSUE CARD
-
         public bool ReissueCard(ReissueCardRequest request, out string reissueCardID)
         {
             reissueCardID = string.Empty;
@@ -2596,6 +2637,8 @@ namespace Plugins.CMSGateway.Services
                 {
                     return false;
                 }
+				
+				IsLogMessage = false;
                 content = content.Replace("<employment_status>CSESEMPL</employment_status>", "");
                 string result = Post(ApplicationServiceURL, content, ContentEnum.SOAP);
 
@@ -2661,6 +2704,8 @@ namespace Plugins.CMSGateway.Services
                                 card_typeSpecified = true,
                                 card_type = 8017,
                                 category = "CRCG0800",
+                                card_blank_typeSpecified = true,
+                                card_blank_type= 7041,
                                 reissue_reason = ReissueReasonDict[request.Type],
                                 cardholder = new cardholder
                                 {
@@ -2676,8 +2721,121 @@ namespace Plugins.CMSGateway.Services
             applicationIssRequest applicationReq = new applicationIssRequest(application);
             return applicationReq;
         }
+        #endregion
 
-        #endregion REISSUE CARD
+        private static applicationIssRequest CreateECOMLimitRequest(ECOMLimitParam requestParams)
+        {
+            var accountObj = new account
+            {
+                id = "account_1",
+                command = accountCommand.CMMDCRUP,
+                commandSpecified = true,
+                account_number = requestParams.AccountNumber,
+                currency = "704",
+                account_type = "ACTP0130"
+            };
+
+            var serviceObj = new service
+            {
+                value = 70000001,
+                service_object = new[]
+                {
+                    new service_object
+                    {
+                        ref_id = "account_1",
+                        start_date = requestParams.DateStart,
+                        start_dateSpecified = true,
+                        attribute_limit = new[]
+                        {
+                            new attribute_limit
+                            {
+                                value = requestParams.Action,
+                                limit_sum_value = float.Parse(requestParams.LimitSumValue),
+                                limit_sum_valueSpecified =true,
+                                currency = "704",
+                                start_date = requestParams.DateStart,
+                                start_dateSpecified = true,
+                            }
+                        }
+                    }
+                }
+            };
+
+            var contractObj = new contract
+            {
+                command = contractCommand.CMMDCRUP,
+                commandSpecified = true,
+                service = new[] { serviceObj },
+                account = new[] { accountObj }
+            };
+
+            var customerObj = new customer
+            {
+                id = "customer_1",
+                command = customerCommand.CMMDEXPR,
+                customer_number = requestParams.CustomerNumber,
+                customer_category = customerCustomer_category.CCTGORDN,
+                customer_categorySpecified = true,
+                contract = contractObj
+            };
+
+            var application = new applicationType
+            {
+                application_type = applicationTypeApplication_type.APTPISSA,
+                application_flow_id = 1002,
+                application_status = applicationTypeApplication_status.APST0006,
+                operator_id = "admin",
+                institution_id = 1001,
+                agent_id = 70000010,
+                agent_idSpecified = true,
+                customer_type = applicationTypeCustomer_type.ENTTPERS,
+                customer_typeSpecified = true,
+                customer = customerObj
+            };
+
+            return new applicationIssRequest(application);
+        }
+
+        public bool EComLimit(
+            ECOMLimitParam param)
+        {
+            applicationIssRequest request = CreateECOMLimitRequest(param);
+            if (ToXML(request, out string content) == false)
+            {
+                return false;
+            }
+
+            IsLogMessage = false;
+            // Log Request
+            if (IsLog)
+            {
+                LogTrace("Send request to CMS", content);
+            }
+
+            string result = Post(ApplicationServiceURL, content, ContentEnum.SOAP);
+
+            if (IsLog)
+            {
+                LogTrace("Receive response from CMS", result);
+            }
+
+            if (FromXML(result, out XmlDocument document) == false)
+            {
+                LogController.LogTrace(RequestID, "Response XML not well form.");
+                return false;
+            }
+
+            XmlNodeList cusNumbers = document.GetElementsByTagName("customer_number");
+            XmlNodeList accounts = document.GetElementsByTagName("account_number");
+            if (cusNumbers.Count == 0 ||
+                accounts.Count == 0)
+            {
+                LogController.LogTrace(RequestID, "Response XML don't have card info.");
+                return false;
+            }
+
+            return true;
+        }
 
         public bool WithDraw(string cardNumber, int amount, out string operId)
         {
@@ -2727,237 +2885,6 @@ namespace Plugins.CMSGateway.Services
             catch (Exception ex)
             {
                 LogController.LogError($"Call CMS WithDraw Error with cardNumber {cardNumber}: {ex}");
-                return false;
-            }
-
-            return true;
-        }
-
-        private static applicationIssRequest CreateECOMLimitPerTransRequest(ECOMLimitParam requestParams)
-        {
-            var accountObj = new account
-            {
-                id = "account_1",
-                command = accountCommand.CMMDCRUP,
-                commandSpecified = true,
-                account_number = requestParams.AccountNumber,
-                currency = "704",
-                account_type = "ACTP0130"
-            };
-
-            var serviceObj = new service
-            {
-                value = 70000001,
-                service_object = new[]
-                {
-            new service_object
-            {
-                ref_id = "account_1",
-                start_date = FunctionBase.GetDate(requestParams.StartDate),
-                start_dateSpecified = true,
-                attribute_limit = new[]
-                {
-                    new attribute_limit
-                    {
-                        value = 60000071,
-                        limit_sum_value = float.Parse(requestParams.LimitSumValue),
-                        limit_sum_valueSpecified =true,
-                        currency = "704",
-                        start_date = FunctionBase.GetDate(requestParams.StartDate),
-                        start_dateSpecified = true,
-                    }
-                }
-            }
-        }
-            };
-
-            var contractObj = new contract
-            {
-                command = contractCommand.CMMDCRUP,
-                commandSpecified = true,
-                service = new[] { serviceObj },
-                account = new[] { accountObj }
-            };
-
-            var customerObj = new customer
-            {
-                id = "customer_1",
-                command = customerCommand.CMMDEXPR,
-                customer_number = requestParams.CustomerNumber,
-                customer_category = customerCustomer_category.CCTGORDN,
-                customer_categorySpecified = true,
-                contract = contractObj
-            };
-
-            var application = new applicationType
-            {
-                application_type = applicationTypeApplication_type.APTPISSA,
-                application_flow_id = 1002,
-                application_status = applicationTypeApplication_status.APST0006,
-                operator_id = "admin",
-                institution_id = 1001,
-                agent_id = 70000010,
-                agent_idSpecified = true,
-                customer_type = applicationTypeCustomer_type.ENTTPERS,
-                customer_typeSpecified = true,
-                customer = customerObj
-            };
-
-            return new applicationIssRequest(application);
-        }
-
-        private static applicationIssRequest CreateECOMDailyLimitRequest(ECOMLimitParam requestParams)
-        {
-            //account
-            var accountObj = new account
-            {
-                id = "account_1",
-                command = accountCommand.CMMDCRUP,
-                commandSpecified = true,
-                account_number = requestParams.AccountNumber,
-                currency = "704",
-                account_type = "ACTP0130"
-            };
-
-            // 2.limit
-            var serviceObj = new service
-            {
-                value = 70000001,
-                service_object = new[]
-                {
-            new service_object
-            {
-                ref_id = "account_1",
-                start_date = FunctionBase.GetDate(requestParams.StartDate),
-                attribute_limit = new[]
-                {
-                    new attribute_limit
-                    {
-                        value = 60000073,
-                        limit_sum_value = float.Parse(requestParams.LimitSumValue),
-                        limit_sum_valueSpecified =true,
-                        currency = "704",
-                        start_date = FunctionBase.GetDate(requestParams.StartDate),
-                        start_dateSpecified = true
-                    }
-                }
-
-            }
-        }
-            };
-
-            // 3.contract
-            var contractObj = new contract
-            {
-                command = contractCommand.CMMDCRUP,
-                commandSpecified = true,
-                service = new[] { serviceObj },
-                account = new[] { accountObj }
-            };
-
-            // 4.customer
-            var customerObj = new customer
-            {
-                id = "customer_1",
-                command = customerCommand.CMMDEXPR,
-                customer_number = requestParams.CustomerNumber, // <-- Dữ liệu động
-                customer_category = customerCustomer_category.CCTGORDN,
-                customer_categorySpecified = true,
-                contract = contractObj
-            };
-
-            // 5.application
-            var application = new applicationType
-            {
-                application_type = applicationTypeApplication_type.APTPISSA,
-                application_flow_id = 1002,
-                application_status = applicationTypeApplication_status.APST0006,
-                operator_id = "admin",
-                institution_id = 1001,
-                agent_id = 70000010,
-                agent_idSpecified = true,
-                customer_type = applicationTypeCustomer_type.ENTTPERS,
-                customer_typeSpecified = true,
-                customer = customerObj
-            };
-
-            // 6. Trả về đối tượng request cuối cùng để gửi đi
-            return new applicationIssRequest(application);
-        }
-
-        public bool EComLimitPerTrans(
-    ECOMLimitParam param)
-        {
-            applicationIssRequest request = CreateECOMLimitPerTransRequest(param);
-            if (ToXML(request, out string content) == false)
-            {
-                return false;
-            }
-
-            // Log Request
-            if (IsLog)
-            {
-                LogTrace("Send request to CMS", content);
-            }
-
-            string result = Post(ApplicationServiceURL, content, ContentEnum.SOAP);
-            if (IsLog)
-            {
-                LogTrace("Receive response from CMS", result);
-            }
-
-            if (FromXML(result, out XmlDocument document) == false)
-            {
-                LogController.LogTrace(RequestID, "Response XML not well form.");
-                return false;
-            }
-            //call payment 0D
-
-            XmlNodeList cusNumbers = document.GetElementsByTagName("customer_number");
-            XmlNodeList accounts = document.GetElementsByTagName("account_number");
-            if (cusNumbers.Count == 0 ||
-                accounts.Count == 0)
-            {
-                LogController.LogTrace(RequestID, "Response XML don't have card info.");
-                return false;
-            }
-
-            return true;
-        }
-
-        public bool EComDailyLimit(
-  ECOMLimitParam param)
-        {
-            applicationIssRequest request = CreateECOMDailyLimitRequest(param);
-            if (ToXML(request, out string content) == false)
-            {
-                return false;
-            }
-
-            // Log Request
-            if (IsLog)
-            {
-                LogTrace("Send request to CMS", content);
-            }
-
-            string result = Post(ApplicationServiceURL, content, ContentEnum.SOAP);
-            if (IsLog)
-            {
-                LogTrace("Receive response from CMS", result);
-            }
-
-            if (FromXML(result, out XmlDocument document) == false)
-            {
-                LogController.LogTrace(RequestID, "Response XML not well form.");
-                return false;
-            }
-            //call payment 0D
-            XmlNodeList cusNumbers = document.GetElementsByTagName("customer_number");
-            XmlNodeList accounts = document.GetElementsByTagName("account_number");
-            if (cusNumbers.Count == 0 ||
-                accounts.Count == 0)
-            {
-                LogController.LogTrace(RequestID, "Response XML don't have card info.");
                 return false;
             }
 

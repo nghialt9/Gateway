@@ -18,8 +18,6 @@ namespace Plugins.ScheduleGateway.Providers
     public class LoanApplicationContext : DataContext
     {
         private static readonly bool IsEnableAdjust;
-        private static readonly string Environment = ApplicationSetting.Get<string>(ServiceGateway.Model.Enum.SettingEnum.Environment);
-
 
         static LoanApplicationContext()
         {
@@ -62,16 +60,6 @@ namespace Plugins.ScheduleGateway.Providers
                     .Take(listF1Applications.Count)
                     .ToList();
 
-                //Init TINCARD Only For SIT Environment
-                List<string> identityTincardDatas = new List<string>
-                    {
-                        "089099015703","054198001449","086198006458","051200004909","084198003425","042099012052","054099006573","062200006443",
-                        "067196002932","049196003880","079098023689","075189004381","096199006810","080098003513","062198000026","075201005121",
-                        "054197000814","052182013245","075098001371","079193008024","092200002236","077099002659","060099003420","051200004909",
-                        "040097013208","054099006573","084200010778"
-                    };
-                
-
                 if (listApplications.Count == 0)
                 {
                     return false;
@@ -100,10 +88,6 @@ namespace Plugins.ScheduleGateway.Providers
                         case F1StageEnum.Complete:
                         case F1StageEnum.Approve:
                             application.ApprovedLimit = applicationF1.ApproveLimit;
-                            if (SourceEnum.Vapp == application.Source)
-                            {
-                                listApprovedLoan.Add(application);
-                            }
 
                             if (IsEnableAdjust)
                             {
@@ -147,7 +131,7 @@ namespace Plugins.ScheduleGateway.Providers
                             break;
                     }
 
-
+                    
                     // Reject|Cancel
                     if (decision == null)
                     {
@@ -169,11 +153,10 @@ namespace Plugins.ScheduleGateway.Providers
                     // Fix issue timeout
                     application.SubmittedApplicationNumber = applicationF1.ApplicationNumber;
                     application.CustomerNumber = applicationF1.CustomerNumber;
-                    application.CreditRequestInfo_InterestRate = applicationF1.InterestRate;
 
                     // Collect list notifications
                     if (application.Status != application.PreviousStatus
-                        && FunctionBase.IsInArray(application.Status,
+                        && FunctionBase.IsInArray(application.Status, 
                             StateEnum.SendBack,
                             StateEnum.Approved,
                             StateEnum.Rejected,
@@ -198,32 +181,20 @@ namespace Plugins.ScheduleGateway.Providers
                         {
                             if (FunctionBase.IsInArray(application.Status, StateEnum.Approved))
                             {
-                                if ((Environment == "SIT" && identityTincardDatas.Contains(application.PersonalInfo_IdentityCardNumber))
-                                                    || (Environment == "UAT" && !identityTincardDatas.Contains(application.PersonalInfo_IdentityCardNumber)))
-                                {
-                                    onlineData.ListApproved.Add(application);
-                                }
+                                onlineData.ListApproved.Add(application);
                             }
-                                
+
                             if (FunctionBase.IsInArray(application.Status, StateEnum.Rejected, StateEnum.Cancel))
                             {
-                                if ((Environment == "SIT" && identityTincardDatas.Contains(application.PersonalInfo_IdentityCardNumber))
-                                                    || (Environment == "UAT" && !identityTincardDatas.Contains(application.PersonalInfo_IdentityCardNumber)))
-                                {
-                                    onlineData.ListRejectCancel.Add(application);
-                                }
+                                onlineData.ListRejectCancel.Add(application);
                             }
 
                             if (FunctionBase.IsInArray(application.Status, StateEnum.SendBack) && FunctionBase.IsNullOrWhiteSpace(application.Note) == false)
                             {
-                                if ((Environment == "SIT" && identityTincardDatas.Contains(application.PersonalInfo_IdentityCardNumber))
-                                                    || (Environment == "UAT" && !identityTincardDatas.Contains(application.PersonalInfo_IdentityCardNumber)))
-                                {
-                                    onlineData.ListSenback.Add(application);
-                                }
+                                onlineData.ListSenback.Add(application);
                             }
-							
-							if (FunctionBase.IsInArray(application.Status, StateEnum.SendBack) && FunctionBase.IsNullOrWhiteSpace(application.Note))
+
+                            if (FunctionBase.IsInArray(application.Status, StateEnum.SendBack) && FunctionBase.IsNullOrWhiteSpace(application.Note))
                             {
                                 application.Status = application.PreviousStatus.Value;
                             }
@@ -274,7 +245,7 @@ namespace Plugins.ScheduleGateway.Providers
                 if (currentState == StateEnum.Pending)
                 {
                     context.Database.ExecuteSqlCommand(ScriptCleanData, parameters.ToArray());
-                }
+                } 
                 else if (currentState == StateEnum.Rejected)
                 {
                     context.Database.ExecuteSqlCommand(ScriptCleanRejectedData, parameters.ToArray());

@@ -21,6 +21,9 @@ namespace Plugins.CMSGateway.Providers
         public DbSet<CMSCityData> Cities { get; set; }
         public DbSet<CMSDistrictData> Districts { get; set; }
         public DbSet<CMSWardData> Wards { get; set; }
+        public DbSet<NewWardData> NewWards { get; set; }
+        public DbSet<Cities> NewCities { get; set; }
+
 
 
         public static List<CMSCityData> GetCities()
@@ -94,23 +97,21 @@ namespace Plugins.CMSGateway.Providers
 
             return result;
         }
-
-        public static bool GetCombineAddressByCode(string pCityCode, string pDistrictCode, string pWardCode)
+        // check dia chi moi
+        public static bool GetCombineAddressByCode(string pCityCode, string pWardCode)
         {
             string sql = @"
-               select 1 from
-	                city(nolock) c
-	                inner join district(nolock) d on c.CityCode = d.CityCode
-	                inner join ward(nolock) w on d.DistrictCode = w.DistrictCode
-                where
-	                c.CityCode = @pCityCode 
-	                and d.DistrictCode = @pDistrictCode 
-	                and w.WardCode = @pWardCode
+               SELECT 1
+                FROM
+                    General.dbo.Cities c (nolock)
+                    INNER JOIN General.dbo.Wards w (nolock) ON c.CityCode = w.CityCode
+                WHERE
+                    c.CityCode = @pCityCode
+                    AND w.WardCode = @pWardCode
             ";
             SqlParameter[] sqlParamaters = new SqlParameter[]
             {
                     new SqlParameter("@pCityCode", pCityCode),
-                    new SqlParameter("@pDistrictCode", pDistrictCode),
                     new SqlParameter("@pWardCode", pWardCode),
             };
 
@@ -119,6 +120,53 @@ namespace Plugins.CMSGateway.Providers
                 DbRawSqlQuery<int> entities = context.Database.SqlQuery<int>(sql, sqlParamaters);
                 return entities != null && entities.Any();
             }
+        }
+
+        public static List<Cities> GetNewCities()
+        {
+            List<Cities> result;
+            using (GeneralContext context = new GeneralContext())
+            {
+                result = context.NewCities.ToList();
+            }
+
+            return result;
+
+        }
+        public static List<NewWardData> GetNewWard()
+        {
+            List<NewWardData> result;
+            using (GeneralContext context = new GeneralContext())
+            {
+                result = context.NewWards.ToList();
+            }
+
+            return result;
+
+        }
+
+        public static Cities GetNewCity(string cityCode)
+        {
+            Cities result;
+            using (GeneralContext context = new GeneralContext())
+            {
+                result = context.NewCities
+                    .FirstOrDefault(item => item.CityCode == cityCode);
+            }
+
+            return result;
+        }
+
+        public static NewWardData GetNewWard(string wardCode)
+        {
+            NewWardData result;
+            using (GeneralContext context = new GeneralContext())
+            {
+                result = context.NewWards
+                    .FirstOrDefault(item => item.WardCode == (wardCode));
+            }
+
+            return result;
         }
 
     }

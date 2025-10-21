@@ -263,17 +263,6 @@ namespace Plugins.ApplicationGateway.Business
         {
             CacheBase.Reload<UniversitiesData>();
         }
-
-        public static List<Napas247MemberData> LoadNapas247Members()
-        {
-            return GeneralContext.GetNapas247Members();
-        }
-
-        public static List<Napas247MemberData> GetNapas247Members()
-        {
-            return CacheBase.Receive<Napas247MemberData>();
-        }
-
         public static List<PartnerPaymentData> LoadPartnerPayment()
         {
             return GeneralContext.GetPartnerPayments();

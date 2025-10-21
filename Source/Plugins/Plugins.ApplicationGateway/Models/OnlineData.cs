@@ -18,9 +18,9 @@ namespace Plugins.ApplicationGateway.Models
         public string PasswordEncypt { get; set; }
         public string AccountNumber { get; set; }
         public string Email { get; set; }
-        public bool IsVerifyEmail { get; set; }
+        public string IsVerifyEmail { get; set; }
         public string IsSMS { get; set; }
-        public bool IsLock { get; set; }
+        public string IsLock { get; set; }
         public string CIFNumber { get; set; }
         public string IdentityNumber { get; set; }
         public string FullName { get; set; }

@@ -7,7 +7,6 @@
         public const string ApplicationGUID = "ApplicationGUID";
         public const string ApplicationName = "ApplicationName";
         public const string ApplicationPath = "ApplicationPath";
-        public const string Environment = "Environment";
 
 
         // SERVICE CONFIGURATION

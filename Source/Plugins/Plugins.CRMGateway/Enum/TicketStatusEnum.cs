@@ -1,6 +1,4 @@
-﻿using System.Collections.Generic;
-
-namespace Plugins.CRMGateway.Enum
+﻿namespace Plugins.CRMGateway.Enum
 {
     public class TicketStatusEnum
     {
@@ -9,21 +7,5 @@ namespace Plugins.CRMGateway.Enum
         public const string Done = "D03";
         public const string Failure = "F04";
         public const string FailureAuto = "F05";
-
-        private static readonly Dictionary<string, string> StatusMap = new Dictionary<string, string>
-        {
-            {  New, CRMStatusEnum.InProgress },
-            {  SendBack, CRMStatusEnum.SendBack },
-            {  Done, CRMStatusEnum.Approve },
-            {  Failure, CRMStatusEnum.Reject },
-            {  FailureAuto, CRMStatusEnum.AutoReject }
-        };
-
-        public static string GetCRMStatus(string code)
-        {
-            return StatusMap.ContainsKey(code)
-                ? StatusMap[code]
-                : code;
-        }
     }
 }

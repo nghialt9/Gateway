@@ -11,6 +11,7 @@ namespace Plugins.CMSGateway.Models
     public class PaymentPlanRefundData
     {
         [Key]
+        [DataMember]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public long PaymentPlanRefundId { get; set; }
 
@@ -36,6 +37,7 @@ namespace Plugins.CMSGateway.Models
         public string DppId { get; set; }
 
         [NotMapped]
+        [DataMember]
         public byte Tenor { get; set; }
 
         [DataMember]
@@ -60,6 +62,10 @@ namespace Plugins.CMSGateway.Models
         public long DateTimeModify { get; set; } = Now;
 
         private static long Now { get { return FunctionBase.GetDateTimeModify(); } }
+
+        [NotMapped]
+        [DataMember]
+        public DppInfo DppInfo { get; set; }
     }
 
     public class PaymentPlanRefund : PaymentPlanCache

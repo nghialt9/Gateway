@@ -6,6 +6,5 @@ namespace Plugins.NotificationGateway.Enums
     {
         public const string Excel = MediaTypeNames.Application.Octet;
         public const string Pdf = MediaTypeNames.Application.Pdf;
-
     }
 }

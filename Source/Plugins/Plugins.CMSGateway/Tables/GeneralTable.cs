@@ -5,5 +5,8 @@
         public const string TableCity = "City";
         public const string TableDistrict = "District";
         public const string TableWard = "Ward";
+        public const string TableNewCities = "Cities";
+        public const string TableNewWards = "Wards";
+
     }
 }

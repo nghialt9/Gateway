@@ -1,5 +1,6 @@
 ﻿using Plugins.PaymentGateway.Business;
 using Plugins.PaymentGateway.Enum;
+using Plugins.PaymentGateway.Helpers;
 using Plugins.PaymentGateway.Models;
 using Plugins.PaymentGateway.Models.DebtConversion;
 using Plugins.PaymentGateway.Models.Disbursement;
@@ -28,41 +29,6 @@ namespace Plugins.PaymentGateway.Services
                 Config = CacheBase.Receive<DebtConversionConfig>(CacheKeyNameEnum.DebtConversionConfig);
             }
         }
-
-        #region UTILS
-
-        private static Thread SpawnThread(Semaphore semaphore, ThreadStart threadStart)
-        {
-            semaphore.WaitOne();
-            Thread thread = new Thread(() =>
-            {
-                try
-                {
-                    threadStart();
-                }
-                finally { semaphore.Release(); }
-            });
-            return thread;
-        }
-
-        public static IEnumerable<List<T>> Batches<T>(List<T> source, int length)
-        {
-            if (length <= 0)
-                throw new ArgumentException("length = " + length);
-
-            int size = source.Count;
-            if (size <= 0)
-                yield return new List<T>();
-
-            int fullChunks = (size - 1) / length;
-
-            for (int i = 0; i <= fullChunks; i++)
-            {
-                yield return source.GetRange(i * length, i == fullChunks ? size - i * length : length);
-            }
-        }
-
-        #endregion
 
         public bool ConvertPrincipalDebt(DebtConversionRequest request, out string description)
         {
@@ -96,14 +62,18 @@ namespace Plugins.PaymentGateway.Services
 
             foreach (DebtConversionData data in datas)
             {
-                if (Config.ProcessingAccount.TryGetValue(data.Id, out string value) &&
-                    data.AccountNumber == value)
+                if (Config.ProcessingIds == null)
                 {
-                    LogController.LogTrace(RequestID, $"AccountNumber {data.AccountNumber} is processing...");
+                    Config.ProcessingIds = new HashSet<long>();
+                }
+                else if (Config.ProcessingIds.Contains(data.Id))
+                {
+                    LogController.LogTrace(RequestID, $"Id {data.Id} AccountNumber {data.AccountNumber} is processing...");
                     continue;
                 }
 
-                Config.ProcessingAccount.Add(data.Id, data.AccountNumber);
+                Config.ProcessingIds.Add(data.Id);
+                CacheBase.Update(CacheKeyNameEnum.DebtConversionConfig, Config);
 
                 if (DebtConversionTypeEnum.Conversion == request.Type)
                 {
@@ -112,7 +82,7 @@ namespace Plugins.PaymentGateway.Services
                     data.ProductId = Config.ProductId;
                 }
 
-                Thread thread = SpawnThread(
+                Thread thread = CommonHelper.SpawnThread(
                     SemaphoreDebtConversion,
                     () =>
                     {
@@ -421,7 +391,8 @@ namespace Plugins.PaymentGateway.Services
             }
             finally
             {
-                Config.ProcessingAccount.Remove(data.Id);
+                Config.ProcessingIds.Remove(data.Id);
+                CacheBase.Update(CacheKeyNameEnum.DebtConversionConfig, Config);
             }
         }
 
@@ -453,7 +424,7 @@ namespace Plugins.PaymentGateway.Services
             accountDict = new Dictionary<string, AccountInfo>();
 
             List<string> accountNumbers = datas.Select(item => item.AccountNumber).ToList();
-            var batchAccountNumber = Batches(accountNumbers, 50);
+            var batchAccountNumber = CommonHelper.Batches(accountNumbers);
 
             foreach (List<string> list in batchAccountNumber)
             {

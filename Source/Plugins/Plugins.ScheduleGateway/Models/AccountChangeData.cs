@@ -3,6 +3,7 @@
     public class AccountChangeData
     {
         public string UserId { get; set; }
+        public string AccountNumber { get; set; }
         public long Version { get; set; }
         public string ChangeType { get; set; }
         public string UserStatus { get; set; }

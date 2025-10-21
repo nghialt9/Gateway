@@ -16,18 +16,18 @@ namespace Plugins.CMSGateway.Models
         public string AccountStatus { get; set; }
         public string CurrencyCode { get; set; }
 
-        public long? CardID { get; set; }
+        public long CardID { get; set; }
         public string CardNumber { get; set; }
-        public int? MemNumber { get; set; }
+        public int MemNumber { get; set; }
         public string CardType { get; set; }
         public string CardState { get; set; }
         public string CardStatus { get; set; }
         public long ProductID { get; set; }
-        public int? InterestRate { get; set; }
+        public int InterestRate { get; set; }
         public decimal CardLimit { get; set; }
         public string InvoiceDay { get; set; }
         public string ApplicationNumber { get; set; }
-        public int? PINCount { get; set; }
+        public int PINCount { get; set; }
 
         public List<InvoiceData> Invoices { get; set; }
 

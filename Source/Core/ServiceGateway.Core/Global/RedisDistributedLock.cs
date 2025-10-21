@@ -1,154 +1,167 @@
 ﻿using System;
+using System.Net.Sockets;
 using ServiceGateway.Log.Controllers;
 using ServiceStack.Redis;
 
 namespace ServiceGateway.Core.Global
 {
-    /// <summary>
-    /// Distributed lock bằng Redis:
-    /// - Acquire: SET key token NX PX ttl  (atomic, luôn có TTL)
-    /// - Release: Lua check token rồi DEL   (tránh xóa nhầm)
-    /// - Renew:   Lua check token rồi PEXPIRE
-    /// Lưu ý: RedisClient của ServiceStack không thread-safe => mọi thao tác đều lock(Sync).
-    /// </summary>
     public static class RedisDistributedLock
     {
-        private static readonly RedisClient Client =
-            RedisCacheBase.Register(typeof(RedisDistributedLock).FullName, 5);
+        // TTL mặc định: chỉnh theo nghiệp vụ; nếu xử lý lâu, hãy gọi Renew()
+        private static readonly TimeSpan DefaultTtl = TimeSpan.FromSeconds(30);
 
-        private static readonly object Sync = new object();
-        private static readonly TimeSpan DefaultTtl = TimeSpan.FromMinutes(5);
+        private static string Key(string key) => "lock:" + key;
 
-        private static string Key(string key) => $"lock:{key}";
+        // Lua (atomic)
+        private const string AcquireLua = @"return redis.call('SET', KEYS[1], ARGV[1], 'NX', 'PX', ARGV[2]) and 1 or 0";
+        private const string ReleaseLua = @"if redis.call('GET', KEYS[1]) == ARGV[1] then return redis.call('DEL', KEYS[1]) else return 0 end";
+        private const string RenewLua = @"if redis.call('GET', KEYS[1]) == ARGV[1] then return redis.call('PEXPIRE', KEYS[1], ARGV[2]) else return 0 end";
 
-        // Lua: acquire bằng SET NX PX (trả 1 nếu OK, 0 nếu đã tồn tại)
-        private const string AcquireLua = @"
-            local r = redis.call('SET', KEYS[1], ARGV[1], 'PX', ARGV[2], 'NX')
-            if r then return 1 else return 0 end";
+        // ---- tạo client theo cấu hình hiện tại (DB=1), có AUTH từ ApplicationSetting qua RedisCacheBase ----
+        private static RedisClient CreateClient() => RedisCacheBase.Register(typeof(RedisDistributedLock).FullName, 1);
 
-        // Lua: release an toàn (chỉ DEL nếu token khớp)
-        private const string ReleaseLua = @"
-            if redis.call('GET', KEYS[1]) == ARGV[1] then
-              return redis.call('DEL', KEYS[1])
-            else
-              return 0
-            end";
-
-        // Lua: renew TTL an toàn (chỉ PEXPIRE nếu token khớp)
-        private const string RenewLua = @"
-            if redis.call('GET', KEYS[1]) == ARGV[1] then
-              return redis.call('PEXPIRE', KEYS[1], ARGV[2])
-            else
-              return 0
-            end";
-
-        /// <summary>
-        /// Thử acquire lock theo key. Trả về true và token nếu thành công; nếu không, token = null.
-        /// Luôn thiết lập TTL để tránh khóa mồ côi (TTL = -1).
-        /// </summary>
+        // ---- Acquire (retry ngắn, xử NOAUTH đúng cách vì client nào cũng đã AUTH) ----
         public static bool TryAcquire(string key, out string token, TimeSpan? ttl = null)
         {
             token = Guid.NewGuid().ToString("N");
-            string lockKey = Key(key);
-            long ms = (long)(ttl ?? DefaultTtl).TotalMilliseconds;
+            var lockKey = Key(key);
+            var ms = ((long)(ttl ?? DefaultTtl).TotalMilliseconds).ToString();
 
-            try
+            const int maxRetry = 2;
+            for (int i = 0; i <= maxRetry; i++)
             {
-                lock (Sync)
+                try
                 {
-                    var ok = Client.ExecLuaAsInt(AcquireLua, new[] { lockKey }, new[] { token, ms.ToString() }) == 1;
-                    if (!ok) token = null;
-                    return ok;
+                    using (var c = CreateClient())
+                    {
+                        var ok = c.ExecLuaAsInt(AcquireLua, new[] { lockKey }, new[] { token, ms }) == 1;
+                        if (!ok) token = null;
+                        return ok;
+                    }
                 }
+                catch (RedisResponseException rre)
+                {
+                    // Nếu gặp NOAUTH tại đây -> cấu hình Redis password sai trong ApplicationSetting
+                    if (rre.Message != null && rre.Message.IndexOf("NOAUTH", StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        LogController.LogError(new Exception($"[LockAcquire] NOAUTH key={key}. Kiểm tra CachePassword/ACL.", rre));
+                        token = null; return false;
+                    }
+                    if (i == maxRetry)
+                    {
+                        LogController.LogError($"[LockAcquire] redis error key={key}: {rre.Message}");
+                        token = null; return false;
+                    }
+                }
+                catch (SocketException sex)
+                {
+                    if (i == maxRetry)
+                    {
+                        LogController.LogError($"[LockAcquire] socket error key={key}: {sex.Message}");
+                        token = null; return false;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    LogController.LogError(new Exception($"TryAcquire lock error key={key}", ex));
+                    token = null; return false;
+                }
+                // backoff rất ngắn
+                System.Threading.Thread.Sleep(20 + (Environment.TickCount & 7));
             }
-            catch (Exception ex)
-            {
-                LogController.LogError(new Exception($"TryAcquire lock error key={key}", ex));
-                token = null;
-                return false;
-            }
+
+            token = null;
+            return false;
         }
 
-        /// <summary>
-        /// Nhả khóa theo token (an toàn, không xóa nhầm).
-        /// </summary>
+        // ---- Release (best-effort, timeout ngắn) ----
         public static void Release(string key, string token)
         {
             if (string.IsNullOrEmpty(token)) return;
-            string lockKey = Key(key);
+            var lockKey = Key(key);
+
             try
             {
-                lock (Sync)
+                using (var c = CreateClient())
                 {
-                    Client.ExecLuaAsInt(ReleaseLua, new[] { lockKey }, new[] { token });
+                    TryTightenTimeout(c, 1200); // tránh treo 10s khi mạng chập chờn
+                    c.ExecLuaAsInt(ReleaseLua, new[] { lockKey }, new[] { token });
                 }
+            }
+            catch (RedisResponseException rre)
+            {
+                LogController.LogError($"[LockRelease] redis error key={key}: {rre.Message}");
+            }
+            catch (SocketException sex)
+            {
+                LogController.LogError($"[LockRelease] socket error key={key}: {sex.Message}");
             }
             catch (Exception ex)
             {
-                LogController.LogError(new Exception($"Release lock error key={key}", ex));
+                // Release lỗi không phải lỗi nghiệp vụ; lock sẽ tự hết theo TTL
+                LogController.LogError($"[LockRelease] non-critical error key={key}: {ex.Message}");
             }
         }
 
-        /// <summary>
-        /// Gia hạn TTL cho khóa nếu bạn vẫn là owner (token đúng).
-        /// </summary>
+        // ---- Renew ----
         public static bool Renew(string key, string token, TimeSpan? ttl = null)
         {
             if (string.IsNullOrEmpty(token)) return false;
-            string lockKey = Key(key);
-            long ms = (long)(ttl ?? DefaultTtl).TotalMilliseconds;
+            var lockKey = Key(key);
+            var ms = ((long)(ttl ?? DefaultTtl).TotalMilliseconds).ToString();
 
-            try
+            const int maxRetry = 1;
+            for (int i = 0; i <= maxRetry; i++)
             {
-                lock (Sync)
+                try
                 {
-                    return Client.ExecLuaAsInt(RenewLua, new[] { lockKey }, new[] { token, ms.ToString() }) == 1;
+                    using (var c = CreateClient())
+                    {
+                        return c.ExecLuaAsInt(RenewLua, new[] { lockKey }, new[] { token, ms }) == 1;
+                    }
                 }
+                catch (RedisResponseException rre)
+                {
+                    if (rre.Message != null && rre.Message.IndexOf("NOAUTH", StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        LogController.LogError(new Exception($"[LockRenew] NOAUTH key={key}. Kiểm tra CachePassword/ACL.", rre));
+                        return false;
+                    }
+                    if (i == maxRetry)
+                    {
+                        LogController.LogError($"[LockRenew] redis error key={key}: {rre.Message}");
+                        return false;
+                    }
+                }
+                catch (SocketException sex)
+                {
+                    if (i == maxRetry)
+                    {
+                        LogController.LogError($"[LockRenew] socket error key={key}: {sex.Message}");
+                        return false;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    LogController.LogError(new Exception($"Renew lock error key={key}", ex));
+                    return false;
+                }
+                System.Threading.Thread.Sleep(20 + (Environment.TickCount & 7));
             }
-            catch (Exception ex)
-            {
-                LogController.LogError(new Exception($"Renew lock error key={key}", ex));
-                return false;
-            }
+
+            return false;
         }
 
-        /// <summary>
-        /// (Tiện ích) Đọc token đang giữ lock (debug/diagnostics).
-        /// </summary>
-        public static string GetOwnerToken(string key)
+        private static void TryTightenTimeout(RedisClient c, int ms)
         {
-            string lockKey = Key(key);
             try
             {
-                lock (Sync)
-                {
-                    return Client.GetValue(lockKey);
-                }
+                c.ConnectTimeout = ms;
+                c.SendTimeout = ms;
+                c.ReceiveTimeout = ms;
+                c.RetryTimeout = ms;
             }
-            catch (Exception ex)
-            {
-                LogController.LogError(new Exception($"GetOwnerToken error key={key}", ex));
-                return null;
-            }
-        }
-
-        /// <summary>
-        /// (Cẩn trọng) Force release: xóa khóa bất kể token (chỉ dùng khi chắc chắn khóa mồ côi).
-        /// </summary>
-        public static void ForceRelease(string key)
-        {
-            string lockKey = Key(key);
-            try
-            {
-                lock (Sync)
-                {
-                    Client.Del(lockKey);
-                }
-            }
-            catch (Exception ex)
-            {
-                LogController.LogError(new Exception($"ForceRelease lock error key={key}", ex));
-            }
+            catch { /* ignore */ }
         }
     }
 }

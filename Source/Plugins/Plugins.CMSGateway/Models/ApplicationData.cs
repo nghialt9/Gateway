@@ -14,7 +14,6 @@
 
         //Instant Card
         public bool IsNew { get; set; } = true;
-
         public string AccountNumber { get; set; }
         public string CardNumber { get; set; }
         public int Duration { get; set; }

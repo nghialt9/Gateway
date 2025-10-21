@@ -2,7 +2,6 @@
 using Plugins.ApplicationGateway.Models;
 using ServiceGateway.Core.Functions;
 using ServiceGateway.Model.Enum;
-using System.Collections.Generic;
 
 namespace Plugins.ApplicationGateway.Functions
 {

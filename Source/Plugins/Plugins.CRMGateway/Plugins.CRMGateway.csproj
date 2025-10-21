@@ -46,7 +46,6 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Business\Fasmo06Business.cs" />
     <Compile Include="Business\ProfileHistoryBusiness.cs" />
     <Compile Include="Business\CMSBusiness.cs" />
     <Compile Include="Business\CRMCustomerServiceBusiness.cs" />
@@ -54,13 +53,6 @@
     <Compile Include="Business\VisionBusiness.cs" />
     <Compile Include="Business\EContractBusiness.cs" />
     <Compile Include="Enum\ActiveVirtualActiveOmniEnum.cs" />
-    <Compile Include="Enum\CRMDisbursementTicketStatusEnum.cs" />
-    <Compile Include="Enum\CustomerDisbursementStatusEnum.cs" />
-    <Compile Include="Enum\CustomerDisbursementStepAPIEnum.cs" />
-    <Compile Include="Enum\CustomerDisbursementStepEnum.cs" />
-    <Compile Include="Enum\CustomerDisbursementTypeEnum.cs" />
-    <Compile Include="Enum\CustomerDisbursementUpdateTicketStatusEnum.cs" />
-    <Compile Include="Enum\DisbursementStatusEnum.cs" />
     <Compile Include="Enum\FunctionAPIEnum.cs" />
     <Compile Include="Enum\SMSStatusEnum.cs" />
     <Compile Include="Enum\CardStatusEnum.cs" />
@@ -71,10 +63,6 @@
     <Compile Include="Enum\PluginFieldEnum.cs" />
     <Compile Include="Enum\PluginSettingEnum.cs" />
     <Compile Include="Enum\TicketStatusEnum.cs" />
-    <Compile Include="Enum\TicketTypeEnum.cs" />
-    <Compile Include="Functions\CRMTicketDisbursementApproveFunction.cs" />
-    <Compile Include="Functions\CRMBankAccountQueryFunction.cs" />
-    <Compile Include="Functions\CRMDisbursementTicketSyncFunction.cs" />
     <Compile Include="Functions\CRMGetDataByKeyFunction.cs" />
     <Compile Include="Functions\CRMGetListTicketFunction.cs" />
     <Compile Include="Functions\CRMCreateInsuranceFunction.cs" />
@@ -90,8 +78,6 @@
     <Compile Include="Functions\CRMNotiReplaceCardFunction.cs" />
     <Compile Include="Functions\CRMImportCardRenewalStudentFunction.cs" />
     <Compile Include="Functions\CRMGetNumberLockUnlockCardFunction.cs" />
-    <Compile Include="Functions\CRMTicketDisbursementSaveFunction.cs" />
-    <Compile Include="Functions\CRMTicketHistoryQueryFunction.cs" />
     <Compile Include="Functions\CRMTicketQueryFunction.cs" />
     <Compile Include="Functions\CRMTicketResetFunction.cs" />
     <Compile Include="Functions\CRMCreateTicketFromVappFunction.cs" />
@@ -105,45 +91,28 @@
     <Compile Include="Models\CreateTicketFromPortalData.cs" />
     <Compile Include="Models\CreateTicketFromVappRequestData.cs" />
     <Compile Include="Models\CRMCardRenewalStudentData.cs" />
-    <Compile Include="Models\CRMDisbursementRequestData.cs" />
     <Compile Include="Models\CRMDocumentData.cs" />
-    <Compile Include="Models\CRMFaceVerifyData.cs" />
     <Compile Include="Models\CRMRequestData.cs" />
     <Compile Include="Models\CRMResponseData.cs" />
     <Compile Include="Models\CustomerAccountData.cs" />
-    <Compile Include="Models\CustomerDisbursementData.cs" />
     <Compile Include="Models\EContractData.cs" />
     <Compile Include="Models\AccountData.cs" />
     <Compile Include="Models\InsuranceData.cs" />
     <Compile Include="Models\InsuranceRequestData.cs" />
     <Compile Include="Models\IsSMSData.cs" />
-    <Compile Include="Models\LendinggwBaseResponseData.cs" />
-    <Compile Include="Models\LendinggwBVBInquiryData.cs" />
-    <Compile Include="Models\LendinggwBVBInquiryEscrowAccountData.cs" />
-    <Compile Include="Models\LendinggwDisbursementCompletionData.cs" />
-    <Compile Include="Models\LendinggwDisbursementTransferData.cs" />
-    <Compile Include="Models\LendinggwFundTransferData.cs" />
-    <Compile Include="Models\LendinggwQueryStatusData.cs" />
-    <Compile Include="Models\LendinggwReversalDisbursementData.cs" />
-    <Compile Include="Models\LendinggwTokenData.cs" />
-    <Compile Include="Models\NotificationRequestData.cs" />
     <Compile Include="Models\ProfileData.cs" />
     <Compile Include="Models\ProfileHistoryData.cs" />
     <Compile Include="Models\TicketData.cs" />
-    <Compile Include="Models\TicketDisbursementRequestData.cs" />
     <Compile Include="Models\TicketDocumentData.cs" />
     <Compile Include="Models\CreateTicketFromVappData.cs" />
     <Compile Include="Models\NumberLockUnlockCardData.cs" />
     <Compile Include="Models\UpdateTicketFromVappData.cs" />
     <Compile Include="Models\TicketRequestData.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="Providers\DisbursementContext.cs" />
     <Compile Include="Providers\ProfileContext.cs" />
     <Compile Include="Providers\TicketContext.cs" />
     <Compile Include="Services\CRMService.cs" />
-    <Compile Include="Services\LendinggwService.cs" />
     <Compile Include="Tables\PortalModuleTable.cs" />
-    <Compile Include="Tables\DisbursementTable.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\Core\ServiceGateway.Core\ServiceGateway.Core.csproj">

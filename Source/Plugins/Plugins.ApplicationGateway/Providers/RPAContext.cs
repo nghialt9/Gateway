@@ -22,8 +22,6 @@ namespace Plugins.ApplicationGateway.Providers
 
         public DbSet<ApplicationRPAData> ApplicationRPAs { get; set; }
 
-        public DbSet<RPACheckDomainData> ApplicationCheckDomainRPA { get; set; }
-
         public static ApplicationRPAData GetApplicationRPA(string applicationNumber)
         {
             using (RPAContext context = new RPAContext())
@@ -151,75 +149,5 @@ namespace Plugins.ApplicationGateway.Providers
                 return true;
             }
         }
-
-        public static bool CreateApplicationRPACheckDomain(string applId, string email)
-        {
-            using (RPAContext context = new RPAContext())
-            {
-
-                RPACheckDomainData source = context.ApplicationCheckDomainRPA
-                    .FirstOrDefault(item => item.ApplicationNumber == applId);
-                if (source != null)
-                {
-                    return false;
-                }
-
-                source = new RPACheckDomainData();
-                source.ApplicationNumber = applId;
-                source.Email = email;
-                source.StatusFunction = "Request";
-                source.CreateAt = DateTime.Now;
-                source.ModifiredAt = DateTime.Now; 
-                context.ApplicationCheckDomainRPA.Add(source);
-                context.SaveChanges();
-                return true;
-            }
-        }
-
-        public static bool UpdateInfoCheckDomain(RPACheckDomainResponseData requestContent, ApplicationRPAData appRPA)
-        {
-            using (RPAContext context = new RPAContext())
-            {
-                RPACheckDomainData source = context.ApplicationCheckDomainRPA
-                    .FirstOrDefault(item => item.ApplicationNumber == requestContent.ApplicationNumber);
-                if (source == null)
-                {
-                    return false;
-                }
-
-                source.StatusFunction = requestContent.StatusFunction;
-                source.Domain = requestContent.Domain;
-                source.DomainOwner = requestContent.DomainOwner;
-                source.RegisterDate = requestContent.RegisterDate;
-                source.ExpiredDate = requestContent.ExpiredDate;
-                source.Status = FunctionBase.Serialize(requestContent.Status);
-                source.CompanyTaxCode = requestContent.CorporateTaxCode;
-                source.CompanyAddress = requestContent.CompanyAddress;
-                source.CompanyProvince = requestContent.CompanyCity;
-                source.DateOfEstablishment = requestContent.CompanyEstablishmentDate;
-                source.CompanyType = requestContent.CompanyType;
-                source.IndustryCode = requestContent.BusinessActivityCode;
-                source.WorkingYear = requestContent.WorkingYear;
-                if (string.IsNullOrWhiteSpace(appRPA.CompanyName) || string.IsNullOrWhiteSpace(requestContent.CompanyName))
-                {
-                    source.CompanyNameComparisonResult = "Thiếu dữ liệu so sánh";
-                }
-                else
-                {
-                    source.CompanyNameComparisonResult = appRPA.CompanyName == requestContent.CompanyName ? "Match" : "Unmatch";
-                }
-                if (string.IsNullOrWhiteSpace(appRPA.CorporateTaxCode) || string.IsNullOrWhiteSpace(requestContent.CorporateTaxCode))
-                {
-                    source.TaxCodeComparisonResult = "Thiếu dữ liệu so sánh";
-                }
-                else
-                {
-                    source.TaxCodeComparisonResult = appRPA.CorporateTaxCode == requestContent.CorporateTaxCode ? "Match" : "Unmatch";
-                }
-                source.ModifiredAt = DateTime.Now;
-                context.SaveChanges();
-                return true;
-            }
-        }
-    }
+    }  
 }

@@ -1,6 +1,5 @@
 ﻿using Plugins.ApplicationGateway.Enum;
 using Plugins.ApplicationGateway.Models;
-using Plugins.ApplicationGateway.Models.DOP;
 using Plugins.ApplicationGateway.Models.RequestModels;
 using Plugins.ApplicationGateway.Providers;
 using Plugins.ApplicationGateway.Services;
@@ -33,11 +32,18 @@ namespace Plugins.ApplicationGateway.Business
         public static bool DeleteOrder(string request)
          => ApplicationContext.DeleteOrder(request);
 
-        public static DOPOrderReceiveResponse DopOrderReceive(string requestID, string orderCode, string phoneNumber)
+        public static bool DopOrderReceive(string requestID, string orderCode, string phoneNumber)
         {
-            CardDeliveryService service = new CardDeliveryService(requestID);
+            try
+            {
+                return new DopService(requestID).SendOrderCode(phoneNumber, orderCode);
+            }
+            catch (Exception ex)
+            {
+                LogController.LogError(ex);
+            }
 
-            return service.DOPOrderReceive(requestID, orderCode, phoneNumber);
+            return true;
         }
 
         public static bool CreateCardDelivery(string requestID, CardDeliveryData request, out string message)
@@ -61,7 +67,6 @@ namespace Plugins.ApplicationGateway.Business
             message = "Tạo đơn thất bại";
             return false;
         }
-
         public static bool ReCreateCardDelivery(string requestID, CardDeliveryData request, out string message)
         {
             CardDeliveryService service = new CardDeliveryService(requestID);
@@ -156,6 +161,171 @@ namespace Plugins.ApplicationGateway.Business
 
             responseCode = ResponseEnum.BadRequest;
             return false;
+        }
+
+        public static bool CardReDelivery(
+            string requestID,
+            string deliveryAddress,
+            string phoneNumber,
+            string accountNumber,
+            string cifNumber,
+            out string responseCode,
+            out string description)
+        {
+            var cardList = ApplicationContext.QueryCardDelivery(phoneNumber);
+            if (!cardList.Any())
+            {
+                responseCode = ResponseEnum.BadRequest;
+                description = "Chưa có thông tin thông tin giao nhận";
+                LogController.LogTrace(requestID, "No delivery information yet!");
+                return false;
+            }
+
+            var resCard = cardList.Select(s => new { s.ID, s.Status, s.ExternalCode }).OrderByDescending(s => s.ID).FirstOrDefault();
+            TicketData ticketData = GetLatestTicket(requestID, cifNumber, TicketTypeEnum.TicketTypeReDelivery, resCard.ExternalCode);
+            if (ticketData != null)
+            {
+                if (string.IsNullOrEmpty(ticketData.RequestStatus))
+                {
+                    responseCode = ResponseEnum.BadRequest;
+                    description = "Yêu cầu của Quý khách đang được xử lý, xin vui lòng đợi thông báo từ VietCredit hoặc liên hệ 19006515 để được hổ trợ. Xin cảm ơn";
+                    LogController.LogTrace(requestID, "Created card delivery ticket.");
+                    return false;
+                }
+
+                if (ticketData.DateTimeSync != 0)
+                {
+                    DateTime now = DateTime.Now;
+                    int reExecutionTime = PluginSetting.Get<int>(PluginSettingEnum.ReExecutionTime);
+                    DateTime dateTimeSync = DateTime.ParseExact(ticketData.DateTimeSync.ToString(), "yyyyMMddHHmmss", null);
+                    TimeSpan working = now.Subtract(dateTimeSync);
+                    if (working.TotalSeconds < reExecutionTime)
+                    {
+                        var remaining = reExecutionTime - working.TotalSeconds;
+                        var hours = (int)(remaining / 3600);
+                        var min = (int)(remaining % 3600 / 60);
+                        var seconds = (int)(remaining % 3600 % 60);
+                        if (ticketData.RequestStatus == CRMTicketStatusEnum.Done03 || ticketData.RequestStatus == CRMTicketStatusEnum.Failure)
+                        {
+                            responseCode = ResponseEnum.BadRequest;
+                            description = $"Vui lòng thực hiện lại sau {hours} giờ {min} phút {seconds} giây";
+                            LogController.LogTrace(requestID, "Your request has been approved.");
+                            return false;
+                        }
+                    }
+                }
+            }
+
+            //Kiểm tra trạng thái delivery
+            if (resCard.Status != CardDeliveryEnum.CHOXULY && resCard.Status != CardDeliveryEnum.CHOCHUYENHOAN && resCard.Status != CardDeliveryEnum.DACHUYENHOAN)
+            {
+                responseCode = ResponseEnum.BadRequest;
+                description = "Tình trạng chuyển phát thẻ không là chờ xử lý, chờ chuyển hoàn hoặc đã chuyển hoàn nên không thể thực hiện giao lại thẻ";
+                LogController.LogTrace(requestID, "The card delivery status is not pending, waiting for refund or refunded, so the card cannot be re-delivered!");
+                return false;
+            }
+
+            string subject = TicketTypeEnum.SubjectReDelivery;
+            string fieldDetail = TicketTypeEnum.SubjectReDelivery;
+            string desc = $"KH muốn nhận thẻ về địa chỉ {deliveryAddress}";
+            ResponseData responseInfo = new ResponseData();
+            responseInfo = CreateTicketFromVapp(requestID, accountNumber, cifNumber, phoneNumber, subject, fieldDetail, desc, TicketTypeEnum.TicketTypeReDelivery, deliveryAddress, resCard.ExternalCode);
+            responseCode = responseInfo.ResponseCode;
+            description = responseInfo.Description;
+            bool result = responseCode == ResponseEnum.Success;
+
+            if (!result)
+            {
+                LogController.LogTrace(requestID, "Create ticket failded!");
+            }
+            return result;
+        }
+
+        public static TicketData GetLatestTicket(
+            string requestID,
+            string cifNumber,
+            string ticketType,
+            string externalCode
+        )
+        {
+            bool resTicket = GetListTicket(
+                requestID,
+                cifNumber,
+                ticketType,
+                out List<TicketData> ticketData,
+                out string resp,
+                out string desc);
+            TicketData result = new TicketData();
+
+            if (resTicket)
+            {
+                if (ticketData.Any())
+                {
+                    result = ticketData.OrderByDescending(m => m.TicketID).FirstOrDefault(m => m.ExternalCode == externalCode);
+                }
+                else
+                {
+                    result = null;
+                }
+            }
+
+            return result;
+        }
+
+        public static bool GetListTicket(
+            string requestID,
+            string cifNumber,
+            string ticketType,
+            out List<TicketData> ticket,
+            out string responseCode,
+            out string description)
+        {
+            Dictionary<string, string> data = new Dictionary<string, string>();
+            data.Add(PluginFieldEnum.CIFNumber, cifNumber);
+            data.Add(PluginFieldEnum.TicketType, ticketType);
+
+            RequestData requestInfo = new RequestData();
+            requestInfo.RequestID = requestID;
+            requestInfo.Function = FunctionAPIEnum.CRMGetListTicket;
+            requestInfo.Data = FunctionBase.Serialize(data);
+
+            ResponseData responseInfo = CoreBusiness.Execute(requestInfo);
+            responseCode = responseInfo.ResponseCode;
+            description = responseInfo.Description;
+
+            ticket = null;
+            bool result = responseInfo.ResponseCode == ResponseEnum.Success;
+            if (result)
+            {
+                ticket = FunctionBase.Deserialize<List<TicketData>>(responseInfo.Data);
+            }
+
+            return result;
+        }
+
+        public static ResponseData CreateTicketFromVapp(
+            string requestID, string accountNumber, string cifNumber, string phoneNumber, string subject, string fieldDetail,
+            string description, string ticketType, string deliveryAddress, string externalCode)
+        {
+            Dictionary<string, object> data = new Dictionary<string, object>();
+            data.Add(PluginFieldEnum.CIFNumber, cifNumber);
+            data.Add(PluginFieldEnum.AccountNumber, accountNumber);
+            data.Add(PluginFieldEnum.PhoneNumber, phoneNumber);
+            data.Add(PluginFieldEnum.Subject, subject);
+            data.Add(PluginFieldEnum.FieldDetail, fieldDetail);
+            data.Add(PluginFieldEnum.TicketType, ticketType);
+            data.Add(PluginFieldEnum.DeliveryAddress, deliveryAddress);
+            data.Add(PluginFieldEnum.Description, description);
+            data.Add(PluginFieldEnum.ExternalCode, externalCode);
+
+            RequestData requestInfo = new RequestData();
+            requestInfo.RequestID = requestID;
+            requestInfo.Function = FunctionAPIEnum.CRMCreateTicketFromVapp;
+            requestInfo.Data = FunctionBase.Serialize(data);
+
+            ResponseData responseInfo = CoreBusiness.Execute(requestInfo);
+
+            return responseInfo;
         }
 
         public static bool GetCardInformation(
@@ -278,168 +448,9 @@ namespace Plugins.ApplicationGateway.Business
             return CardTypeEnum.InActive;
         }
 
-        public static bool CardReDelivery(
-            string requestID,
-            string deliveryAddress,
-            string phoneNumber,
-            string accountNumber,
-            string cifNumber,
-            out string responseCode,
-            out string description)
-        {
-            var cardList = ApplicationContext.QueryCardDelivery(phoneNumber);
-            if (!cardList.Any())
-            {
-                responseCode = ResponseEnum.BadRequest;
-                description = "Chưa có thông tin thông tin giao nhận";
-                LogController.LogTrace(requestID, "No delivery information yet!");
-                return false;
-            }
-            var resCard = cardList.Select(s => new { s.ID, s.Status, s.ExternalCode }).OrderByDescending(s => s.ID).FirstOrDefault();
-            TicketData ticketData = GetLatestTicket(requestID, cifNumber, TicketTypeEnum.TicketTypeReDelivery, resCard.ExternalCode);
-            if (ticketData != null)
-            {
-                if (string.IsNullOrEmpty(ticketData.RequestStatus))
-                {
-                    responseCode = ResponseEnum.BadRequest;
-                    description = "Yêu cầu của Quý khách đang được xử lý, xin vui lòng đợi thông báo từ VietCredit hoặc liên hệ 19006515 để được hổ trợ. Xin cảm ơn";
-                    LogController.LogTrace(requestID, "Created card delivery ticket.");
-                    return false;
-                }
-                if (ticketData.DateTimeSync != 0)
-                {
-                    DateTime now = DateTime.Now;
-                    int reExecutionTime = PluginSetting.Get<int>(PluginSettingEnum.ReExecutionTime);
-                    DateTime dateTimeSync = DateTime.ParseExact(ticketData.DateTimeSync.ToString(), "yyyyMMddHHmmss", null);
-                    TimeSpan working = now.Subtract(dateTimeSync);
-                    if (working.TotalSeconds < reExecutionTime)
-                    {
-                        var remaining = reExecutionTime - working.TotalSeconds;
-                        var hours = (int)(remaining / 3600);
-                        var min = (int)(remaining % 3600 / 60);
-                        var seconds = (int)(remaining % 3600 % 60);
-                        if (ticketData.RequestStatus == CRMTicketStatusEnum.Done03 || ticketData.RequestStatus == CRMTicketStatusEnum.Failure)
-                        {
-                            responseCode = ResponseEnum.BadRequest;
-                            description = $"Vui lòng thực hiện lại sau {hours} giờ {min} phút {seconds} giây";
-                            LogController.LogTrace(requestID, "Your request has been approved.");
-                            return false;
-                        }
-                    }
-                }
-            }
-
-            //Kiểm tra trạng thái delivery
-            if (resCard.Status != CardDeliveryEnum.CHOXULY && resCard.Status != CardDeliveryEnum.CHOCHUYENHOAN && resCard.Status != CardDeliveryEnum.DACHUYENHOAN)
-            {
-                responseCode = ResponseEnum.BadRequest;
-                description = "Tình trạng chuyển phát thẻ không là chờ xử lý, chờ chuyển hoàn hoặc đã chuyển hoàn nên không thể thực hiện giao lại thẻ";
-                LogController.LogTrace(requestID, "The card delivery status is not pending, waiting for refund or refunded, so the card cannot be re-delivered!");
-                return false;
-            }
-            string subject = TicketTypeEnum.SubjectReDelivery;
-            string fieldDetail = TicketTypeEnum.SubjectReDelivery;
-            string desc = $"KH muốn nhận thẻ về địa chỉ {deliveryAddress}";
-            ResponseData responseInfo = new ResponseData();
-            responseInfo = CreateTicketFromVapp(requestID, accountNumber, cifNumber, phoneNumber, subject, fieldDetail, desc, TicketTypeEnum.TicketTypeReDelivery, deliveryAddress, resCard.ExternalCode);
-            responseCode = responseInfo.ResponseCode;
-            description = responseInfo.Description;
-            bool result = responseCode == ResponseEnum.Success;
-            if (!result)
-            {
-                LogController.LogTrace(requestID, "Create ticket failded!");
-            }
-            return result;
-        }
-
-        public static TicketData GetLatestTicket(
-            string requestID,
-            string cifNumber,
-            string ticketType,
-            string externalCode
-        )
-        {
-            bool resTicket = GetListTicket(
-                requestID,
-                cifNumber,
-                ticketType,
-                out List<TicketData> ticketData,
-                out string resp,
-                out string desc);
-            TicketData result = new TicketData();
-            if (resTicket)
-            {
-                if (ticketData.Any())
-                {
-                    result = ticketData.OrderByDescending(m => m.TicketID).FirstOrDefault(m => m.ExternalCode == externalCode);
-                }
-                else
-                {
-                    result = null;
-                }
-            }
-            return result;
-        }
-
-        public static bool GetListTicket(
-            string requestID,
-            string cifNumber,
-            string ticketType,
-            out List<TicketData> ticket,
-            out string responseCode,
-            out string description)
-        {
-            Dictionary<string, string> data = new Dictionary<string, string>();
-            data.Add(PluginFieldEnum.CIFNumber, cifNumber);
-            data.Add(PluginFieldEnum.TicketType, ticketType);
-
-            RequestData requestInfo = new RequestData();
-            requestInfo.RequestID = requestID;
-            requestInfo.Function = FunctionAPIEnum.CRMGetListTicket;
-            requestInfo.Data = FunctionBase.Serialize(data);
-
-            ResponseData responseInfo = CoreBusiness.Execute(requestInfo);
-            responseCode = responseInfo.ResponseCode;
-            description = responseInfo.Description;
-
-            ticket = null;
-            bool result = responseInfo.ResponseCode == ResponseEnum.Success;
-            if (result)
-            {
-                ticket = FunctionBase.Deserialize<List<TicketData>>(responseInfo.Data);
-            }
-
-            return result;
-        }
-
-        public static ResponseData CreateTicketFromVapp(
-            string requestID, string accountNumber, string cifNumber, string phoneNumber, string subject, string fieldDetail,
-            string description, string ticketType, string deliveryAddress, string externalCode)
-        {
-            Dictionary<string, object> data = new Dictionary<string, object>();
-            data.Add(PluginFieldEnum.CIFNumber, cifNumber);
-            data.Add(PluginFieldEnum.AccountNumber, accountNumber);
-            data.Add(PluginFieldEnum.PhoneNumber, phoneNumber);
-            data.Add(PluginFieldEnum.Subject, subject);
-            data.Add(PluginFieldEnum.FieldDetail, fieldDetail);
-            data.Add(PluginFieldEnum.TicketType, ticketType);
-            data.Add(PluginFieldEnum.DeliveryAddress, deliveryAddress);
-            data.Add(PluginFieldEnum.Description, description);
-            data.Add(PluginFieldEnum.ExternalCode, externalCode);
-
-            RequestData requestInfo = new RequestData();
-            requestInfo.RequestID = requestID;
-            requestInfo.Function = FunctionAPIEnum.CRMCreateTicketFromVapp;
-            requestInfo.Data = FunctionBase.Serialize(data);
-
-            ResponseData responseInfo = CoreBusiness.Execute(requestInfo);
-
-            return responseInfo;
-        }
-
         public static bool UpdateCardDeliveryAddress(string requestID, CardDeliveryRequest request, out string message)
         {
-            string address = request.Address.House + ", " + request.Address.Ward + ", " + request.Address.District + ", " + request.Address.City;
+            string address = request.Address.House + ", " + request.Address.Ward + ", "  + request.Address.City;
 
             bool result = PortalModuleContext.UpdateCardDeliveryAddress(request.CustomerNumber, address, request.CustomerFeedback, out string extractedMonth);
 

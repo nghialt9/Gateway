@@ -22,7 +22,6 @@ namespace Plugins.ApplicationGateway.Providers
 
         public DbSet<ChipIDData> CUSChipID { get; set; }
         public DbSet<TicketData> Tickets { get; set; }
-        public DbSet<InsuranceContractData> InsuranceContractDatas { get; set; }
 
         public static ChipIDData GetChipIDData(string loanApplicationID)
         {
@@ -62,7 +61,9 @@ namespace Plugins.ApplicationGateway.Providers
             }
         }
 
-        public static bool UpdateChipIDData(long id, bool isVerifyChip, bool isVerifyChipRequest, long requestedAt, string requestedStatus, string activityID)
+        public static bool UpdateChipIDData(long id, bool isVerifyChip, bool isVerifyChipRequest,
+                                            long requestedAt, string requestedStatus, string activityID,
+                                            string partner = null)
         {
             using (PortalModuleContext context = new PortalModuleContext())
             {
@@ -71,24 +72,6 @@ namespace Plugins.ApplicationGateway.Providers
                 {
                     source.IsVerifyChip = isVerifyChip;
                     source.IsVerifyChipRequest = isVerifyChipRequest;
-                    source.RequestedAt = requestedAt;
-                    source.RequestedStatus = requestedStatus;
-                    source.ActivityID = activityID;
-                }
-                context.SaveChanges();
-            }
-            return true;
-        }
-
-        public static bool UpdateChipIDDataWithPartner(long id, bool? isVerifyChip, bool? isVerifyChipRequest, long requestedAt, string requestedStatus, string activityID, string partner)
-        {
-            using (PortalModuleContext context = new PortalModuleContext())
-            {
-                ChipIDData source = context.CUSChipID.FirstOrDefault(item => item.Id == id);
-                if (source != null)
-                {
-                    source.IsVerifyChip = isVerifyChip ?? false;
-                    source.IsVerifyChipRequest = isVerifyChipRequest ?? false;
                     source.RequestedAt = requestedAt;
                     source.RequestedStatus = requestedStatus;
                     source.ActivityID = activityID;
@@ -120,54 +103,10 @@ namespace Plugins.ApplicationGateway.Providers
                 return source;
             }
         }
-
-        public static bool SaveInsuranceContractData(InsuranceContractData insuranceContractData)
-        {
-            using (PortalModuleContext context = new PortalModuleContext())
-            {
-                InsuranceContractData data =
-                    context.InsuranceContractDatas.FirstOrDefault(i =>
-                        i.IdentityNumber == insuranceContractData.IdentityNumber);
-
-                if (data != null)
-                {
-                    switch (insuranceContractData.Mode)
-                    {
-                        case UpdateModeEnum.UpdateLink:
-                            data.LinkRequestSign = insuranceContractData.LinkRequestSign;
-                            break;
-
-                        case UpdateModeEnum.UpdateSync:
-                            data.IsSigned = insuranceContractData.IsSigned;
-                            data.PdfPath = insuranceContractData.PdfPath;
-                            data.PdfPathUpload = insuranceContractData.PdfPathUpload;
-                            break;
-
-                        case UpdateModeEnum.UpdateContract:
-                            data.LoanAmount = insuranceContractData.LoanAmount;
-                            data.InsPremium = insuranceContractData.InsPremium;
-                            data.InsStartDate = insuranceContractData.InsStartDate;
-                            data.InsEndDate = insuranceContractData.InsEndDate;
-                            break;
-                    }
-
-                    data.ModifiedAt = insuranceContractData.ModifiedAt;
-                }
-                else
-                {
-                    context.Entry(insuranceContractData).State = EntityState.Added;
-                }
-
-                context.SaveChanges();
-            }
-
-            return true;
-        }
-
         private static readonly string ScriptUpdateChipIDData = @"
                     update CUS_ChipIDData
                     set {0}
-                    where 1 = 1
+                    where 1 = 1 
                     {1}";
 
         public static bool UpdateChipIDDataByScript(string requestID, CustomerSyncData customerSyncData)

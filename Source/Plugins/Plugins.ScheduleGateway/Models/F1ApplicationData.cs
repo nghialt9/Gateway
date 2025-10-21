@@ -40,8 +40,5 @@ namespace Plugins.ScheduleGateway.Models
         public DateTime StageUpdateLocalTime => StageUpdateTime.AddHours(7);
 
         public string Username { get; set; }
-
-        [Column("INTERESTRATE")]
-        public double? InterestRate { get; set; }
     }
 }

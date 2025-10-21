@@ -9,7 +9,6 @@ namespace Plugins.CRMGateway.Models
         public string Subject { get; set; }
         public string FieldDetail { get; set; }
         public string Desc { get; set; }
-        public string PlasticType { get; set; }
         public string Documents { get; set; }
         public string CardReasonLiquidation { get; set; }
     }

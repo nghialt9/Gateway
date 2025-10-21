@@ -3,7 +3,6 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
-using Amazon.Runtime.Internal;
 using Newtonsoft.Json;
 using Plugins.ApplicationGateway.Business;
 using Plugins.ApplicationGateway.Enum;
@@ -178,11 +177,7 @@ namespace Plugins.ApplicationGateway.Services
                 {
                     cardType = CardTypeEnum.OmniStudentCard;
                 }
-                if (FunctionBase.IsNullOrWhiteSpace(data.PersonalInfo.MaritalStatus))
-                {
-                    data.PersonalInfo.MaritalStatus = "Single";
-                }
-
+               
                 CardTypeData cardTypeInfo = GeneralBusiness.GetCardType(cardType);
 
                 RequestCreateApplF1 request = new RequestCreateApplF1
@@ -333,10 +328,12 @@ namespace Plugins.ApplicationGateway.Services
                             priorityType = F1ValueEnum.PriorityType,
                             ccType = data.CardInfo.CardType,
                             promoCode = F1ValueEnum.PromoCode,
+                            //crossSellReferenceNumber = data.PersonalInfo.MGM,
                             cardApplicationDetails = new CardApplicationDetails
                             {
                                 officer = Office,
                                 creditOfficer = Office
+                                //dse = data.CustomerType == CustomerType.NormalCustomer ? string.Empty : "levanb"//Mã đăng nhập của Sale user trên mobile app
                             }
                         },
                         cardDetails = new CardDetails[]
@@ -575,6 +572,7 @@ namespace Plugins.ApplicationGateway.Services
                     }
                 };
             }
+
 
             return request;
         }

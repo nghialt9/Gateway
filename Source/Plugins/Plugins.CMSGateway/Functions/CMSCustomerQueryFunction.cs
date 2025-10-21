@@ -2,7 +2,6 @@
 using Plugins.CMSGateway.Models;
 
 using ServiceGateway.Core.Functions;
-using ServiceGateway.Library.Global;
 using ServiceGateway.Model.Enum;
 
 using PluginFieldEnum = Plugins.CMSGateway.Enum.PluginFieldEnum;
@@ -17,7 +16,6 @@ namespace Plugins.CMSGateway.Functions
             string accountNumber = GetFieldValue(PluginFieldEnum.AccountNumber);
             string phoneNumber = GetFieldValue(PluginFieldEnum.PhoneNumber);
             string identityNumber = GetFieldValue(PluginFieldEnum.IdentityNumber);
-            bool isProd = FunctionBase.ConvertToBool(GetFieldValue(PluginFieldEnum.IsProd));
 
             if (string.IsNullOrWhiteSpace(cifNumber) &&
                 string.IsNullOrWhiteSpace(accountNumber) &&
@@ -43,7 +41,7 @@ namespace Plugins.CMSGateway.Functions
             }
             else if(string.IsNullOrWhiteSpace(phoneNumber) == false)
             {
-                customer = CustomerBusiness.GetCustomerByPhoneNumber(phoneNumber, isProd);
+                customer = CustomerBusiness.GetCustomerByPhoneNumber(phoneNumber);
             }
             else
             {

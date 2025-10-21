@@ -14,10 +14,7 @@ namespace Plugins.CMSGateway.Functions
         {
             string accountNumber = GetFieldValue(PluginFieldEnum.AccountNumber);
             bool isFullCardnumber = FunctionBase.ConvertToBool(GetFieldValue(PluginFieldEnum.IsFullCardnumber));
-            bool isHasFasmo = FunctionBase.ConvertToBool(GetFieldValue(PluginFieldEnum.IsHasFasmo));
-            bool isProd = FunctionBase.ConvertToBool(GetFieldValue(PluginFieldEnum.IsProd));
-
-            CardData card = CardBusiness.GetCardByAccountNumber(accountNumber, true, isHasFasmo, isProd);
+            CardData card = CardBusiness.GetCardByAccountNumber(accountNumber);
 
             if (isFullCardnumber == false && card != null)
             {

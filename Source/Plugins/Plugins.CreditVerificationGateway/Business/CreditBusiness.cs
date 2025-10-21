@@ -100,6 +100,16 @@ namespace Plugins.CreditVerificationGateway.Business
                     AccountQuery = req.PhoneNumber,
                 }, log);
 
+                if (responseApi.ErrorType.ToUpper() == "AUTHENTICATION ERROR")
+                {
+                    log.ResponseTime = DateTime.Now;
+                    log.ErrorTrace = "Authentication Error";
+                    log.Succeed = false;
+                    SaveLog(log);
+                    res = BusinessResponseData.UnAuthorized;
+                    return false;
+                }
+
                 if (responseApi.Status != "Successed")
                 {
                     throw new Exception("call QueryCicS37Vega failed");

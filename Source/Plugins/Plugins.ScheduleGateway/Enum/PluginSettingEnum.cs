@@ -17,17 +17,6 @@
         public const string F1SchemaName = "F1SchemaName";
         public const string F1PrefixName = "F1PrefixName";
 
-        public const string ScriptNotificationTransaction = "ScriptNotificationTransaction";
-        public const string ScriptNotificationPaymentTransaction = "ScriptNotificationPaymentTransaction";
-        public const string ScriptNotificationPaymentReminder = "ScriptNotificationPaymentReminder";
-        public const string ScriptNotificationInvoice = "ScriptNotificationInvoice";
-        public const string ScriptListWrongPIN3Times = "ScriptListWrongPIN3Times";
-
-        public const string TemplateReminderTitle = "TemplateReminderTitle";
-        public const string TemplateReminderText01 = "TemplateReminderText01";
-        public const string TemplateReminderText03 = "TemplateReminderText03";
-        public const string TemplateReminderText05 = "TemplateReminderText05";
-
         public const string ResetRejectedAppPeriod = "ResetRejectedAppPeriod";
         public const string ResetPendingAppPeriod = "ResetPendingAppPeriod";
 

@@ -23,8 +23,6 @@
         public const string TicketType = "TicketType";
         public const string CardStatusChange = "CardStatusChange";
         public const string Description = "Description";
-        public const string IsHasFasmo = "IsHasFasmo";
-        public const string IsProd = "IsProd";
 		public const string RestrictionType = "RestrictionType";
     }
 }

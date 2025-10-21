@@ -30,14 +30,14 @@
         public const string PostFeeCMFFileContent = "PostFeeCMFFileContent";
         public const string PostFeeCMFExportFileName = "PostFeeCMFExportFileName";
 
-        public const string IssuePlasticCardEndStatus = "IssuePlasticCardEndStatus";
+        public const string PostFeeTTSFolderStorage = "PostFeeTTSFolderStorage";
+        public const string PostFeeTTSFileContent = "PostFeeTTSFileContent";
+        public const string PostFeeTTSExportFileName = "PostFeeTTSExportFileName";
+
         public const string ListCardFasmo = "ListCardFasmo";
         public const string PostInstalmentFileContent = "PostInstalmentFileContent";
         public const string PostInstalmentFeeFileContent = "PostInstalmentFeeFileContent";
         public const string PostInstalmentFolderStorage = "PostInstalmentFolderStorage";
-
-        public const string ECOMLimitPerTransContent = "ECOMLimitPerTransContent";
-        public const string ECOMLimitDaily = "ECOMLimitDaily";
 
         public const string InstalmentCMSFolder = "InstalmentCMSFolder";
         public const string InstalmentCMSHost = "InstalmentCMSHost";

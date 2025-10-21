@@ -1,13 +1,15 @@
-﻿using Plugins.CRMGateway.Enum;
-using Plugins.CRMGateway.Models;
-using ServiceGateway.Core.Providers;
-using ServiceGateway.Library.Global;
-using ServiceGateway.Log.Controllers;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Data.Entity;
 using System.Data.SqlClient;
 using System.Linq;
+using System.Security.Claims;
+using Plugins.CRMGateway.Enum;
+using Plugins.CRMGateway.Models;
+
+using ServiceGateway.Core.Providers;
+using ServiceGateway.Library.Global;
+using ServiceGateway.Log.Controllers;
 
 namespace Plugins.CRMGateway.Providers
 {
@@ -42,6 +44,7 @@ namespace Plugins.CRMGateway.Providers
                         .FirstOrDefault(item => item.TicketGUID == ticket.TicketGUID &&
                             item.IsRejectedSameDeviceID == false);
                 }
+
 
                 if (source == null || FunctionBase.IsInArray(
                     source.RequestStatus,
@@ -95,6 +98,7 @@ namespace Plugins.CRMGateway.Providers
                 {
                     return false;
                 }
+                
             }
         }
 
@@ -124,30 +128,6 @@ namespace Plugins.CRMGateway.Providers
             }
         }
 
-        public TicketData GetTicketByTicketGUID(string ticketGUID)
-        {
-            using (TicketContext context = new TicketContext())
-            {
-                TicketData source = context.Tickets
-                    .Include(item => item.Documents).AsNoTracking()
-                    .FirstOrDefault(item => item.TicketGUID == ticketGUID);
-
-                return source;
-            }
-        }
-
-        public TicketData GetNewestTicket()
-        {
-            TicketData source = new TicketData();
-            using (TicketContext context = new TicketContext())
-            {
-                source = context.Tickets
-                   .OrderByDescending(t => t.DateTimeCreate)
-                   .FirstOrDefault() ?? source;
-                return source;
-            }
-        }
-
         public List<TicketData> GetListTicket(string cifNumber, string ticketType)
         {
             using (TicketContext context = new TicketContext())
@@ -170,22 +150,6 @@ namespace Plugins.CRMGateway.Providers
                     .Where(item => item.CIFNumber == cifNumber
                                             && item.TicketType == ticketType
                                             && item.DateTimeCreate >= fromDateTime)
-                    .ToList();
-
-                return tickets;
-            }
-        }
-
-        public List<TicketData> ListTicketByDate(string cifNumber, string ticketType, long fromDate, long toDate)
-        {
-            using (TicketContext context = new TicketContext())
-            {
-                List<TicketData> tickets = context.Tickets
-                    .Include(item => item.Documents).AsNoTracking()
-                    .Where(item => item.CIFNumber == cifNumber
-                                            && item.TicketType == ticketType
-                                            && item.DateTimeCreate >= fromDate
-                                            && item.DateTimeCreate <= toDate)
                     .ToList();
 
                 return tickets;
@@ -280,7 +244,7 @@ namespace Plugins.CRMGateway.Providers
                 {
                     source = context.Tickets
                         .Include(item => item.Documents)
-                        .FirstOrDefault(item => item.TicketType == "KYCRENEW" &&
+                        .FirstOrDefault(item => item.TicketType == "KYCRENEW" && 
                                                 (item.PhoneNumber == ticket.PhoneNumber || item.IDCard == ticket.IDCard));
                 }
 
@@ -318,7 +282,6 @@ namespace Plugins.CRMGateway.Providers
                             source.FieldDetail = ticket.FieldDetail;
                             source.DateTimeModify = ticket.DateTimeModify;
                             break;
-
                         default:
                             source.QuickNote = ticket.QuickNote;
                             source.Rating = ticket.Rating;

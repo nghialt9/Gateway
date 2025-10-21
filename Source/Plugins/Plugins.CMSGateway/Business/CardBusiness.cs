@@ -23,6 +23,8 @@ namespace Plugins.CMSGateway.Business
         private static string PINSecretKey => PluginSetting.Get(PluginSettingEnum.PINSecretKey);
         private static string PINTPK => PluginSetting.Get(PluginSettingEnum.PINTPK);
         private static bool IsEnablePINEncryption => PluginSetting.Get<bool>(PluginSettingEnum.IsEnablePINEncryption);
+        public static Func<string, CmsIssuePlasticCardRequest, bool> ProcessDeliveryAddressProvider { get; set; }
+
 
         public static bool RegisterCard(
             string requestID,
@@ -38,7 +40,7 @@ namespace Plugins.CMSGateway.Business
         {
             bool result = pinCount >= 3;
 
-            description = result
+            description = result 
                 ? PluginResponseEnum.GetDescription(PluginResponseEnum.PINLock)
                 : string.Empty;
 
@@ -59,12 +61,12 @@ namespace Plugins.CMSGateway.Business
                 return false;
             }
 
-            if (IsPINLock(customerData.PINCount.GetValueOrDefault(), out description))
+            if (IsPINLock(customerData.PINCount, out description))
             {
                 return false;
             }
 
-            return new CMSSoapService(requestID).ResendPIN(customerData.CardID.GetValueOrDefault(), customerData.PhoneNumber);
+            return new CMSSoapService(requestID).ResendPIN(customerData.CardID, customerData.PhoneNumber);
         }
 
         public static bool UpdatePIN(
@@ -91,7 +93,7 @@ namespace Plugins.CMSGateway.Business
             {
                 return false;
             }
-
+            
             string pinOldClear = GetClearPIN(rawRequestID, pinOld);
             string pinNewClear = GetClearPIN(rawRequestID, pinNew);
 
@@ -113,37 +115,27 @@ namespace Plugins.CMSGateway.Business
             else
             {
                 return new CMSSoapService(requestID).UpdatePIN(card.CardID.ToString(), pinOldClear, pinNewClear);
-            }
+            } 
         }
 
         public static CardData GetCardByAccountNumber(
-            string accountNumber,
-            bool isIncludeBalance = true,
-            bool isHasFasmo = false,
-            bool isProd = false)
+            string accountNumber, 
+            bool isIncludeBalance = true)
         {
             if (long.TryParse(accountNumber, out long value) == false)
             {
                 return null;
             }
 
-            CardData card = CardContext.GetCardByAccountNumber(value, isHasFasmo, isProd);
+            CardData card = CardContext.GetCardByAccountNumber(value);
             BindData(card, isIncludeBalance);
 
             return card;
         }
 
-        public static bool TryGetCardID(string accountNumber, out long cardID)
-        {
-            CardData card = GetCardByAccountNumber(accountNumber, false);
-            cardID = card?.CardID ?? 0;
-
-            return cardID > 0;
-        }
-
         public static bool UpdateCardStatus(
-            string requestID,
-            CustomerData customer,
+            string requestID, 
+            CustomerData customer, 
             string cardStatus)
         {
             string currentStatus = customer.CardStatus;
@@ -162,7 +154,7 @@ namespace Plugins.CMSGateway.Business
 
             //return CardContext.UpdateCardStatus(customer.CardID, cardStatus);
             //return new CMSSoapService(requestID).UpdateCardStatus(customer, cardStatus);
-            return new CMSSoapService(requestID).UpdateCardStatus(customer.CardID.ToString(), customer.MemNumber.GetValueOrDefault(), cardStatus);
+            return new CMSSoapService(requestID).UpdateCardStatus(customer.CardID.ToString(), customer.MemNumber, cardStatus);
         }
 
         private static void BindData(CardData card, bool isIncludeBalance = true)
@@ -205,7 +197,7 @@ namespace Plugins.CMSGateway.Business
                 card.DateTimeStatement = payment.InvoiceDateTime;
                 card.DateTimeDue = payment.DueDateTime;
 
-                if (card.IsPaid ||
+                if (card.IsPaid || 
                     card.MinAmountDue == 0)
                 {
                     card.MinAmountDue = 0;
@@ -275,7 +267,7 @@ namespace Plugins.CMSGateway.Business
             tripleDES.Padding = PaddingMode.PKCS7;
             var encryptor = tripleDES.CreateEncryptor();
             byte[] plainText = HexToByteArray(hexPlainText);
-            byte[] cipherText = encryptor.TransformFinalBlock(plainText, 0, plainText.Length);
+            byte[] cipherText = encryptor .TransformFinalBlock(plainText, 0, plainText.Length);
             tripleDES.Clear();
             return ByteArrayToHex(cipherText).ToUpper();
         }
@@ -335,14 +327,6 @@ namespace Plugins.CMSGateway.Business
             return new CMSSoapService(requestID).ResetPINCount(cardID, memNumber);
         }
 
-        public static List<CardData> GetListCardByAccountNumber(long accountNumber)
-        {
-            List<CardData> cards = CardContext.GetListCardByAccountNumber(accountNumber);
-            //BindData(cards, isIncludeBalance);
-
-            return cards;
-        }
-
         public static bool CMSUpdateCardStatus(
             string requestID,
             string cardid,
@@ -373,7 +357,7 @@ namespace Plugins.CMSGateway.Business
             string cardID)
         {
             long cardId = FunctionBase.ConvertToLong(cardID);
-            if (new CMSSoapService(requestID).UnloadCardData(cardId, out string accountInfo, out string cardInfo))
+            if(new CMSSoapService(requestID).UnloadCardData(cardId, out string accountInfo, out string cardInfo))
             {
                 return new CMSSoapService(requestID).UploadCardData(accountInfo, cardInfo);
             }
@@ -426,44 +410,27 @@ namespace Plugins.CMSGateway.Business
 
         public static bool ProcessDeliveryAddress(string requestID, CmsIssuePlasticCardRequest req)
         {
+            if (ProcessDeliveryAddressProvider != null)
+            {
+                return ProcessDeliveryAddressProvider(requestID, req);
+            }
             try
             {
                 CMSSoapService CmsSoapService = new CMSSoapService(requestID);
                 CardData card = GetCardByAccountNumber(req.AccountNumber, false);
+
                 if (card != null)
                 {
                     req.FullCardNumber = card.FullCardNumber;
                 }
-                return CmsSoapService.UpdateDeliveryAddress(req);
 
+                return CmsSoapService.UpdateDeliveryAddress(req);
             }
             catch (Exception e)
             {
                 LogController.LogTrace(requestID, $"Card not valid - AccountNumber: {req.AccountNumber} - {e.Message}");
                 return false;
-
             }
-        }
-
-        public static Dictionary<string, string> SplitAddress(string address)
-        {
-            var result = new Dictionary<string, string>();
-
-            if (string.IsNullOrWhiteSpace(address))
-            {
-                return result;
-            }
-
-            // Tách bằng dấu phẩy và bỏ khoảng trắng
-            string[] parts = address.Split(',').Select(p => p.Trim()).ToArray();
-
-            // Gán lần lượt: House, Ward, District, City
-            if (parts.Length > 0) result["House"] = parts[0];
-            if (parts.Length > 1) result["Ward"] = parts[1];
-            if (parts.Length > 2) result["District"] = parts[2];
-            if (parts.Length > 3) result["City"] = parts[parts.Length - 1]; // Lấy phần cuối làm City
-
-            return result;
         }
 
         public static bool ReissueCard(string requestID, ReissueCardRequest request, out string reissueCardID)

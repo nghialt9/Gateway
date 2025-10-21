@@ -32,10 +32,5 @@ namespace Plugins.ScheduleGateway.Models
         public string CustomerId { get; set; }
 
         public string PersonalInfo_PhoneNumber { get; set; }
-        public string PersonalInfo_IdentityCardNumber { get; set; }
-        public string PersonalInfo_FullName { get; set; }
-        public double? CreditRequestInfo_InterestRate { get; set; }
-
-
     }
 }

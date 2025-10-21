@@ -1,5 +1,4 @@
 ﻿using ServiceGateway.Core.Interfaces;
-using ServiceGateway.Library.Global;
 
 namespace Plugins.ScheduleGateway.Business
 {

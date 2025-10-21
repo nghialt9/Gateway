@@ -1,6 +1,4 @@
-﻿using ServiceGateway.Library.Global;
-using ServiceGateway.Model.Enum;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -21,8 +19,6 @@ namespace Plugins.CRMGateway.Models
         public long DateTimeSync { get; set; }
         public string Note { get; set; }
 
-        [NotMapped]
-        public string DateCreate => FunctionBase.GetDate(DateTimeCreate.ToString()).ToString(PatternEnum.DateTimeDisplay);
         public bool IsHasEContract { get; set; }
 
         [ForeignKey(nameof(TicketID))]
@@ -46,7 +42,6 @@ namespace Plugins.CRMGateway.Models
         public string CardStatusChange { get; set; }
         public string Description { get; set; }
         public bool? IsRejectedSameDeviceID { get; set; } = false;
-        public string PlasticType { get; set; }
         public string CurrentAddress { get; set; }
         public string FullName { get; set; }
         public string Email { get; set; }
@@ -60,21 +55,9 @@ namespace Plugins.CRMGateway.Models
         public DateTime? IDCardCreatedDate { get; set; }
         public bool? IsHasCard { get; set; }
         public string QuickNote { get; set; }
-        public string ExternalCode { get; set; }
         public string PhoneNumber { get; set; }
+        public string ExternalCode { get; set; }
 
-        // Disbursement
-        public string ApplicationNumber { get; set; }
-        public string IdentityNumber { get; set; }
-        public long? AccountID { get; set; }
-        public decimal? RequestAmount { get; set; }
-        public int? TenorNumber { get; set; }
-        public string BankCode { get; set; }
-        public string BankName { get; set; }
-        public string BankAccountNumber { get; set; }
-        public string BankAccountName { get; set; }
-        public bool? IsAuto { get; set; }
-        public string ResponseStatus { get; set; }
     }
 
     public class KeyValue

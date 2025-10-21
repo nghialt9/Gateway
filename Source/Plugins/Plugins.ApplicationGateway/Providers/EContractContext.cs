@@ -39,7 +39,6 @@ namespace Plugins.ApplicationGateway.Providers
                             m.CIFNumber == customer.CIFNumber
                             && !m.IsDelete);
                 }
-
                 return customer;
             }
         }

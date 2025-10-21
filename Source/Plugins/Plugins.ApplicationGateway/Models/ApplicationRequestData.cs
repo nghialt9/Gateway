@@ -46,8 +46,7 @@ namespace Plugins.ApplicationGateway.Models
 
         [NotMapped]
         public Guid LoanApplicationId { get; set; }
-
-        public int Term{ get; set; }
-        public bool IsNewAddress { get; set; }
+        [NotMapped]
+        public bool IsExistDatabase { get; set; }
     }
 }

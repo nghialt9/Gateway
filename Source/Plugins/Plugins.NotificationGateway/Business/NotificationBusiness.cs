@@ -1,14 +1,14 @@
-﻿using Plugins.NotificationGateway.Enums;
+﻿using System.Collections.Generic;
+using Plugins.NotificationGateway.Enums;
 using Plugins.NotificationGateway.Models;
 using Plugins.NotificationGateway.Models.DOPCard;
 using Plugins.NotificationGateway.Providers;
 
 using ServiceGateway.Core.Controllers;
-using ServiceGateway.Core.Extension;
 using ServiceGateway.Core.Models;
-using ServiceGateway.Library.Global;
-using System.Collections.Generic;
 using Plugins.NotificationGateway.Services;
+using ServiceGateway.Core.Extension;
+using ServiceGateway.Library.Global;
 
 namespace Plugins.NotificationGateway.Business
 {

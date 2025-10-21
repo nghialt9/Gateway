@@ -1,19 +1,17 @@
-﻿using Plugins.CRMGateway.Enum;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using Plugins.CRMGateway.Enum;
 using Plugins.CRMGateway.Models;
 using Plugins.CRMGateway.Providers;
 using Plugins.CRMGateway.Services;
 using Plugins.CRMGateway.Tables;
 using ServiceGateway.Core.Business;
-using ServiceGateway.Core.Controllers;
 using ServiceGateway.Core.Extension;
-using ServiceGateway.Core.Models;
 using ServiceGateway.Library.Global;
 using ServiceGateway.Log.Controllers;
 using ServiceGateway.Model.Enum;
 using ServiceGateway.Model.Models;
-using System;
-using System.Collections.Generic;
-using System.Threading;
 
 namespace Plugins.CRMGateway.Business
 {
@@ -32,6 +30,7 @@ namespace Plugins.CRMGateway.Business
             TemplateRejectAuto = PluginSetting.Get(PluginSettingEnum.TicketTemplateRejectAuto);
         }
 
+
         public static TicketData GetTicket(string cifNumber)
         {
             return new TicketContext().GetTicket(cifNumber);
@@ -40,16 +39,6 @@ namespace Plugins.CRMGateway.Business
         public static TicketData GetTicket(string cifNumber, string ticketType)
         {
             return new TicketContext().GetTicket(cifNumber, ticketType);
-        }
-
-        public static TicketData GetTicketByTicketGUID(string ticketGUID)
-        {
-            return new TicketContext().GetTicketByTicketGUID(ticketGUID);
-        }
-
-        public static TicketData GetNewestTicket()
-        {
-            return new TicketContext().GetNewestTicket();
         }
 
         public static List<TicketData> GetListTicket(string cifNumber, string ticketType)
@@ -61,11 +50,6 @@ namespace Plugins.CRMGateway.Business
         {
             string today = FunctionBase.GetCurrentDate() + "000000";
             return new TicketContext().ListTicketFromDateTime(cifNumber, ticketType, long.Parse(today));
-        }
-
-        public static List<TicketData> GetListTicketByDate(string cifNumber, string ticketType, string fromDate, string toDate)
-        {
-            return new TicketContext().ListTicketByDate(cifNumber, ticketType, long.Parse(fromDate), long.Parse(toDate));
         }
 
         public static bool CreateOrUpdateTicket(
@@ -123,71 +107,6 @@ namespace Plugins.CRMGateway.Business
             return false;
         }
 
-        public static bool CreateOrUpdateTicketDisbursment(
-                string requestID,
-                TicketDisbursementRequestData ticketRequest,
-                out TicketData ticket,
-                out string description)
-        {
-            description = string.Empty;
-            ticket = GetTicketByTicketGUID(ticketRequest.TicketGUID);
-            if (IsInvalidStage(ticket))
-            {
-                LogController.LogTrace(requestID, "Ticket in-process");
-                return false;
-            }
-
-            // CRM API Create && Update
-            CRMResponseData response = new CRMService(requestID).CreateOrUpdateTicketDisbursement(ticketRequest);
-            switch (response.ResponseCode)
-            {
-                case CRMResponseEnum.Success:
-
-                    if (ticket == null)
-                    {
-                        ticket = new TicketData();
-                        ticket.CIFNumber = ticketRequest.CIFNumber;
-                        ticket.DateTimeCreate = FunctionBase.GetDateTimeModify();
-                        ticket.Rating = 0;
-                    }
-
-                    ticket.IsHasEContract = ticketRequest.IsHasEContract;
-                    ticket.RequestStatus = TicketStatusEnum.New;
-                    ticket.CRMStatus = CRMStatusEnum.InProgress;
-                    ticket.Note = string.Empty;
-                    ticket.DateTimeModify = FunctionBase.GetDateTimeModify();
-                    ticket.Documents = ticketRequest.Documents;
-                    ticket.TicketGUID = response.ID;
-                    ticket.TicketType = TicketTypeEnum.DISBURSEMENT;
-                    ticket.ApplicationNumber = ticketRequest.ApplicationNumber;
-                    ticket.FullName = ticketRequest.FullName;
-                    ticket.IdentityNumber = ticketRequest.IdentityNumber;
-                    ticket.AccountNumber = ticketRequest.AccountNumber;
-                    ticket.AccountID = ticketRequest.AccountID;
-                    ticket.RequestAmount = ticketRequest.RequestAmount;
-                    ticket.TenorNumber = ticketRequest.TenorNumber;
-                    ticket.BankCode = ticketRequest.BankCode;
-                    ticket.BankName = ticketRequest.BankName;
-                    ticket.BankAccountNumber = ticketRequest.BankAccountNumber;
-                    ticket.BankAccountName = ticketRequest.BankAccountName;
-                    ticket.Description = ticketRequest.Description;
-                    ticket.IsAuto = ticketRequest.IsAuto;
-                    ticket.ResponseStatus = DisbursementStatusEnum.Processing;
-
-                    return new TicketContext().SaveTicket(ticket);
-
-                case CRMResponseEnum.CIFNotFound:
-                    description = CRMResponseEnum.GetDescription(CRMResponseEnum.CIFNotFound);
-                    break;
-
-                default:
-                    description = response.ResponseDescription;
-                    break;
-            }
-
-            return false;
-        }
-
         public static bool IsInvalidStage(TicketData ticket)
         {
             if (ticket == null)
@@ -236,6 +155,7 @@ namespace Plugins.CRMGateway.Business
             string crmStatus,
             string ticketType)
         {
+
             TicketData ticket;
             ticket = GetTicket(cifNumber, ticketType);
 
@@ -442,7 +362,7 @@ namespace Plugins.CRMGateway.Business
             insurance.DateTimeCreate = FunctionBase.GetDateTimeModify();
             insurance.DateTimeModify = FunctionBase.GetDateTimeModify();
             insurance.Phone = insuranceRequest.Phone;
-            insurance.Email = insuranceRequest.Email;
+            insurance.Email= insuranceRequest.Email;
             insurance.Gender = insuranceRequest.Gender;
             insurance.RegisteredAddressCity = insuranceRequest.RegisteredAddressCity;
             insurance.RegisteredAddressDistrict = insuranceRequest.RegisteredAddressDistrict;
@@ -457,7 +377,6 @@ namespace Plugins.CRMGateway.Business
             insurance.CLC = insuranceRequest.CLC;
             insurance.IdentityCardIssuedAt = insuranceRequest.IdentityCardIssuedAt;
             insurance.OTPType = insuranceRequest.OTPType;
-            insurance.ConfirmDate = insuranceRequest.ConfirmDate;
 
             if (insurance.Birthday == DateTime.MinValue)
             {
@@ -525,82 +444,9 @@ namespace Plugins.CRMGateway.Business
                 description = ResponseEnum.GetDescription(ResponseEnum.NotFound);
                 return false;
             }
+
             description = "CustomerFeedBack is not correct format";
             return false;
-        }
-
-        #region next step of Customer Service Handled
-
-        public static void CreateAsyncTask(
-            string requestID,
-            string functionName,
-            ThreadStart thread)
-        {
-            // Async update DB
-            TaskData registerTask = new TaskData(requestID, functionName, thread);
-            TaskController.Enqueue(registerTask);
-        }
-
-        #endregion next step of Customer Service Handled
-
-        public static bool UpdateStatusDisbursementTicket(
-            string requestID,
-            string ticketGUID,
-            string note,
-            string crmStatus,
-            out string responseStatus)
-        {
-            responseStatus = string.Empty;
-            TicketData ticket = new TicketContext().GetTicketByTicketGUID(ticketGUID);
-            if (ticket == null)
-            {
-                return false;
-            }
-
-            if (string.Equals(
-                ticket.CRMStatus,
-                crmStatus,
-                StringComparison.OrdinalIgnoreCase))
-            {
-                LogController.LogTrace(
-                    requestID,
-                    "Ticket has been updated in the past. Stop processing and do nothing.");
-                return true;
-            }
-
-            // Update
-            string requestStatus = CRMStatusEnum.GetStatus(crmStatus);
-            ticket.Note = note;
-            ticket.CRMStatus = crmStatus;
-            ticket.RequestStatus = requestStatus;
-
-            bool result = new TicketContext().UpdateTicketStatus(ticket);
-            if (result == false)
-            {
-                LogController.LogTrace(requestID, "Update Ticket failure.");
-            }
-
-            List<string> listTicketStatus = new List<string>() { TicketStatusEnum.Done, TicketStatusEnum.SendBack, TicketStatusEnum.Failure, TicketStatusEnum.FailureAuto };
-            if (listTicketStatus.Contains(requestStatus))
-            {
-                CreateAsyncTask(requestID, "CustomerDisbursementUpdateTicketFunction", () =>
-                {
-                    // code here
-                    Dictionary<string, string> data = new Dictionary<string, string>();
-                    data.Add(PluginFieldEnum.TicketGUID, ticketGUID);
-                    data.Add(PluginFieldEnum.ResponseStatus, requestStatus);
-                    data.Add(PluginFieldEnum.Notes, note);
-
-                    RequestData requestInfo = new RequestData();
-                    requestInfo.RequestID = requestID;
-                    requestInfo.Function = "CustomerDisbursementUpdateTicket";
-                    requestInfo.Data = FunctionBase.Serialize(data);
-
-                    ResponseData responseInfo = CoreBusiness.Execute(requestInfo);
-                    LogController.LogTrace(requestID, $"CustomerDisbursementUpdateTicketFunction response {responseInfo.ResponseCode} , {responseInfo.Description}");
-                });
-            }
-            return result;
         }
 
         public static bool GetDataByKey(string tableName, string keyValue, out object data)

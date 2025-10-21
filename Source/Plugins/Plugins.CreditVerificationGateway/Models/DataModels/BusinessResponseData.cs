@@ -38,5 +38,11 @@ namespace Plugins.CreditVerificationGateway.Models.DataModels
             Code = "204",
             Message = "NoContent",
         };
+
+        public static BusinessResponseData UnAuthorized = new BusinessResponseData
+        {
+            Code = "501",
+            Message = "UnAuthorized",
+        };
     }
 }

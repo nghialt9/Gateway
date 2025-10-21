@@ -47,7 +47,6 @@ namespace Plugins.ApplicationGateway.Services
             data.Add("password", Password);
 
             string content = FunctionBase.Serialize(data);
-
             string responseData = Post(GetTokenURL, content);
             responseCode = HttpStatusCode.ToString();
 
@@ -92,12 +91,8 @@ namespace Plugins.ApplicationGateway.Services
             data.Add("dg2", dg2);
 
             string content = FunctionBase.Serialize(data);
-            LogController.LogTrace(RequestID, content);
             Dictionary<string, string> responseHeaders = null;
             string responseData = Post(VerifyChipURL, content, out responseHeaders);
-
-            LogController.LogTrace(RequestID, responseData);
-
             responseCode = HttpStatusCode.ToString();
             string activityID = "";
             if (responseHeaders != null && responseHeaders.ContainsKey("activityid"))

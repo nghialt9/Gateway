@@ -2,7 +2,6 @@
 using Plugins.ApplicationGateway.Models;
 using Plugins.ApplicationGateway.Models.Card;
 using Plugins.ApplicationGateway.Models.CAS;
-using Plugins.ApplicationGateway.Models.Disbursement;
 using Plugins.ApplicationGateway.Providers;
 using Plugins.ApplicationGateway.Services;
 using ServiceGateway.Core.Business;
@@ -83,7 +82,6 @@ namespace Plugins.ApplicationGateway.Business
 
         private static void WithKeyGate(string key, Action work)
         {
-            LogController.LogInfo($"[{key}] entered gate…");
             var gate = KeyGates.GetOrAdd(key, _ => new Gate());
             Interlocked.Increment(ref gate.RefCount);   // có thêm 1 bên dùng khóa này
 
@@ -94,7 +92,6 @@ namespace Plugins.ApplicationGateway.Business
             }
             finally
             {
-                LogController.LogInfo($"[{key}] living gate…");
                 gate.Sem.Release();                     // nhả cho waiter tiếp theo (nếu có)
 
                 // giảm ref; nếu không còn ai (==0) thì mới gỡ và Dispose semaphore
@@ -122,7 +119,7 @@ namespace Plugins.ApplicationGateway.Business
                         LogController.LogInfo($"Skip {key} because distributed lock is held.");
                         return;
                     }
-                    LogController.LogInfo($"[{key}] waiting gate…");
+
                     // 2) giới hạn song song trong tiến trình như cũ
                     await WorkerGate.WaitAsync().ConfigureAwait(false);
                     try
@@ -854,7 +851,7 @@ namespace Plugins.ApplicationGateway.Business
                     return false;
                 }
 
-                if (FunctionBase.IsInvalidNumber(application.CompanyInfo.NetSalary, 1 * 1000000, 100 * 1000000))
+                if (FunctionBase.IsInvalidNumber(application.CompanyInfo.NetSalary, 1 * 1000000, 1000 * 1000000))
                 {
                     message = string.Format(
                         ResourceEnum.InvalidData,
@@ -1758,8 +1755,6 @@ namespace Plugins.ApplicationGateway.Business
                 .Select(item => new OptionData(item.DisplayName, item.MaritalStatusCode))
                 .ToList();
 
-            masterData.Napas247Members = GeneralBusiness.GetNapas247Members();
-
             masterData.PaymentConfig = GeneralBusiness.GetPartnerPayments()
                 .OrderBy(p => p.FeeAmount)
                 .Select(item => new
@@ -1769,7 +1764,6 @@ namespace Plugins.ApplicationGateway.Business
                     item.TerminalCodeApp,
                     item.TerminalCodeWeb,
                     item.LogoUrl,
-                    item.PromotionText,
                     item.MinAmount,
                     item.FeeAmount,
                     item.LimitTransactions
@@ -2374,25 +2368,24 @@ namespace Plugins.ApplicationGateway.Business
 
         public static bool CreateLoanApplication(
             ApplicationRequestData request,
+            out string responseCode,
             out string message)
         {
+            responseCode = string.Empty;
             bool result = ValidateApplication(request, out message);
             if (result == false)
             {
                 return false;
             }
 
-            DateTime now = DateTime.Now;
-            request.LoanApplicationId = Guid.NewGuid();
-
             if (FunctionBase.IsInArray(request.CardInfo.CardType, CardTypeEnum.TiktokCard))
             {
                 // Fire-and-forget under throttle
-                FireAndForgetKeyed(request.LoanApplicationId.ToString("D"), () =>
+                FireAndForgetKeyed(request.ApplicationGUID, () =>
                 {
                     try
                     {
-                        bool isDone = LoanApplicationProcess(request, out string mess);
+                        bool isDone = LoanApplicationProcess(request, out _, out string mess);
                         if (isDone || FunctionBase.IsNullOrWhiteSpace(request.ApplicationNumber) == false)
                         {
                             //Do callback
@@ -2417,16 +2410,21 @@ namespace Plugins.ApplicationGateway.Business
                 return true;
             }
 
-            return LoanApplicationProcess(request, out message);
+            return LoanApplicationProcess(request, out responseCode, out message);
         }
 
-        private static bool LoanApplicationProcess(ApplicationRequestData request, out string message)
+        private static bool LoanApplicationProcess(ApplicationRequestData request, out string responseCode, out string message)
         {
-            bool result = SaveLoanApplication(request, out message);
+            bool result;
+            responseCode = message = string.Empty;
 
-            if (result == false)
+            if (request.IsExistDatabase == false)
             {
-                return false;
+                result = SaveLoanApplication(request, out responseCode, out message);
+                if (result == false)
+                {
+                    return false;
+                }
             }
 
             try
@@ -2441,12 +2439,18 @@ namespace Plugins.ApplicationGateway.Business
                     out string customerNumber,
                     out message);
 
+                if (result == false)
+                {
+                    responseCode = ResponseEnum.Conflict;
+                }
+
                 // Update Application
                 SaveApplication(request.LoanApplicationId, applicationNumber, customerNumber, message);
                 request.ApplicationNumber = applicationNumber;
             }
             catch (Exception ex)
             {
+                result = false;
                 LogController.LogError(ex);
             }
 
@@ -2457,7 +2461,7 @@ namespace Plugins.ApplicationGateway.Business
             ApplicationRequestData request,
             out string message)
         {
-            LoanApplicationData application = GetLoanApplication(request.LoanApplicationId);
+            LoanApplicationData application = GetLoanApplication(request.LoanApplicationId, true);
             if (application == null)
             {
                 message = $"Không tìm thấy thông tin hồ sơ với id: {request.ApplicationGUID}";
@@ -2483,7 +2487,7 @@ namespace Plugins.ApplicationGateway.Business
             }
 
             // Save Application
-            SaveLoanApplication(request, out message, application);
+            SaveLoanApplication(request, out string responseCode, out message, application);
             if (FunctionBase.IsNullOrWhiteSpace(message) == false)
             {
                 return false;
@@ -2579,7 +2583,7 @@ namespace Plugins.ApplicationGateway.Business
                         // Tác vụ khi thành công
                         customerNumber = newCustomerNumber;
                         SaveApplication(application.Id, "", "", message + request.OtherReason, status: 3);
-                        //call api tao cms
+                        // Fire-and-forget under throttle
                         ProcessData processCMSData = new ProcessData
                         {
                             ApplicationNumber = request.ApplicationNumber,
@@ -2693,6 +2697,7 @@ namespace Plugins.ApplicationGateway.Business
                     request.SchemeCode.ToString(),
                     request.ApprovedLimit);
             }
+            SemaphoreProcessData.Release();
         }
 
         private static void QueueJobForRetry(ApplicationUpdateRequestData request, string reasonForFailure)
@@ -2718,23 +2723,19 @@ namespace Plugins.ApplicationGateway.Business
             }
         }
 
-        private static bool SaveLoanApplication(ApplicationRequestData request, out string message, LoanApplicationData application = null)
+        private static bool SaveLoanApplication(ApplicationRequestData request, out string responseCode, out string message, LoanApplicationData application = null)
         {
-            message = string.Empty;
+            responseCode = message = string.Empty;
             try
             {
                 application = BuildLoanApplication(request, application);
-
-                if (request.ApplicationGUID != Guid.Empty.ToString())
-                {
-                    return false;
-                }
 
                 return LoanApplicationContext.InsertApplication(application);
             }
             catch (Exception ex)
             {
                 LogController.LogError(ex);
+                responseCode = ResponseEnum.Conflict;
                 message = ex.Message + "-" + ex.InnerException?.Message;
                 return false;
             }
@@ -2771,9 +2772,9 @@ namespace Plugins.ApplicationGateway.Business
             return applicationDocumentBackups;
         }
 
-        public static LoanApplicationData GetLoanApplication(Guid id)
+        public static LoanApplicationData GetLoanApplication(Guid id, bool isInclude = false)
         {
-            return LoanApplicationContext.GetLoanApplication(id, true);
+            return LoanApplicationContext.GetLoanApplication(id, isInclude);
         }
 
         private static LoanApplicationData BuildLoanApplication(ApplicationRequestData request, LoanApplicationData application = null)
@@ -2986,7 +2987,6 @@ namespace Plugins.ApplicationGateway.Business
 
             #endregion DOCUMENT INFO
 
-            application.Term = request.Term;
             return application;
         }
 
@@ -3175,338 +3175,6 @@ namespace Plugins.ApplicationGateway.Business
             CacheBase.Insert(processData.ApplicationNumber, processData);
             return true;
         }
-
-        public static bool CheckEmailToCreateLoanApplication(string requestId, string pEmail, out bool responseData, out string responseMessage)
-        {
-            responseMessage = string.Empty;
-            responseData = false;
-
-            if (FunctionBase.IsInvalidEmail(pEmail))
-            {
-                responseMessage = ResponseEnum.GetDescription("invalid input");
-                return false;
-            }
-
-            try
-            {
-                responseData = LoanApplicationContext.CheckEmailToCreateLoanApplication(pEmail);
-                return true;
-            }
-            catch (Exception ex)
-            {
-                LogController.LogError(ex);
-                responseMessage = ResponseEnum.GetDescription(ResponseEnum.Error);
-                return false;
-            }
-        }
-
-        public static bool ExpectedLoanInformation(string requestID, string pApplNumber, out string responseMessage, ref ExpectedLoanInformationResponseData responseData)
-        {
-            responseMessage = string.Empty;
-
-            try
-            {
-                LoanApplicationData loanApplication = LoanApplicationContext.GetLoanApplicationByAppl(pApplNumber, true);
-                if (loanApplication == null)
-                {
-                    responseMessage = ResponseEnum.GetDescription(ResponseEnum.Error);
-                    LogController.LogTrace(requestID, "LoanApplicationContext.GetLoanApplicationStatus return null");
-                    return false;
-                }
-
-                if (loanApplication.Status != VCASStateEnum.Approved)
-                {
-                    responseMessage = "không đủ điều kiện lấy thông tin khoản vay dự kiến";
-                    LogController.LogTrace(requestID, $"không đủ điều kiện lấy thông tin khoản vay dự kiến loanApplication: {FunctionBase.Serialize(loanApplication)}");
-                    return false;
-                }
-
-                responseData.CardInfo = new ExpectedLoanInformationCardInfo
-                {
-                    AccountNumber = loanApplication.AccountNumber,
-                    CardId = loanApplication.CardId,
-                    CardType = loanApplication.CardType,
-                    InterestRate = loanApplication.InterestRate.HasValue ? loanApplication.InterestRate.Value : 0,
-                    CardLimit = loanApplication.RequestCreditLimit.HasValue ? loanApplication.RequestCreditLimit.Value : 0,
-                };
-                responseData.PersonalInfo = new ExpectedLoanInformationPersonalInfo
-                {
-                    FullName = loanApplication.FullName,
-                    TermInfo = loanApplication.Term.HasValue ? loanApplication.Term.Value : 0,
-                    PaymentDueDate = loanApplication.PaymentDueDate.HasValue ? loanApplication.PaymentDueDate.Value : 0,
-                };
-                responseData.ExpectedPaymentPlan = CalculatePaymentPlan(new PaymentPlanApplicationData
-                {
-                    Term = responseData.PersonalInfo.TermInfo,
-                    InterestRate = responseData.CardInfo.InterestRate / 100,
-                    Principal = responseData.CardInfo.CardLimit,
-                    InvoiceDay = responseData.PersonalInfo.PaymentDueDate,
-                });
-
-                return true;
-            }
-            catch (Exception ex)
-            {
-                LogController.LogError(ex);
-                responseMessage = ResponseEnum.GetDescription(ResponseEnum.Error);
-                return false;
-            }
-        }
-
-        /// <summary>
-        /// tính toán thông tin khoản vay dự kiến
-        /// </summary>
-        /// <param name="paymentPlanApplication"></param>
-        /// <returns></returns>
-        private static PaymentPlanResponseData CalculatePaymentPlan(PaymentPlanApplicationData paymentPlanApplication)
-        {
-            PaymentPlanResponseData paymentPlanData = new PaymentPlanResponseData();
-
-            int term = paymentPlanApplication.Term;
-            double interestRate = paymentPlanApplication.InterestRate;
-            double instalmentAmount = paymentPlanApplication.InstalmentAmount;
-
-            double principal = paymentPlanApplication.Principal;
-            DateTime startDate = paymentPlanApplication.DisbursemnetDate;
-            int invoiceDay = paymentPlanApplication.InvoiceDay;
-
-            paymentPlanData.TotalBefore = principal;
-
-            if (term <= 0 || interestRate <= 0 || principal <= 0 || invoiceDay <= 0)
-            {
-                LogController.LogError($"data from loanapp is not valid: {FunctionBase.Serialize(paymentPlanApplication)}");
-                return null;
-            }
-
-            DateTime endDate;
-            if (startDate.Day < invoiceDay)
-            {
-                endDate = new DateTime(startDate.Year, startDate.Month, invoiceDay);
-            }
-            else
-            {
-                DateTime nextMonth = startDate.AddMonths(1);
-                endDate = new DateTime(nextMonth.Year, nextMonth.Month, invoiceDay);
-            }
-
-            for (int i = 0; i < term; i++)
-            {
-                TimeSpan difference = endDate.Date - startDate.Date;
-                int dayRange = difference.Days;
-
-                double interestAmount = ((principal * interestRate) / 365) * dayRange;
-                double EMI = instalmentAmount + interestAmount;
-                paymentPlanData.Payments.Add(new PaymentAtMonthData
-                {
-                    Term = i + 1,
-                    Emi = Math.Ceiling(EMI),
-                });
-
-                startDate = endDate;
-                endDate = endDate.AddMonths(1);
-                principal -= instalmentAmount;
-            }
-
-            paymentPlanData.TotalAfter = Math.Ceiling(paymentPlanData.Payments.Sum(s => s.Emi));
-
-            return paymentPlanData;
-        }
-
-        /// <summary>
-        /// lấy thông tin payment plan chính xác
-        /// </summary>
-        /// <param name="pAccountNumber"></param>
-        /// <returns></returns>
-        private static List<CMSInstalmentLoanDetailData> CallCMSInstalmentLoanDetail(string pAccountNumber)
-        {
-            Dictionary<string, object> data = new Dictionary<string, object>
-            {
-                { PluginFieldEnum.AccountNumber,  pAccountNumber},
-            };
-
-            RequestData requestInfo = new RequestData();
-            requestInfo.RequestID = FunctionBase.GetGUID();
-            requestInfo.Function = FunctionAPIEnum.CMSInstalmentLoanDetail;
-            requestInfo.Data = FunctionBase.Serialize(data);
-
-            ResponseData response = CoreBusiness.Execute(requestInfo);
-            return FunctionBase.Deserialize<List<CMSInstalmentLoanDetailData>>(response.Data);
-        }
-
-        public static bool AccurateLoanInformation(string requestID, string pAccountNumber, out string responseMessage, ref ExpectedLoanInformationResponseData responseData)
-        {
-            responseMessage = string.Empty;
-
-            try
-            {
-                List<CMSInstalmentLoanDetailData> instalmentLoanDetails = CallCMSInstalmentLoanDetail(pAccountNumber);
-                if (instalmentLoanDetails == null || !instalmentLoanDetails.Any())
-                {
-                    LogController.LogTrace(requestID, "CallCMSInstalmentLoanDetail return null");
-                    return false;
-                }
-
-                CMSInstalmentLoanDetailData firstItem = instalmentLoanDetails.First();
-
-                responseData.CardInfo = new ExpectedLoanInformationCardInfo
-                {
-                    AccountNumber = firstItem.AccountNumber,
-                    CardId = firstItem.CardId,
-                    CardType = firstItem.CardType,
-                    InterestRate = firstItem.InterestRate,
-                    CardLimit = firstItem.CardLimit,
-                };
-                responseData.PersonalInfo = new ExpectedLoanInformationPersonalInfo
-                {
-                    FullName = firstItem.FullName,
-                    TermInfo = firstItem.InstallmentPeriodTotal,
-                    PaymentDueDate = firstItem.InstallmentDate.Day,
-                };
-                responseData.ExpectedPaymentPlan = new PaymentPlanResponseData
-                {
-                    Payments = instalmentLoanDetails.Select(s => new PaymentAtMonthData
-                    {
-                        Term = s.InstallmentPeriod,
-                        Emi = s.InstallmentAmount + s.InterestAmount,
-                    }).ToList(),
-                    TotalAfter = Math.Ceiling(instalmentLoanDetails.Select(s => new PaymentAtMonthData
-                    {
-                        Term = s.InstallmentPeriod,
-                        Emi = s.InstallmentAmount + s.InterestAmount,
-                        IsPaid = s.PaymentAmount > 0,
-                    }).Sum(s => s.Emi)),
-                    TotalBefore = firstItem.OperationAmount
-                };
-
-                return true;
-            }
-            catch (Exception ex)
-            {
-                LogController.LogError(ex);
-                responseMessage = ResponseEnum.GetDescription(ResponseEnum.Error);
-                return false;
-            }
-        }
-
-        public static bool LoanDisbursement(string requestId, LoanDisbursementRequestData requestData, out string responseMessage, out LoanDisbursementResponseData responseData)
-        {
-            responseMessage = string.Empty;
-            responseData = null;
-
-            try
-            {
-                CustomerData eContractCustomer = EContractContext.GetEContractData(string.Empty, requestData.CIFNumber);
-                if (eContractCustomer == null)
-                {
-                    throw new LoanDisbursementStepException(requestId, "GetEContractCustomerByCIFNumber return null");
-                }
-                LogController.LogTrace(requestId, eContractCustomer, ContentEnum.JSON, "GetEContractData response");
-
-                LoanApplicationData loanApplication = LoanApplicationContext.GetLoanApplicationByAppl(eContractCustomer.ApplicationNumber, isShortInfor: true);
-                if (loanApplication == null)
-                {
-                    throw new LoanDisbursementStepException(requestId, "GetLoanApplicationByAppl return null");
-                }
-                LogController.LogTrace(requestId, eContractCustomer, ContentEnum.JSON, "GetLoanApplicationByAppl response");
-
-                /* INQUIRY */
-                PaymentInquiryRequestData paymentInquiryRequestData = new PaymentInquiryRequestData
-                {
-                };
-                PaymentInquiryResponseData paymentInquiryResponseData = CallDisbursementApi<PaymentInquiryRequestData, PaymentInquiryResponseData>(requestId, FunctionAPIEnum.PaymentInquiry, paymentInquiryRequestData);
-                if (paymentInquiryResponseData == null)
-                {
-                    throw new LoanDisbursementStepException(requestId, $"Call {FunctionAPIEnum.PaymentInquiry} return null");
-                }
-
-                /* HOLD HẠN MỨC */
-                CMSDisbursementTransferRequestData cMSDisbursementTransferRequestData = new CMSDisbursementTransferRequestData
-                {
-                };
-                CMSDisbursementTransferResponseData cMSDisbursementTransferResponseData = CallDisbursementApi<CMSDisbursementTransferRequestData, CMSDisbursementTransferResponseData>(requestId, FunctionAPIEnum.CMSDisbursementTransfer, cMSDisbursementTransferRequestData);
-                if (cMSDisbursementTransferResponseData == null)
-                {
-                    throw new LoanDisbursementStepException(requestId, $"Call {FunctionAPIEnum.CMSDisbursementTransfer} return null");
-                }
-
-                /* ESCROW */
-                PaymentInquiryEscrowRequestData paymentInquiryEscrowRequestData = new PaymentInquiryEscrowRequestData
-                {
-                };
-                PaymentInquiryEscrowResponseData paymentInquiryEscrowResponseData = CallDisbursementApi<PaymentInquiryEscrowRequestData, PaymentInquiryEscrowResponseData>(requestId, FunctionAPIEnum.PaymentInquiryEscrow, paymentInquiryEscrowRequestData);
-                if (paymentInquiryEscrowResponseData == null)
-                {
-                    throw new LoanDisbursementStepException(requestId, $"Call {FunctionAPIEnum.PaymentInquiryEscrow} return null");
-                }
-
-                /* FUNDTRANSFER */
-                PaymentFundTransferRequestData paymentFundTransferRequestData = new PaymentFundTransferRequestData
-                {
-                };
-                PaymentFundTransferResponseData paymentFundTransferResponseData = CallDisbursementApi<PaymentFundTransferRequestData, PaymentFundTransferResponseData>(requestId, FunctionAPIEnum.PaymentFundTransfer, paymentFundTransferRequestData);
-                if (paymentFundTransferRequestData == null)
-                {
-                    throw new LoanDisbursementStepException(requestId, $"Call {FunctionAPIEnum.PaymentFundTransfer} return null");
-                }
-
-                /* TRANSACTION STATUS QUERY */
-                PaymentStatusQueryRequestData paymentStatusQueryRequestData = new PaymentStatusQueryRequestData
-                {
-                };
-                PaymentStatusQueryResponseData paymentStatusQueryResponseData = CallDisbursementApi<PaymentStatusQueryRequestData, PaymentStatusQueryResponseData>(requestId, FunctionAPIEnum.PaymentStatusQuery, paymentStatusQueryRequestData);
-                if (paymentStatusQueryResponseData == null)
-                {
-                    throw new LoanDisbursementStepException(requestId, $"Call {FunctionAPIEnum.PaymentStatusQuery} return null");
-                }
-
-                /* COMPLETION */
-                CMSDisbursementCompletionRequestData cMSDisbursementCompletionRequestData = new CMSDisbursementCompletionRequestData
-                {
-                };
-                CMSDisbursementCompletionResponseData cMSDisbursementCompletionResponseData = CallDisbursementApi<CMSDisbursementCompletionRequestData, CMSDisbursementCompletionResponseData>(requestId, FunctionAPIEnum.CMSDisbursementCompletion, cMSDisbursementCompletionRequestData);
-                if (cMSDisbursementCompletionResponseData == null)
-                {
-                    throw new LoanDisbursementStepException(requestId, $"Call {FunctionAPIEnum.CMSDisbursementCompletion} return null");
-                }
-
-                return true;
-            }
-            catch (NeedReversalException ex)
-            {
-                CMSReversalDisbursementResponseData cMSReversalDisbursementResponseData = CallDisbursementApi<CMSReversalDisbursementRequestData, CMSReversalDisbursementResponseData>(requestId, FunctionAPIEnum.CMSReversalDisbursement, ex.ReversalInfo);
-
-                if (cMSReversalDisbursementResponseData == null)
-                {
-                    LogController.LogTrace(requestId, $"Call {FunctionAPIEnum.CMSReversalDisbursement} return null");
-                }
-            }
-            catch (LoanDisbursementStepException ex)
-            {
-                ex.Handle();
-            }
-            catch (Exception ex)
-            {
-                LogController.LogError(ex);
-            }
-            return false;
-        }
-
-        private static Y CallDisbursementApi<T, Y>(string requestId, string apiName, T requestData) where T : class where Y : class
-        {
-            RequestData requestInfo = new RequestData();
-            requestInfo.RequestID = requestId;
-            requestInfo.Function = apiName;
-            requestInfo.Data = FunctionBase.Serialize(requestData);
-
-            ResponseData response = CoreBusiness.Execute(requestInfo);
-
-            if (response.ResponseCode == ResponseEnum.Success)
-            {
-                return FunctionBase.Deserialize<Y>(response.Data);
-            }
-            return null;
-        }
-
         public static bool GetPublicLinks(GetPublicLinksRequest request)
         {
             if (request?.DocumentInfo == null || !request.DocumentInfo.Any())
@@ -3583,31 +3251,6 @@ namespace Plugins.ApplicationGateway.Business
             requestInfo.Function = FunctionAPIEnum.DOPCardCallback;
             requestInfo.Data = FunctionBase.Serialize(callbackRequest);
             CoreBusiness.Execute(requestInfo);
-        }
-    }
-
-    public class NeedReversalException : Exception
-    {
-        public CMSReversalDisbursementRequestData ReversalInfo { get; }
-
-        public NeedReversalException(string message, CMSReversalDisbursementRequestData ReversalInfo) : base(message)
-        {
-            this.ReversalInfo = ReversalInfo;
-        }
-    }
-
-    public class LoanDisbursementStepException : Exception
-    {
-        public string RequestId { get; }
-
-        public LoanDisbursementStepException(string RequestId, string message) : base(message)
-        {
-            this.RequestId = RequestId;
-        }
-
-        public void Handle()
-        {
-            LogController.LogTrace(this.RequestId, this.Message);
         }
     }
 }

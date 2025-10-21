@@ -21,7 +21,6 @@ namespace Plugins.ApplicationGateway.Models
         public string Note { get; set; } = string.Empty;
         public double? ApprovedLimit { get; set; }
         public long? LastSyncDateTime { get; set; }
-        public string CardId { get; set; } = string.Empty;
 
 
         [Column("AddtionalInfo_OtherBankCurrentBalance")]
@@ -65,15 +64,6 @@ namespace Plugins.ApplicationGateway.Models
 
         [Column("CreditRequestInfo_RequestCreditLimit")]
         public double? RequestCreditLimit { get; set; }
-
-        [Column("CreditRequestInfo_Term")]
-        public int? Term { get; set; }
-
-        [Column("CardNumber")]
-        public string CardNumber { get; set; }
-
-        [Column("CreditRequestInfo_InterestRate")]
-        public double? InterestRate { get; set; }
 
         [Column("JobInfo_AvarageNetSalary")]
         public double? JobInfoAverageNetSalary { get; set; } = 0;
@@ -276,6 +266,7 @@ namespace Plugins.ApplicationGateway.Models
 
         [Column("AccountNumber")]
         public string AccountNumber { get; set; }
+        public string CardNumber { get; set; }
 
         [Column("AddtionalInfo_Comment")]
         public string Comment { get; set; }
@@ -310,14 +301,13 @@ namespace Plugins.ApplicationGateway.Models
 
         public string AssignStatus { get; set; }
         public DateTime? DateTimeAssign { get; set; }
-        public int? CustomerStep { get; set; }
+        public int ? CustomerStep { get; set; }
         public string CurrentAddress { get; set; }
         public string AssignSale { get; set; }
         public string ConsultantSale { get; set; }
         public int Level { get; set; }
         public bool IsSupportNFC { get; set; }
         public bool IsRPALink { get; set; }
-        public bool IsLivenessCheck { get; set; }
         public bool IsNFCSuccess { get; set; }
         public bool IsCCCDChip { get; set; }
         public bool IsDocumentAuto { get; set; }

@@ -9,7 +9,6 @@ using Plugins.ApplicationGateway.Models;
 using ServiceGateway.Core.Providers;
 using ServiceGateway.Library.Global;
 using ServiceGateway.Log.Controllers;
-using ServiceStack;
 
 namespace Plugins.ApplicationGateway.Providers
 {
@@ -755,8 +754,6 @@ namespace Plugins.ApplicationGateway.Providers
                 source.DeviceID = application.DeviceID;
                 source.CreatedBy = 1;
 
-                source.Term = application.Term;
-
                 context.SaveChanges();
                 return true;
             }
@@ -946,31 +943,6 @@ namespace Plugins.ApplicationGateway.Providers
                     .OrderByDescending(m => m.ID)
                     .FirstOrDefault();
                 return res;
-            }
-        }
-
-        public static bool CheckEmailToCreateLoanApplication(string pEmail)
-        {
-            string sql = $@"
-                select
-		                1
-	            from
-		            LoanApplication (nolock) LA
-	            where 
-		            PersonalInfo_Email = @pEmail
-		            and Status not in ({VCASStateEnum.Rejected}, {VCASStateEnum.Cancel}, {VCASStateEnum.Deleted})
-            ";
-            SqlParameter[] sqlParamaters = new SqlParameter[]
-            {
-                    new SqlParameter("@pEmail", pEmail)
-            };
-
-            using (LoanApplicationContext context = new LoanApplicationContext())
-            {
-                var entities = context.Database.SqlQuery<int>(sql, sqlParamaters);
-                bool isExistInLoanApplicationWithCondition = entities != null && entities.Any();
-
-                return !isExistInLoanApplicationWithCondition;
             }
         }
     }

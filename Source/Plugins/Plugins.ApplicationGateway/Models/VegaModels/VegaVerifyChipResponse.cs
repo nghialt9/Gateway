@@ -42,6 +42,6 @@ namespace Plugins.ApplicationGateway.Models.VegaModels
         public string Detail { get; set; }
 
         [DataMember(Name = "data")]
-        public object data { get; set; }
+        public object Data { get; set; }
     }
 }

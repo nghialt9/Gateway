@@ -4,7 +4,6 @@ using Plugins.ApplicationGateway.Models;
 
 using ServiceGateway.Core.Functions;
 using ServiceGateway.Library.Global;
-using ServiceGateway.Model.Enum;
 
 namespace Plugins.ApplicationGateway.Functions
 {
@@ -27,7 +26,7 @@ namespace Plugins.ApplicationGateway.Functions
                     (int)PaymentType.ZLPAYWALLET) == false
                 || RequestContent.Amount <= 0)
             {
-                Description = "Vui lòng nhập đầy đủ các trường bắt buộc";
+                Description = RequestContent.Language.ToLower() == "vi" ? "Vui lòng nhập đầy đủ các trường bắt buộc" : "";
                 return;
             }
 

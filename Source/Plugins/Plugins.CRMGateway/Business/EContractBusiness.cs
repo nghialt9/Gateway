@@ -12,7 +12,7 @@ namespace Plugins.CRMGateway.Business
     public static class EContractBusiness
     {
         public static bool QueryContract(
-            string requestID,
+            string requestID, 
             string cifNumber,
             out EContractData contract)
         {

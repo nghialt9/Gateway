@@ -1,4 +1,5 @@
 ﻿using Plugins.NotificationGateway.Business;
+using Plugins.NotificationGateway.Enums;
 using Plugins.NotificationGateway.Models.DOPCard;
 using ServiceGateway.Core.Functions;
 using ServiceGateway.Model.Enum;
@@ -20,14 +21,16 @@ namespace Plugins.NotificationGateway.Functions
 
             switch (RequestContent.SyncFlag)
             {
-                case 0:
-                    validationRules.Add(r => r.AccountNumber, "AccountNumber is required when SyncFlag is 0");
+                case DopCardFlagEnum.SyncAccount:
+                case DopCardFlagEnum.SyncAccountClose:
+                    validationRules.Add(r => r.AccountNumber, "AccountNumber is required");
                     break;
-                case 1:
-                    validationRules.Add(r => r.CifNumber, "CifNumber is required when SyncFlag is 1");
+                case DopCardFlagEnum.SyncApprove:
+                    validationRules.Add(r => r.CifNumber, "CifNumber is required");
                     break;
-                case 2:
-                    validationRules.Add(r => r.ApplicationGuid, "ApplicationGuid is required when SyncFlag is 2");
+                case DopCardFlagEnum.SyncAPPL:
+                case DopCardFlagEnum.SyncErrorDE:
+                    validationRules.Add(r => r.ApplicationGuid, "ApplicationGuid is required");
                     break;
             }
 

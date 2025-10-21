@@ -40,6 +40,9 @@
     <Reference Include="EntityFramework">
       <HintPath>..\..\..\Library\EntityFramework.dll</HintPath>
     </Reference>
+    <Reference Include="Microsoft.Bcl.AsyncInterfaces">
+      <HintPath>..\..\..\Library\Microsoft.Bcl.AsyncInterfaces.dll</HintPath>
+    </Reference>
     <Reference Include="Microsoft.Extensions.Identity.Core">
       <HintPath>..\..\..\Library\Microsoft.Extensions.Identity.Core.dll</HintPath>
     </Reference>
@@ -58,7 +61,7 @@
     </Reference>
     <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
-      <HintPath>..\..\..\Library\Newtonsoft.Json.dll</HintPath>
+      <HintPath>..\..\..\Library\lib\Newtonsoft.Json.dll</HintPath>
     </Reference>
     <Reference Include="Oracle.ManagedDataAccess, Version=4.121.2.0, Culture=neutral, PublicKeyToken=89b483f429c47342, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
@@ -67,7 +70,8 @@
     <Reference Include="QRCoder">
       <HintPath>..\..\..\Library\QRCoder.dll</HintPath>
     </Reference>
-    <Reference Include="ServiceStack.Interfaces">
+    <Reference Include="ServiceStack.Interfaces, Version=4.0.0.0, Culture=neutral, PublicKeyToken=e06fbc6124f57c43, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
       <HintPath>..\..\..\Library\ServiceStack.Interfaces.dll</HintPath>
     </Reference>
     <Reference Include="ServiceStack.Text, Version=4.5.12.0, Culture=neutral, processorArchitecture=MSIL">
@@ -78,13 +82,30 @@
     <Reference Include="System.ComponentModel.DataAnnotations" />
     <Reference Include="System.Data" />
     <Reference Include="System.Drawing" />
+    <Reference Include="System.Memory, Version=4.0.1.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\..\Library\System.Memory.dll</HintPath>
+    </Reference>
     <Reference Include="System.Net" />
     <Reference Include="System.Net.Http" />
+    <Reference Include="System.Runtime.CompilerServices.Unsafe">
+      <HintPath>..\..\..\Library\System.Runtime.CompilerServices.Unsafe.dll</HintPath>
+    </Reference>
     <Reference Include="System.Runtime.Serialization" />
     <Reference Include="System.ServiceModel" />
-    <Reference Include="System.Text.Json, Version=8.0.0.3, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
-      <SpecificVersion>False</SpecificVersion>
+    <Reference Include="System.Text.Encodings.Web">
+      <HintPath>..\..\..\Library\System.Text.Encodings.Web.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Text.Json">
       <HintPath>..\..\..\Library\System.Text.Json.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Threading.Tasks.Extensions, Version=4.2.0.1, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\..\Library\System.Threading.Tasks.Extensions.dll</HintPath>
+    </Reference>
+    <Reference Include="System.ValueTuple, Version=4.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\..\Library\System.ValueTuple.dll</HintPath>
     </Reference>
     <Reference Include="System.Web" />
     <Reference Include="System.Xml" />
@@ -93,7 +114,6 @@
     <Compile Include="Business\CacheNewCityBusiness.cs" />
     <Compile Include="Business\CacheF1RetryJob.cs" />
     <Compile Include="Business\CachePartnerPaymentBusiness.cs" />
-    <Compile Include="Business\CacheNapas247MembersBusiness.cs" />
     <Compile Include="Business\CacheSourceIncomeBusiness.cs" />
     <Compile Include="Business\CacheIncomeTypeBusiness.cs" />
     <Compile Include="Business\CacheHouseTypeBusiness .cs" />
@@ -107,10 +127,7 @@
     <Compile Include="Business\CardBusiness.cs" />
     <Compile Include="Business\CardDeliveryBusiness.cs" />
     <Compile Include="Business\AmazonBusiness.cs" />
-    <Compile Include="Business\CRMBusiness.cs">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Compile>
-    <Compile Include="Business\InsuranceBusiness.cs" />
+    <Compile Include="Business\CRMBusiness.cs" />
     <Compile Include="Business\ContactBusiness.cs" />
     <Compile Include="Business\CustomerAppBusiness.cs" />
     <Compile Include="Business\ChipBusiness.cs" />
@@ -118,43 +135,27 @@
     <Compile Include="Business\OTPBusiness.cs" />
     <Compile Include="Business\PaymentGatewayBusiness.cs" />
     <Compile Include="Business\PromotionBusiness.cs" />
-    <Compile Include="Enum\ActionEnum.cs" />
     <Compile Include="Enum\CardDeliveryEnum.cs" />
     <Compile Include="Enum\CardStatusEnum.cs" />
     <Compile Include="Enum\CRMTicketStatusEnum.cs" />
     <Compile Include="Enum\AutoApproveStatusEnum.cs" />
-    <Compile Include="Enum\PartnerEnum.cs" />
     <Compile Include="Enum\PaymentGatewayEnum.cs" />
-    <Compile Include="Enum\PaymentPlanTypeEnum.cs" />
-    <Compile Include="Enum\CompanyTypeEnum.cs">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Compile>
-    <Compile Include="Enum\SalaryTypeEnum.cs">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Compile>
+    <Compile Include="Enum\ActionEnum.cs" />
+    <Compile Include="Enum\CompanyTypeEnum.cs" />
+    <Compile Include="Enum\SalaryTypeEnum.cs" />
     <Compile Include="Enum\CASStatusEnum.cs" />
+    <Compile Include="Enum\PartnerEnum.cs" />
     <Compile Include="Enum\CustomerStatusEnum.cs" />
     <Compile Include="Enum\TicketTypeEnum.cs" />
-    <Compile Include="Functions\ApplicationCardDeliveryReCreateFunction.cs">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Compile>
-    <Compile Include="Functions\ApplicationInsuranceInitialFunction.cs" />
-    <Compile Include="Functions\ApplicationInsuranceFunction.cs" />
-    <Compile Include="Functions\ApplicationLockUnlockCardFunction.cs">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Compile>
+    <Compile Include="Functions\ApplicationCardDeliveryReCreateFunction.cs" />
+    <Compile Include="Functions\ApplicationLockUnlockCardFunction.cs" />
     <Compile Include="Functions\ApplicationPaymentRequestFunction.cs" />
     <Compile Include="Functions\ApplicationVerifyOTPFunction.cs" />
     <Compile Include="Functions\ApplicationSendOTPFunction.cs" />
     <Compile Include="Functions\CardInformationRetrievalFunction.cs" />
     <Compile Include="Functions\GetCardRenewalStatusFunction.cs" />
-    <Compile Include="Functions\LoanDisbursementFunction.cs" />
-    <Compile Include="Functions\ExpectedInstalmentLoanFunction.cs" />
-    <Compile Include="Functions\CheckEmailExistFunction.cs" />
     <Compile Include="Functions\ApplicationCMSCreateFunction.cs" />
     <Compile Include="Functions\AutoApprovedProcessFunction.cs" />
-    <Compile Include="Functions\ApplicationRPACheckDomainRequestFunction.cs" />
-    <Compile Include="Functions\ApplicationRPACheckDomainResponseFunction.cs" />
     <Compile Include="Functions\CacheRetryEContractCMSFunction.cs" />
     <Compile Include="Functions\GetApplicationDataFunction.cs" />
     <Compile Include="Functions\GetLinkUploadFunction.cs" />
@@ -163,33 +164,13 @@
     <Compile Include="Functions\ApplicationVerifyEmailFunction.cs" />
     <Compile Include="Functions\LoanApplicationUpdateFunction.cs" />
     <Compile Include="Functions\OmniReloadMasterDataFunction.cs" />
-    <Compile Include="Models\CardInformationData.cs" />
-    <Compile Include="Models\AutoApproveRouterData.cs" />
     <Compile Include="Models\Card\CardDeliveryRequest.cs" />
     <Compile Include="Models\Card\CardRenewalData.cs" />
-    <Compile Include="Models\Card\CreateTicketRequestData.cs">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Compile>
-    <Compile Include="Models\Card\DocumentData.cs">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Compile>
     <Compile Include="Models\Card\DOPCardCallbackRequest.cs" />
     <Compile Include="Models\Card\DOPCardCallbackResponse.cs" />
-    <Compile Include="Models\Card\NumberLockUnlockCardData.cs">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Compile>
     <Compile Include="Models\Card\RequestValidator.cs" />
     <Compile Include="Models\CAS\F1RetryJob.cs" />
     <Compile Include="Models\NewCityOptionData.cs" />
-    <Compile Include="Models\CRM\CRMResponseData.cs">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Compile>
-    <Compile Include="Models\DOP\DOPGetTokenResponse.cs">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Compile>
-    <Compile Include="Models\DOP\DOPOrderReceiveResponse.cs">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Compile>
     <Compile Include="Models\Cities.cs" />
     <Compile Include="Models\Otp\OtpData.cs" />
     <Compile Include="Models\Otp\OtpRecord.cs" />
@@ -199,46 +180,19 @@
     <Compile Include="Models\EmployeeLevelDatas.cs" />
     <Compile Include="Models\PurposeOfLoan.cs" />
     <Compile Include="Models\PartnerPaymentData.cs" />
-    <Compile Include="Models\DataModels\BusinessResponse.cs" />
-    <Compile Include="Models\DataModels\GtelService\GtelBaseResponse.cs" />
-    <Compile Include="Models\DataModels\GtelService\VerifyRequest.cs" />
-    <Compile Include="Models\DataModels\GtelService\VerifyResponse.cs" />
-    <Compile Include="Models\Disbursement\CMSDisbursementTransferRequestData.cs" />
+    <Compile Include="Models\AutoApproveRouterData.cs" />
+    <Compile Include="Models\CardInformationData.cs" />
+    <Compile Include="Models\Card\CreateTicketRequestData.cs" />
+    <Compile Include="Models\Card\DocumentData.cs" />
+    <Compile Include="Models\Card\NumberLockUnlockCardData.cs" />
+    <Compile Include="Models\CRM\CRMResponseData.cs" />
     <Compile Include="Models\GetPublicLinksRequest.cs" />
-    <Compile Include="Models\InsuranceContractData.cs" />
-    <Compile Include="Models\Napas247MemberData.cs" />
     <Compile Include="Models\CasData.cs" />
-    <Compile Include="Models\CMSInstalmentLoanDetailData.cs" />
     <Compile Include="Models\CustomerApplicationResponse.cs" />
     <Compile Include="Models\CustomerData.cs" />
-    <Compile Include="Models\CustomerDeviceData.cs" />
-    <Compile Include="Models\LoanDisbursementRequestData.cs" />
-    <Compile Include="Models\LoanDisbursementResponseData.cs" />
-    <Compile Include="Models\Disbursement\PaymentInquiryEscrowResponseData.cs" />
-    <Compile Include="Models\Disbursement\PaymentInquiryEscrowRequestData.cs" />
-    <Compile Include="Models\Disbursement\PaymentInquiryRequestData.cs" />
-    <Compile Include="Models\Disbursement\PaymentInquiryResponseData.cs" />
-    <Compile Include="Models\Disbursement\CMSDisbursementCompletionRequestData.cs" />
-    <Compile Include="Models\Disbursement\CMSDisbursementCompletionResponseData.cs" />
-    <Compile Include="Models\Disbursement\DisbursementExecutionTrackingData.cs" />
-    <Compile Include="Models\Disbursement\DisbursementLoanInfomationData.cs" />
-    <Compile Include="Models\Disbursement\CMSDisbursementTransferResponseData.cs" />
-    <Compile Include="Models\Disbursement\PaymentFundTransferRequestData.cs" />
-    <Compile Include="Models\Disbursement\PaymentFundTransferResponseData.cs" />
-    <Compile Include="Models\Disbursement\PaymentStatusQueryRequestData.cs" />
-    <Compile Include="Models\Disbursement\PaymentStatusQueryResponseData.cs" />
-    <Compile Include="Models\Disbursement\CMSReversalDisbursementRequestData.cs" />
-    <Compile Include="Models\Disbursement\CMSReversalDisbursementResponseData.cs" />
-    <Compile Include="Models\EContractCustomerData.cs" />
     <Compile Include="Models\EContractData.cs" />
-    <Compile Include="Models\EContractDetailData.cs" />
-    <Compile Include="Models\EformData.cs" />
-    <Compile Include="Models\EformDetailData.cs" />
-    <Compile Include="Models\ExpectedLoanInformationResponseData.cs" />
-    <Compile Include="Models\OpesData\OpesResponseData.cs" />
-    <Compile Include="Models\OpesData\OpesRequestData.cs" />
+    <Compile Include="Models\CollectingData.cs" />
     <Compile Include="Models\PaymentGatewayData.cs" />
-    <Compile Include="Models\PaymentPlanApplicationData.cs" />
     <Compile Include="Models\MasterCompanyTypeData.cs" />
     <Compile Include="Models\MasterEducationData.cs" />
     <Compile Include="Models\ESBTokenResponseData.cs" />
@@ -251,12 +205,9 @@
     <Compile Include="Models\MasterSourceIncomeData.cs" />
     <Compile Include="Models\ODSCheckCMSResponse.cs" />
     <Compile Include="Models\OnlineData.cs" />
-    <Compile Include="Models\PaymentPlanResponseData.cs" />
     <Compile Include="Models\ProcessData.cs" />
-    <Compile Include="Business\VietmapBusiness.cs" />
-    <Compile Include="Business\CollectingBusiness.cs" />
     <Compile Include="Business\CredoLabBusiness.cs" />
-    <Compile Include="Business\TelcoScoringBusiness.cs" />
+    <Compile Include="Business\CollectingBusiness.cs" />
     <Compile Include="Business\HRMStaffBusiness.cs" />
     <Compile Include="Business\RPABusiness.cs" />
     <Compile Include="Business\ApplicationBusiness.cs" />
@@ -286,9 +237,7 @@
     <Compile Include="Enum\DuplicateConfigEnum.cs" />
     <Compile Include="Enum\F1AddressTypeValueEnum.cs" />
     <Compile Include="Enum\F1AddressTypeEnum.cs" />
-    <Compile Include="Enum\CardTypeEnum.cs">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Compile>
+    <Compile Include="Enum\CardTypeEnum.cs" />
     <Compile Include="Enum\F1IdentityTypeEnum.cs" />
     <Compile Include="Enum\F1StageEnum.cs" />
     <Compile Include="Enum\F1ValueEnum.cs" />
@@ -304,7 +253,6 @@
     <Compile Include="Enum\MGMStateEnum.cs" />
     <Compile Include="Enum\PCBStatusEnum.cs" />
     <Compile Include="Enum\PluginFieldEnum.cs" />
-    <Compile Include="Enum\PluginResponseEnum.cs" />
     <Compile Include="Enum\PluginSettingEnum.cs" />
     <Compile Include="Enum\DescriptionEnum.cs" />
     <Compile Include="Enum\StringeeFieldEnum.cs" />
@@ -315,15 +263,15 @@
     <Compile Include="Functions\LoanApplicationCreateFunction.cs" />
     <Compile Include="Functions\ApplicationMGMF0GetSaleFunction.cs" />
     <Compile Include="Functions\CheckExistCustomerFunction.cs" />
+    <Compile Include="Functions\ChipIDDataSaveFunction.cs" />
+    <Compile Include="Functions\CredoLabScoringFunction.cs" />
     <Compile Include="Functions\CollectingInsertFunction.cs" />
     <Compile Include="Functions\CollectingVerifyFunction.cs" />
     <Compile Include="Functions\CollectingUploadFileFunction.cs" />
-    <Compile Include="Functions\ChipIDDataSaveFunction.cs" />
-    <Compile Include="Functions\VietmapSearchFunction.cs" />
-    <Compile Include="Functions\CredoLabScoringFunction.cs" />
     <Compile Include="Functions\DocumentQueryFunction.cs" />
     <Compile Include="Functions\CardDeliveryReCreateFunction.cs" />
     <Compile Include="Functions\CardDeliveryDeleteFunction.cs" />
+    <Compile Include="Functions\CardDeliveryUpdateFunction.cs" />
     <Compile Include="Functions\ApplicationCardDeliveryUpdateFunction.cs" />
     <Compile Include="Functions\CardDeliveryCreateFunction.cs" />
     <Compile Include="Functions\CardDeliveryTrackingFunction.cs" />
@@ -335,16 +283,9 @@
     <Compile Include="Functions\ApplicationSyncFunction.cs" />
     <Compile Include="Functions\ApplicationUpdateFunction.cs" />
     <Compile Include="Functions\CustomerValidateFunction.cs" />
-    <Compile Include="Functions\ApprovedStudentBatchFunction.cs" />
-    <Compile Include="Functions\TelcoScoringQueryFunction.cs" />
-    <Compile Include="Functions\TelcoScoringFraudQueryFunction.cs" />
-    <Compile Include="Functions\TelcoScoringOTPConfirmFunction.cs" />
-    <Compile Include="Functions\TelcoScoringCloseFunction.cs" />
-    <Compile Include="Functions\TelcoScoringCreditQueryFunction.cs" />
-    <Compile Include="Functions\TelcoScoringOTPRequestFunction.cs" />
-    <Compile Include="Functions\TelcoScoringIdentityFunction.cs" />
     <Compile Include="Functions\HRMStaffQueryFunction.cs" />
     <Compile Include="Functions\HRMStaffVerificationFunction.cs" />
+    <Compile Include="Functions\ApprovedStudentBatchFunction.cs" />
     <Compile Include="Functions\VerifyChipIDWithBCAFunction.cs" />
     <Compile Include="Functions\MasterDataQueryFunction.cs" />
     <Compile Include="Functions\ApplicationTicketCreateFunction.cs" />
@@ -372,37 +313,29 @@
     <Compile Include="Models\ProfileData.cs" />
     <Compile Include="Models\F1RestData.cs" />
     <Compile Include="Models\ReloadMasterDataResponse.cs" />
-    <Compile Include="Models\RequestModels\VerifyChipWithBCARequest.cs" />
-    <Compile Include="Models\RPACheckDomainData.cs" />
-    <Compile Include="Models\RPACheckDomainResponseData.cs" />
     <Compile Include="Models\RPAResponse.cs" />
     <Compile Include="Models\TicketData.cs" />
     <Compile Include="Models\TicketPromotionRequest.cs" />
     <Compile Include="Models\TicketPromotionResponse.cs" />
     <Compile Include="Models\VappPermissionData.cs" />
-    <Compile Include="Models\OpesData\OpesTokenData.cs" />
     <Compile Include="Models\VegaModels\VegaVerifyChipRequest.cs" />
     <Compile Include="Models\VegaModels\VegaVerifyChipResponse.cs" />
     <Compile Include="Models\VerifyChipWithBCARequestData.cs" />
-    <Compile Include="Models\VietmapSearchResponseData.cs" />
-    <Compile Include="Models\TelcoScoringTicketDetailData.cs" />
-    <Compile Include="Models\CollectingData.cs" />
-    <Compile Include="Models\CollectingRequestData.cs" />
     <Compile Include="Models\MGMData.cs" />
     <Compile Include="Models\UniversitiesData.cs" />
-    <Compile Include="Models\FileRequestData.cs" />
     <Compile Include="Models\CredoLabScoringRequestData.cs" />
     <Compile Include="Models\CredoLabScoringData.cs" />
     <Compile Include="Models\CredoLabScoringResponseData.cs" />
+    <Compile Include="Models\CollectingRequestData.cs" />
+    <Compile Include="Models\FileRequestData.cs" />
     <Compile Include="Models\CardDeliveryTrackingData.cs" />
     <Compile Include="Models\ChipIDData.cs" />
     <Compile Include="Models\CreditGatewayData.cs" />
-    <Compile Include="Models\HRMStaffData.cs" />
     <Compile Include="Models\ScheduleData.cs" />
-    <Compile Include="Models\CredoLabGetTokenResponseData.cs" />
-    <Compile Include="Models\TelcoScoringData.cs" />
     <Compile Include="Models\UserAccountData.cs" />
     <Compile Include="Models\UserProfileData.cs" />
+    <Compile Include="Models\HRMStaffData.cs" />
+    <Compile Include="Models\CredoLabGetTokenResponseData.cs" />
     <Compile Include="Models\VerifyChipResponseData.cs" />
     <Compile Include="Models\VerifyChipGetAccessTokenData.cs" />
     <Compile Include="Models\MGMRoundRobinData.cs" />
@@ -482,7 +415,6 @@
     <Compile Include="Models\KalapaScoreData.cs" />
     <Compile Include="Models\VerifyEmailManagement.cs" />
     <Compile Include="Models\VideoTicketCompleteRequestData.cs" />
-    <Compile Include="Models\TelcoScoringTicketData.cs" />
     <Compile Include="Models\VideoTicketData.cs" />
     <Compile Include="Models\VideoTicketUpdateRequestData.cs" />
     <Compile Include="Models\StringeeTicketResponseData.cs" />
@@ -514,25 +446,19 @@
     <Compile Include="Providers\SaleKitContext.cs" />
     <Compile Include="Providers\ScheduleContext.cs" />
     <Compile Include="Providers\ScoreContext.cs" />
-    <Compile Include="Providers\TelcoScoringTicketContext.cs" />
     <Compile Include="Providers\VideoTicketContext.cs" />
     <Compile Include="Providers\AssessmentContext.cs" />
     <Compile Include="Providers\WorkUnitScoreContext.cs" />
     <Compile Include="Services\BPMService.cs" />
     <Compile Include="Services\CardDeliveryService.cs" />
-    <Compile Include="Models\DOP\DOPOrderReceiveRequest.cs">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Compile>
     <Compile Include="Services\F1RetryService.cs" />
-    <Compile Include="Services\GtelService.cs" />
-    <Compile Include="Services\OpesService.cs" />
+    <Compile Include="Services\DopService.cs" />
     <Compile Include="Services\OmniService.cs" />
     <Compile Include="Services\ESBService.cs" />
     <Compile Include="Services\F1RestService.cs" />
+    <Compile Include="Services\F1SoapService.cs" />
     <Compile Include="Services\PaymentGatewayService.cs" />
     <Compile Include="Services\VegaService.cs" />
-    <Compile Include="Services\VietmapService.cs" />
-    <Compile Include="Services\F1SoapService.cs" />
     <Compile Include="Services\FPTService.cs" />
     <Compile Include="Services\CredoLabService.cs" />
     <Compile Include="Services\KalapaService.cs" />
@@ -581,7 +507,6 @@
     <Content Include="Resources\Plugins.ApplicationGateway\EmailTemplate.html">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
-    <Content Include="Resources\Plugins.ApplicationGateway\SqlScripts\GetInterestRate.sql" />
     <Content Include="Resources\Plugins.ApplicationGateway\VerifyEmailTemplate.html">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
@@ -606,15 +531,5 @@
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
   </ItemGroup>
-  <ItemGroup>
-    <Content Include="Resources\Plugins.ApplicationGateway\opes-public-key.asc">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Content>
-    <Content Include="Resources\Plugins.ApplicationGateway\vietcredit-private-key.asc">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Content>
-    <None Include="Resources\Plugins.ApplicationGateway\vietcredit-public-key.asc" />
-  </ItemGroup>
-  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

@@ -166,6 +166,7 @@ namespace Plugins.ScheduleGateway.Providers
             INSERT INTO [dbo].[AccountChange]
             (
                 [UserId],
+                [AccountNumber],
                 [Version],
                 [ChangeType],
                 [UserStatus],
@@ -199,7 +200,7 @@ namespace Plugins.ScheduleGateway.Providers
                     List<AccountChangeData> batch = items.Skip(processed).Take(batchSize).ToList();
                     processed += batch.Count;
 
-                    string valueFormat = "('{0}', {1}, '{2}', '{3}', {4}, {5}, {6}, {7}, {8}, '{9}', {10}, {11}, {12})";
+                    string valueFormat = "('{0}', '{1}', {2}, '{3}', '{4}', {5}, {6}, {7}, {8}, {9}, '{10}', {11}, {12}, {13})";
                     List<string> values = new List<string>();
                     long now = FunctionBase.GetDateTimeModify();
                     int dateImport = FunctionBase.ConvertToInteger(FunctionBase.GetCurrentDate());
@@ -207,6 +208,7 @@ namespace Plugins.ScheduleGateway.Providers
                     {
                         string row = string.Format(valueFormat,
                             item.UserId?.Replace("'", "''"),         // escape nếu có dấu nháy
+                            item.AccountNumber,
                             item.Version,
                             item.ChangeType?.Replace("'", "''"),
                             item.UserStatus?.Replace("'", "''"),
@@ -272,6 +274,7 @@ namespace Plugins.ScheduleGateway.Providers
 
                             // Map 13 cột
                             bulk.ColumnMappings.Add("UserId", "UserId");
+                            bulk.ColumnMappings.Add("AccountNumber", "AccountNumber");
                             bulk.ColumnMappings.Add("Version", "Version");
                             bulk.ColumnMappings.Add("ChangeType", "ChangeType");
                             bulk.ColumnMappings.Add("UserStatus", "UserStatus");
@@ -311,6 +314,7 @@ namespace Plugins.ScheduleGateway.Providers
         {
             DataTable dt = new DataTable();
             dt.Columns.Add("UserId", typeof(string));
+            dt.Columns.Add("AccountNumber", typeof(string));
             dt.Columns.Add("Version", typeof(long));
             dt.Columns.Add("ChangeType", typeof(string));
             dt.Columns.Add("UserStatus", typeof(string));
@@ -327,7 +331,7 @@ namespace Plugins.ScheduleGateway.Providers
             int dateImport = FunctionBase.ConvertToInteger(FunctionBase.GetCurrentDate());
             foreach (AccountChangeData r in rows)
             {
-                dt.Rows.Add(r.UserId, r.Version, r.ChangeType, r.UserStatus,
+                dt.Rows.Add(r.UserId, r.AccountNumber, r.Version, r.ChangeType, r.UserStatus,
                             r.TotalCreditAmount, r.AvailableCreditAmount, r.UsedCreditAmount,
                             r.FreezeCreditAmount, r.OverpaidBalanceAmount, r.Currency,
                             dateImport, now, now);
@@ -342,6 +346,7 @@ namespace Plugins.ScheduleGateway.Providers
                 DECLARE @Picked TABLE
                 (
                     UserId VARCHAR(50),
+                    AccountNumber VARCHAR(10),
                     [Version] BIGINT,
                     ChangeType VARCHAR(50),
                     UserStatus VARCHAR(10),
@@ -369,6 +374,7 @@ namespace Plugins.ScheduleGateway.Providers
                     SET AC.IsNotify = 1,
                         AC.DateTimeModify = @Now
                     OUTPUT inserted.UserId,
+                            inserted.AccountNumber,
                             inserted.Version,
                             inserted.ChangeType,
                             inserted.UserStatus,
@@ -415,6 +421,102 @@ namespace Plugins.ScheduleGateway.Providers
             }
 
             return result;
+        }
+
+        /// <summary>
+        /// Insert theo SqlBulkCopy 
+        /// </summary>
+        /// <param name="items"></param>
+        /// <param name="batchSize"></param>
+        public static bool BulkInsertPostFeeTTS(List<TTSPostFeeData> items, int batchSize = 5000)
+        {
+            if (items == null || items.Count == 0) return false;
+
+            using (PaymentContext context = new PaymentContext())
+            {
+                SqlConnection conn = (SqlConnection)context.Database.Connection;
+                bool openedHere = false;
+
+                if (conn.State != ConnectionState.Open)
+                {
+                    conn.Open();
+                    openedHere = true;
+                }
+
+                using (SqlTransaction tran = conn.BeginTransaction())
+                {
+                    try
+                    {
+                        using (SqlBulkCopy bulk = new SqlBulkCopy(conn, SqlBulkCopyOptions.CheckConstraints, tran))
+                        {
+                            bulk.DestinationTableName = "[dbo].[TTSPostFee]";
+                            bulk.BatchSize = batchSize;
+
+                            // Map 13 cột
+                            bulk.ColumnMappings.Add("AccountNumber", "AccountNumber");
+                            bulk.ColumnMappings.Add("FeeAmount", "FeeAmount");
+                            bulk.ColumnMappings.Add("RequestId", "RequestId");
+                            bulk.ColumnMappings.Add("SubRequestId", "SubRequestId");
+                            bulk.ColumnMappings.Add("UserId", "UserId");
+                            bulk.ColumnMappings.Add("Tenor", "Tenor");
+                            bulk.ColumnMappings.Add("TotalAmount", "TotalAmount");
+                            bulk.ColumnMappings.Add("AmountCaptured", "AmountCaptured");
+                            bulk.ColumnMappings.Add("AmountRefunded", "AmountRefunded");
+                            bulk.ColumnMappings.Add("DateImport", "DateImport");
+                            bulk.ColumnMappings.Add("DateTimeCreate", "DateTimeCreate");
+                            bulk.ColumnMappings.Add("DateTimeModify", "DateTimeModify");
+                            bulk.ColumnMappings.Add("IsPost", "IsPost");
+                            bulk.ColumnMappings.Add("Status", "Status");
+
+                            using (DataTable dt = BuildDataTableTTS(items))
+                            {
+                                bulk.WriteToServer(dt);
+                            }
+                        }
+
+                        tran.Commit();
+                        return true;
+                    }
+                    catch
+                    {
+                        tran.Rollback();
+                        return false;
+                    }
+                    finally
+                    {
+                        if (openedHere) conn.Close();
+                    }
+                }
+            }
+        }
+
+        private static DataTable BuildDataTableTTS(List<TTSPostFeeData> rows)
+        {
+            DataTable dt = new DataTable();
+            dt.Columns.Add("AccountNumber", typeof(string));
+            dt.Columns.Add("FeeAmount", typeof(int));
+            dt.Columns.Add("RequestId", typeof(string));
+            dt.Columns.Add("SubRequestId", typeof(string));
+            dt.Columns.Add("UserId", typeof(string));
+            dt.Columns.Add("Tenor", typeof(byte));
+            dt.Columns.Add("TotalAmount", typeof(int));
+            dt.Columns.Add("AmountCaptured", typeof(int));
+            dt.Columns.Add("AmountRefunded", typeof(int));
+            dt.Columns.Add("DateImport", typeof(int));
+            dt.Columns.Add("DateTimeCreate", typeof(long));
+            dt.Columns.Add("DateTimeModify", typeof(long));
+            dt.Columns.Add("IsPost", typeof(bool));
+            dt.Columns.Add("Status", typeof(string));
+            long now = FunctionBase.GetDateTimeModify();
+            int dateImport = FunctionBase.ConvertToInteger(FunctionBase.GetCurrentDate());
+            foreach (TTSPostFeeData r in rows)
+            {
+                dt.Rows.Add(r.AccountNumber, r.FeeAmount, r.RequestId, r.SubRequestId,
+                            r.UserId, r.Tenor, r.TotalAmount, r.AmountCaptured, r.AmountRefunded,
+                            dateImport, now, now, 0, "New");
+            }
+
+            return dt;
         }
     }
 }

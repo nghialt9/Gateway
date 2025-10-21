@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace Plugins.ApplicationGateway.Enum
+﻿namespace Plugins.ApplicationGateway.Enum
 {
     public class TicketTypeEnum
     {
@@ -12,7 +6,6 @@ namespace Plugins.ApplicationGateway.Enum
         /// Đã đăng ký thành công
         /// </summary>
         public const string Activate = "E-ACTIVE";
-
         /// <summary>
         /// Đã ký Econtract
         /// </summary>

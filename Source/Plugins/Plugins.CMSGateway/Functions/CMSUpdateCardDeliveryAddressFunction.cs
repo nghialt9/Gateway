@@ -1,10 +1,8 @@
 ﻿using Plugins.CMSGateway.Business;
 using Plugins.CMSGateway.Models.RequestModels;
 using ServiceGateway.Core.Functions;
-using ServiceGateway.Library.Global;
 using ServiceGateway.Model.Enum;
 using System.Collections.Generic;
-using System.ServiceModel.Channels;
 using System;
 
 namespace Plugins.CMSGateway.Functions
@@ -12,6 +10,7 @@ namespace Plugins.CMSGateway.Functions
     public class CMSUpdateCardDeliveryAddressFunction : MasterFunction
     {
         //TODO: UpdateDeliveryAddress,
+        //1.1 Get Address from DB -> Update Address to CMS API.
         protected new CmsIssuePlasticCardRequest RequestContent;
 
         public override void Execute()
@@ -21,7 +20,6 @@ namespace Plugins.CMSGateway.Functions
             { r => r.AccountNumber, "AccountNumber is required" },
             { r => r.CustomerNumber, "CustomerNumber is required" },
             { r => r.Address.WardCode, "WardCode is required" },
-            { r => r.Address.DistrictCode, "DistrictCode is required" },
             { r => r.Address.CityCode, "CityCode is required" },
             { r => r.Address.House, "House is required" }
         };

@@ -36,7 +36,6 @@ namespace Plugins.ApplicationGateway.Providers
         public DbSet<MasterIncomeTypeData> IncomeType { get; set; }
         public DbSet<MasterSourceIncomeData> SourceIncome { get; set; }
         public DbSet<AutoApproveRouterData> AutoApproveRouter { get; set; }
-        public DbSet<Napas247MemberData> Napas247Members { get; set; }
         public DbSet<PartnerPaymentData> PartnerPaymentDatas { get; set; }
         public DbSet<PurposeOfLoan> PurposeOfLoan { get; set; }
         public DbSet<EmployeeLevelDatas> EmployeeLevels { get; set; }
@@ -270,7 +269,20 @@ namespace Plugins.ApplicationGateway.Providers
             }
         }
 
-        public static bool IsUniversityExistByTaxCode(string taxCode)
+        public static List<UniversitiesData> GetUniversities()
+        {
+            List<UniversitiesData> result;
+            using (GeneralContext context = new GeneralContext())
+            {
+                result = context.Universities
+                    .Where(item => item.IsDisable == false)
+                    .ToList();
+            }
+
+            return result;
+        }
+		
+		public static bool IsUniversityExistByTaxCode(string taxCode)
         {
             try
             {
@@ -284,19 +296,6 @@ namespace Plugins.ApplicationGateway.Providers
                 LogController.LogError("Call IsUniversityExistByTaxCode error:" + exception);
                 return false;
             }
-        }
-
-        public static List<UniversitiesData> GetUniversities()
-        {
-            List<UniversitiesData> result;
-            using (GeneralContext context = new GeneralContext())
-            {
-                result = context.Universities
-                    .Where(item => item.IsDisable == false)
-                    .ToList();
-            }
-
-            return result;
         }
 
         public static List<MasterCompanyTypeData> GetCompanyType()
@@ -403,18 +402,6 @@ namespace Plugins.ApplicationGateway.Providers
 
             return result;
         }
-
-        public static List<Napas247MemberData> GetNapas247Members()
-        {
-            List<Napas247MemberData> result;
-            using (GeneralContext context = new GeneralContext())
-            {
-                result = context.Napas247Members.ToList();
-            }
-
-            return result;
-        }
-
         public static List<PartnerPaymentData> GetPartnerPayments()
         {
             List<PartnerPaymentData> result;

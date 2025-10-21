@@ -18,5 +18,6 @@
         public const string PostFeeCMFLoyalty = "CMF_PostFee_Loyalty";
 
         public const string AccountChange = "CMS_AccountChange";
+        public const string PostFeeTTS = "TTS_PostFee";
     }
 }

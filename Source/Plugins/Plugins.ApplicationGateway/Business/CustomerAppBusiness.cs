@@ -268,7 +268,7 @@ namespace Plugins.ApplicationGateway.Business
             if (application != null)
             {
                 //update source
-                LoanApplicationContext.UpdateApplication(application.Id,null, null, null, source: source);
+                LoanApplicationContext.UpdateApplication(application.Id, null, null, null, source: source);
 
                 // Populate basic information
                 response.LoanApplicationID = application.Id.ToString();
@@ -372,6 +372,7 @@ namespace Plugins.ApplicationGateway.Business
                 {
                     response.PackageCode = string.Empty;
                 }
+
             }
 
             return FunctionBase.IsNullOrWhiteSpace(response.UserName) ? null : response;

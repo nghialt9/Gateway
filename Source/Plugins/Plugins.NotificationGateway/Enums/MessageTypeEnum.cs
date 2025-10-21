@@ -29,6 +29,11 @@ namespace Plugins.NotificationGateway.Enums
 
         public static string GetMessageType(string code)
         {
+            if (FunctionBase.IsNullOrWhiteSpace(code))
+            {
+                return "10511002";
+            }
+
             return StatusMap.ContainsKey(code)
                 ? StatusMap[code]
                 : "10511002";

@@ -14,34 +14,24 @@ namespace Plugins.CMSGateway.Models.RequestModels
         public string AccountNumber { get; set; }
         public CmsIssuePlasticCardAddressRequest Address { get; set; }
     }
-
     public class CmsIssuePlasticCardAddressRequest
     {
-   public string AddressType { get; set; }
+        public string House { get; set; }
+        public string DistrictCode { get; set; }
+
+        public string AddressType { get; set; }
         public string CityCode { get; set; }
 
         public string City
         {
             get
             {
-                try
-                {
-                    string rs = GeneralBusiness.GetCity(CityCode).LocalName;
-                    if (FunctionBase.IsNullOrWhiteSpace(rs))
-                    {
-                        return CityCode;
-                    }
-                    return rs;
-                }
-                catch (Exception ex)
-                {
-                    LogController.LogError(ex);
-                    return CityCode;
-                }
+                return GetAddressPartName(CityCode, (code) => GeneralBusiness.GetNewCity(code).CityName);
+
             }
+            set => CityCode = value;
         }
 
-        public string DistrictCode { get; set; }
 
         public string District
         {
@@ -52,41 +42,54 @@ namespace Plugins.CMSGateway.Models.RequestModels
                     string rs = GeneralBusiness.GetDistrict(DistrictCode).LocalName;
                     if (FunctionBase.IsNullOrWhiteSpace(rs))
                     {
-                        return DistrictCode;
+                        return "..";
                     }
                     return rs;
                 }
                 catch (Exception ex)
                 {
                     LogController.LogError(ex);
-                    return DistrictCode;
+                    return "..";
                 }
             }
+            set => DistrictCode = value;
         }
 
         public string WardCode { get; set; }
-
         public string Ward
         {
             get
             {
-                try
+
+                return GetAddressPartName(WardCode, (code) => GeneralBusiness.GetNewWard(code).WardName);
+            }
+            set => WardCode = value;
+        }
+
+        private string GetAddressPartName(string codeToLookup, Func<string, string> getNameFunction)
+        {
+            if (string.IsNullOrWhiteSpace(codeToLookup))
+            {
+                return string.Empty;
+            }
+
+            try
+            {
+                string resultName = getNameFunction(codeToLookup);
+
+                if (FunctionBase.IsNullOrWhiteSpace(resultName))
                 {
-                    string rs = GeneralBusiness.GetWard(WardCode).LocalName;
-                    if (FunctionBase.IsNullOrWhiteSpace(rs))
-                    {
-                        return WardCode;
-                    }
-                    return rs;
+                    return codeToLookup;
                 }
-                catch (Exception ex)
-                {
-                    LogController.LogError(ex);
-                    return WardCode;
-                }
+
+                return resultName;
+            }
+            catch (Exception ex)
+            {
+                LogController.LogError(ex);
+                return codeToLookup;
             }
         }
 
-        public string House { get; set; }
     }
 }

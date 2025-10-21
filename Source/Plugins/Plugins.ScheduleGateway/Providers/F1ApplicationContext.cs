@@ -94,6 +94,28 @@ namespace Plugins.ScheduleGateway.Providers
             ";
 
 
+        private static readonly string SqlQueryCMFFeeLoyalty =
+            @"
+                select ACCOUNT_NUMBER as AccountNumber,
+                       PHONE_NUMBER as PhoneNumber,
+                        DAILY_TAD as DailyTAD,
+                        INVOICE_DATE as InvoiceDate,
+                        NEXT_INVOICE_DATE as NextInvoiceDate,
+                        PROCESS_DT as ProcessDate,
+                        PRODUCT_ID as ProductID,
+                        CREDIT_LIMIT as CreditLimit,
+                        ACCOUNT_STATUS as AccountStatus,
+                        CARD_STATUS as CardStatus,
+                        CARD_EXPIRY_DATE as CardExpiryDate
+                from table(sys_dwh_prd.api_data_intergration_pkg.get_auto_post_cmf_fee_loyalty_fnc())
+                where 
+                1 = 1
+                and Trunc(PROCESS_DT) = Trunc(sysdate) 
+                and Trunc(NEXT_INVOICE_DATE) - 1 =  Trunc(sysdate)
+                {0}
+            ";
+
+
 
         static F1ApplicationContext()
         {
@@ -240,24 +262,26 @@ namespace Plugins.ScheduleGateway.Providers
             return result;
         }
 
-        public static List<CMFFeeData> GetCMFFeeData(string productCondition, List<string> productIdList)
+        public static List<CMFFeeData> GetCMFFeeData(string productCondition, List<string> productIdList, bool isLoyalty = false)
         {
             using (F1ApplicationContext provider = new F1ApplicationContext())
             {
                 string sqlQuery = string.Empty;
                 try
                 {
+                    string baseQuery = isLoyalty ? SqlQueryCMFFeeLoyalty : SqlQueryCMFFee;
+
                     if (productCondition == "NONE" || FunctionBase.IsAllNullOrWhiteSpace(productCondition))
                     {
-                        sqlQuery = SqlQueryCMFFee.Replace("{0}", "");
+                        sqlQuery = baseQuery.Replace("{0}", "");
                     }
                     else if (productCondition == "IN")
                     {
-                        sqlQuery = string.Format(SqlQueryCMFFee, $"and PRODUCT_ID IN ({string.Join(",", productIdList)})");
+                        sqlQuery = string.Format(baseQuery, $"and PRODUCT_ID IN ({string.Join(",", productIdList)})");
                     }
                     else if (productCondition == "NOT_IN")
                     {
-                        sqlQuery = string.Format(SqlQueryCMFFee, $" and PRODUCT_ID NOT IN ({string.Join(",", productIdList)})");
+                        sqlQuery = string.Format(baseQuery, $" and PRODUCT_ID NOT IN ({string.Join(",", productIdList)})");
                     }
 
                     return provider.Database

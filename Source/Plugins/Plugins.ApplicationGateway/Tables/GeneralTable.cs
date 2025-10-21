@@ -27,7 +27,6 @@
         public const string TableIncomeType = "IncomeType";
         public const string TableSourceIncome = "SourceIncome";
         public const string TableAutoApproveRouter = "AutoApproveRouter";
-        public const string Napas247Members = "Napas247Members";
         public const string TablePartnerPayment = "PartnerPaymentGateway";
         public const string PurposeOfLoan = "PurposeOfLoan";
         public const string EmployeeLevel = "EmploymentLevel";

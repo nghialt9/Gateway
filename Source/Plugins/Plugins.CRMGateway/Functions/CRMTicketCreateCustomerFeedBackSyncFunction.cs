@@ -29,9 +29,6 @@ namespace Plugins.CRMGateway.Functions
             {
                 ResponseCode = ResponseEnum.BadRequest;
             }
-
-
-
         }
     }
 }

@@ -33,37 +33,24 @@ namespace Plugins.CMSGateway.Providers
             select * from table(SYS_DWH_PRD.EXT_CMSGATEWAY_QUERY_CARD_FNC(:BalanceAccount,:AccountNumber))
         ";
 
-        private const string SqlQueryFasmo = @"
-            select * from table(SYS_DWH_PRD.EXT_CMSGATEWAY_QUERY_FASMO_FNC(:BalanceAccount,:AccountNumber))
-        ";
-
-        public static CardData GetCardByAccountNumber(long accountNumber, bool isHasFasmo = false, bool isProd = false)
+        public static CardData GetCardByAccountNumber(long accountNumber)
         {
             CardData card;
             List<object> parameters = new List<object>();
             parameters.Add(new OracleParameter("BalanceAccount", accountNumber));
             parameters.Add(new OracleParameter("AccountNumber", accountNumber));
 
-            using (CardContext context = isProd ? new CardContext(ConnectionEnum.DatabaseODSProd) : new CardContext())
+            using (CardContext context = new CardContext())
             {
-                if (isHasFasmo)
-                {
-                    card = context.Database
-                        .SqlQuery<CardData>(SqlQueryFasmo, parameters.ToArray())
-                        .FirstOrDefault();
-                }
-                else
-                {
-                    card = context.Database
-                        .SqlQuery<CardData>(SqlQueryCard, parameters.ToArray())
-                        .FirstOrDefault();
-                }
+                card = context.Database
+                    .SqlQuery<CardData>(SqlQueryCard, parameters.ToArray())
+                    .FirstOrDefault();
             }
 
             return card;
         }
 
-        private const string SqlQueryBalance = "Select SYS_DWH_PRD.get_account_balance_fun(:AccountNumber) from dual";
+		private const string SqlQueryBalance = "Select SYS_DWH_PRD.get_account_balance_fun(:AccountNumber) from dual";
 
         public static string QueryBalance(string accountNumber)
         {
@@ -121,21 +108,21 @@ namespace Plugins.CMSGateway.Providers
 
         public static bool UpdateCardStatus(long cardID, string cardStatus)
         {
-            List<object> parameters = new List<object>();
+			List<object> parameters = new List<object>();
             parameters.Add(new OracleParameter("CardStatus", cardStatus));
             parameters.Add(new OracleParameter("CardID", cardID));
 
             bool result = UpdateCardStatusOnBackOffice(parameters);
-            if (result)
+			if (result)
             {
                 int status = int.Parse(FunctionBase.ExtractRight(cardStatus, 4));
                 parameters = new List<object>();
-                parameters.Add(new OracleParameter("CardStatus", status));
+				parameters.Add(new OracleParameter("CardStatus", status));
                 parameters.Add(new OracleParameter("CardID", cardID));
                 parameters.Add(new OracleParameter("CardIDQuery", cardID));
 
                 result = UpdateCardStatusOnFrontEnd(parameters);
-            }
+			}
 
             return result;
         }
@@ -160,115 +147,98 @@ namespace Plugins.CMSGateway.Providers
             }
         }
 
-        private const string SqlGetPINCountInfo = @"
+		private const string SqlGetPINCountInfo = @"
 				select sys_dwh_prd.reset_pin_crd_func(:CardID) from dual";
 
-        public static PINCountQueryData GetPINCountInfo(string cardID)
-        {
-            string resultQuery;
-            List<object> parameters = new List<object>();
-            parameters.Add(new OracleParameter("CardID", cardID));
+		public static PINCountQueryData GetPINCountInfo(string cardID)
+		{
+			string resultQuery;
+			List<object> parameters = new List<object>();
+			parameters.Add(new OracleParameter("CardID", cardID));
 
-            using (CardContext provider = new CardContext())
-            {
-                resultQuery = provider.Database
-                    .SqlQuery<string>(SqlGetPINCountInfo, parameters.ToArray())
-                    .FirstOrDefault();
-            }
-            PINCountQueryData pinCountData = FunctionBase.Deserialize<PINCountQueryData>(resultQuery);
-            if (pinCountData != null && pinCountData.MemNumber > 0)
-            {
-                return pinCountData;
-            }
-            LogController.LogInfo($"GetPINCountInfo of cardID {cardID} error: {resultQuery}");
-            return null;
-        }
+			using (CardContext provider = new CardContext())
+			{
+				resultQuery = provider.Database
+					.SqlQuery<string>(SqlGetPINCountInfo, parameters.ToArray())
+					.FirstOrDefault();
+			}
+			PINCountQueryData pinCountData = FunctionBase.Deserialize<PINCountQueryData>(resultQuery);
+			if (pinCountData != null && pinCountData.MemNumber > 0)
+			{
+				return pinCountData;
+			}
+			LogController.LogInfo($"GetPINCountInfo of cardID {cardID} error: {resultQuery}");
+			return null;
+		}
 
-        private const string SqlGetLockUnlockCardInfo = @"
+		private const string SqlGetLockUnlockCardInfo = @"
 			select sys_dwh_prd.get_fe_crd_status_func(:CardID) from dual";
 
-        public static LockUnlockCardQueryData GetLockUnlockCardInfo(string cardID)
-        {
-            string resultQuery;
-            List<object> parameters = new List<object>();
-            parameters.Add(new OracleParameter("CardID", cardID));
+		public static LockUnlockCardQueryData GetLockUnlockCardInfo(string cardID)
+		{
+			string resultQuery;
+			List<object> parameters = new List<object>();
+			parameters.Add(new OracleParameter("CardID", cardID));
 
-            using (CardContext provider = new CardContext())
+			using (CardContext provider = new CardContext())
+			{
+				resultQuery = provider.Database
+					.SqlQuery<string>(SqlGetLockUnlockCardInfo, parameters.ToArray())
+					.FirstOrDefault();
+			}
+			LockUnlockCardQueryData lockUnlockCardData = FunctionBase.Deserialize<LockUnlockCardQueryData>(resultQuery);
+			if (lockUnlockCardData != null && lockUnlockCardData.MemNumber > 0)
             {
-                resultQuery = provider.Database
-                    .SqlQuery<string>(SqlGetLockUnlockCardInfo, parameters.ToArray())
-                    .FirstOrDefault();
+				return lockUnlockCardData;
             }
-            LockUnlockCardQueryData lockUnlockCardData = FunctionBase.Deserialize<LockUnlockCardQueryData>(resultQuery);
-            if (lockUnlockCardData != null && lockUnlockCardData.MemNumber > 0)
-            {
-                return lockUnlockCardData;
-            }
-            LogController.LogInfo($"GetLockUnlockCardInfo of cardID {cardID} error: {resultQuery}");
-            return null;
-        }
+			LogController.LogInfo($"GetLockUnlockCardInfo of cardID {cardID} error: {resultQuery}");
+			return null;
+		}
 
-        private const string SqlGetReplaceCardInfo = @"
+		private const string SqlGetReplaceCardInfo = @"
               select sys_dwh_prd.get_crd_replace_fee_func(:CardID) from dual
 		";
 
-        public static ReplaceCardQueryData GetReplaceCardInfo(string cardID)
-        {
-            string resultQuery;
-            List<object> parameters = new List<object>();
-            parameters.Add(new OracleParameter("CardID", cardID));
+		public static ReplaceCardQueryData GetReplaceCardInfo(string cardID)
+		{
+			string resultQuery;
+			List<object> parameters = new List<object>();
+			parameters.Add(new OracleParameter("CardID", cardID));
 
-            using (CardContext provider = new CardContext())
-            {
-                resultQuery = provider.Database
-                    .SqlQuery<string>(SqlGetReplaceCardInfo, parameters.ToArray())
-                    .FirstOrDefault();
-            }
-            ReplaceCardQueryData replaceCardData = FunctionBase.Deserialize<ReplaceCardQueryData>(resultQuery);
-            if (replaceCardData != null && replaceCardData.CardID > 0)
-            {
-                replaceCardData.Addresses = GetAddressesInfo(cardID);
-                return replaceCardData;
-            }
-            LogController.LogInfo($"GetReplaceCardInfo of cardID {cardID} error: {resultQuery}");
-            return null;
-        }
+			using (CardContext provider = new CardContext())
+			{
+				resultQuery = provider.Database
+					.SqlQuery<string>(SqlGetReplaceCardInfo, parameters.ToArray())
+					.FirstOrDefault();
+			}
+			ReplaceCardQueryData replaceCardData = FunctionBase.Deserialize<ReplaceCardQueryData>(resultQuery);
+			if (replaceCardData != null && replaceCardData.CardID > 0)
+			{
+				replaceCardData.Addresses = GetAddressesInfo(cardID);
+				return replaceCardData;
+			}
+			LogController.LogInfo($"GetReplaceCardInfo of cardID {cardID} error: {resultQuery}");
+			return null;
+		}
 
-        private const string SqlGetAddressesInfo = @"
+		private const string SqlGetAddressesInfo = @"
 			select * from table(SYS_DWH_PRD.EXT_CMSGATEWAY_GET_ADDRESS_INFO_FNC(:CardID))
 		";
-        public static List<AddressData> GetAddressesInfo(string cardID)
-        {
-            List<AddressData> addresses;
-            List<object> parameters = new List<object>();
-            parameters.Add(new OracleParameter("CardID", cardID));
+		public static List<AddressData> GetAddressesInfo(string cardID)
+		{
+			List<AddressData> addresses;
+			List<object> parameters = new List<object>();
+			parameters.Add(new OracleParameter("CardID", cardID));
 
-            using (CardContext provider = new CardContext())
-            {
-                addresses = provider.Database
-                    .SqlQuery<AddressData>(SqlGetAddressesInfo, parameters.ToArray())
-                    .ToList();
-            }
+			using (CardContext provider = new CardContext())
+			{
+				addresses = provider.Database
+					.SqlQuery<AddressData>(SqlGetAddressesInfo, parameters.ToArray())
+					.ToList();
+			}
 
-            return addresses;
-        }
-
-        public static List<CardData> GetListCardByAccountNumber(long accountNumber)
-        {
-            List<CardData> cards;
-            List<object> parameters = new List<object>();
-            parameters.Add(new OracleParameter("BalanceAccount", accountNumber));
-            parameters.Add(new OracleParameter("AccountNumber", accountNumber));
-
-            using (CardContext context = new CardContext())
-            {
-                cards = context.Database
-                    .SqlQuery<CardData>(SqlQueryCard, parameters.ToArray())
-                    .ToList();
-            }
-
-            return cards;
-        }
+			return addresses;
+		}
 
         private const string SqlRenewCard = @"
 			select sys_dwh_prd.EXT_TCT_OPES(:PhoneNumber) FROM dual

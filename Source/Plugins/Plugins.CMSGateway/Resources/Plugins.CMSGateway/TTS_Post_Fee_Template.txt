@@ -1,0 +1,19 @@
+<operation>
+  <oper_type>OPTP0119</oper_type>
+  <msg_type>MSGTPRES</msg_type>
+  <sttl_type>STTT0000</sttl_type>
+  <oper_reason>FETP0425</oper_reason>
+  <host_date>{0}</host_date> <!--Ngày post phí-->
+  <oper_amount>
+   <amount_value>{1}</amount_value> <!--Số tiền phí của sub_order từng kì-->
+   <currency>704</currency>
+  </oper_amount>
+  <response_code>RESP0001</response_code>
+  <status>OPST0100</status>
+  <is_reversal>0</is_reversal>
+  <originator_refnum>{2}</originator_refnum> <!--Sub_requestI_id-->
+  <issuer>
+  <client_id_type>CITPACCT</client_id_type>
+  <account_number>{3}</account_number> <!--Account_number-->
+  </issuer>
+</operation>

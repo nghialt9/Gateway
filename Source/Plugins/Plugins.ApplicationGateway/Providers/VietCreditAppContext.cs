@@ -77,9 +77,9 @@ namespace Plugins.ApplicationGateway.Providers
                     accountData.ModifiedAt = now;
                     accountData.Profile.ModifiedAt = now;
 
-                    if (customerSyncData.IsLock)
+                    if (FunctionBase.IsNullOrWhiteSpace(customerSyncData.IsLock) == false && bool.TryParse(customerSyncData.IsLock, out bool result))
                     {
-                        accountData.AccountStatus = 2;
+                        accountData.AccountStatus = result ? 2 : 0;
                     }
 
                     if (FunctionBase.IsNullOrWhiteSpace(customerSyncData.PasswordEncypt) == false)
@@ -94,9 +94,9 @@ namespace Plugins.ApplicationGateway.Providers
                         accountData.Password = passwordHasher.HashPassword(accountData, userPassword);
                     }
 
-                    if (FunctionBase.IsNullOrWhiteSpace(customerSyncData.IsSMS))
+                    if (FunctionBase.IsNullOrWhiteSpace(customerSyncData.IsSMS) && bool.TryParse(customerSyncData.IsSMS, out result))
                     {
-                        accountData.Profile.IsSMS = customerSyncData.IsSMS.ToLower() != "false";
+                        accountData.Profile.IsSMS = result;
                         accountData.Profile.SMSModifiedAt = DateTime.Now;
                     }
 
@@ -105,10 +105,10 @@ namespace Plugins.ApplicationGateway.Providers
                         accountData.Profile.AccountNumber = customerSyncData.AccountNumber;
                     }
 
-                    if (FunctionBase.IsNullOrWhiteSpace(customerSyncData.Email) == false)
+                    if (FunctionBase.IsNullOrWhiteSpace(customerSyncData.Email) == false && bool.TryParse(customerSyncData.IsVerifyEmail, out result))
                     {
                         accountData.Profile.Email =customerSyncData.Email;
-                        accountData.Profile.IsVerifyEmail = customerSyncData.IsVerifyEmail;
+                        accountData.Profile.IsVerifyEmail = result;
                     }
 
                     if (FunctionBase.IsNullOrWhiteSpace(customerSyncData.CIFNumber) == false)

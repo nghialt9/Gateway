@@ -33,16 +33,8 @@
 
         //Verify Email Management
         public const string VerifyEmailManagement = "VerifyEmailManagement";
-
-
-        public const string TelcoScoringTickets = "TelcoScoringTickets";
-        public const string TelcoScoringDetailTickets = "TelcoScoringDetailTickets";
-
-        // Table for RPA Check domain result
-        public const string TableRPACheckDomain = "ApplicationRPACheckDomain";
         public const string TableVappPermission = "CUS_Vapp_PermissionChecked";
-        public const string TableInsuranceContract = "CUS_InsuranceContract";
-
+        
         //OTP
         public const string TableOtpRecord = "ApplicationOTPRecord";
 

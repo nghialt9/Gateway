@@ -195,6 +195,33 @@ namespace ServiceGateway.Core.Services
             return fileName;
         }
 
+        public async Task<bool> SendEmailAsync(SendEmailRequest request,string accessIdKey, string secrecKey)
+        {
+            BasicAWSCredentials credentials = new BasicAWSCredentials(accessIdKey, secrecKey);
+            AmazonSimpleEmailServiceClient client = new AmazonSimpleEmailServiceClient(credentials, RegionEndpoint.APSoutheast1);
+
+            try
+            {               
+                // Send the email.
+                SendEmailResponse response = await client.SendEmailAsync(request);
+                if (response.HttpStatusCode == HttpStatusCode.OK)
+                {
+                    Console.WriteLine("The email was sent successfully.");
+                }
+                else
+                {
+                    Console.WriteLine("An error occurred while sending the email.");
+                }
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+                return false;
+            }
+           
+        }
+
         public bool GetPreSignedUrlUpload(List<string> keys, out List<S3UploadData> uploadDatas, out string desc, int minutes = 72)
         {
             string url = $"{ServerURL}/{BucketName}/{FolderName}";
@@ -238,33 +265,5 @@ namespace ServiceGateway.Core.Services
                 return false;
             }
         }
-
-        public async Task<bool> SendEmailAsync(SendEmailRequest request,string AccessIdKey, string SecrecKey)
-        {
-            BasicAWSCredentials credentials = new BasicAWSCredentials(AccessIdKey, SecrecKey);
-            AmazonSimpleEmailServiceClient client = new AmazonSimpleEmailServiceClient(credentials, RegionEndpoint.APSoutheast1);
-
-            try
-            {               
-                // Send the email.
-                SendEmailResponse response = await client.SendEmailAsync(request);
-                if (response.HttpStatusCode == HttpStatusCode.OK)
-                {
-                    Console.WriteLine("The email was sent successfully.");
-                }
-                else
-                {
-                    Console.WriteLine("An error occurred while sending the email.");
-                }
-                return true;
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine(ex.Message);
-                return false;
-            }
-           
-        }
     }
 }
-    

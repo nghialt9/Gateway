@@ -1438,7 +1438,6 @@ namespace Plugins.CMSGateway.Services
         /// <remarks/>
         CNTPCRCR,
 
-        /// <remarks/>
         CNTPFSMO,
     }
 
@@ -26049,7 +26048,7 @@ namespace Plugins.CMSGateway.Services
 
         private attribute_feeFee_rate_calc fee_rate_calcField;
 
-        private attribute_feeFee_base_calc fee_base_calcField;
+        private string fee_base_calcField;
 
         private string fee_fixed_valueField;
 
@@ -26120,7 +26119,7 @@ namespace Plugins.CMSGateway.Services
 
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute(Order = 1)]
-        public attribute_feeFee_base_calc fee_base_calc
+        public string fee_base_calc
         {
             get
             {

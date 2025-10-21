@@ -68,8 +68,9 @@
     <Compile Include="Business\NotificationBusiness.cs" />
     <Compile Include="Business\ZnsBusiness.cs" />
     <Compile Include="Business\SmsBusiness.cs" />
-    <Compile Include="Enums\PartnerConfigEnum.cs" />
     <Compile Include="Business\ServiceBusiness.cs" />
+    <Compile Include="Enums\DopCardFlagEnum.cs" />
+    <Compile Include="Enums\PartnerConfigEnum.cs" />
     <Compile Include="Enums\ConnectionEnum.cs" />
     <Compile Include="Enums\FileTypeEnum.cs" />
     <Compile Include="Enums\MessageStatusEnum.cs" />
@@ -78,15 +79,9 @@
     <Compile Include="Enums\PluginFieldEnum.cs" />
     <Compile Include="Enums\PluginSettingEnum.cs" />
     <Compile Include="Functions\AppNotifyFunction.cs" />
-    <Compile Include="Functions\DOPTTCallbackFunction.cs">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Compile>
-    <Compile Include="Functions\DOPCardCallbackFunction.cs">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Compile>
-    <Compile Include="Functions\DopUpdateRenewStatusFunction.cs">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Compile>
+    <Compile Include="Functions\DOPTTCallbackFunction.cs" />
+    <Compile Include="Functions\DOPCardCallbackFunction.cs" />
+    <Compile Include="Functions\DopUpdateRenewStatusFunction.cs" />
     <Compile Include="Functions\DopNotifyFunction.cs" />
     <Compile Include="Functions\EmailNotifyFunction.cs" />
     <Compile Include="Functions\NotifyQueryFunction.cs" />
@@ -101,12 +96,8 @@
     <Compile Include="Models\DOPCard\DOPCardCallbackResponse.cs" />
     <Compile Include="Models\DOPCard\DOPCardGetTokenRequest.cs" />
     <Compile Include="Models\DOPCard\DOPCardGetTokenResponse.cs" />
-    <Compile Include="Models\DopUpdateRenewStatusRequest.cs">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Compile>
-    <Compile Include="Models\DopUpdateRenewStatusResponse.cs">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Compile>
+    <Compile Include="Models\DopUpdateRenewStatusRequest.cs" />
+    <Compile Include="Models\DopUpdateRenewStatusResponse.cs" />
     <Compile Include="Models\EmailData.cs" />
     <Compile Include="Models\EmailRequestData.cs" />
     <Compile Include="Models\FilterReq.cs" />
@@ -159,9 +150,6 @@
     </Content>
   </ItemGroup>
   <ItemGroup>
-    <Content Include="Resources\Plugins.NotificationGateway\DopTTPublicKey2.pem">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Content>
     <Content Include="Resources\Plugins.NotificationGateway\DopTTPrivateKey.pem">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>

@@ -1,5 +1,5 @@
 ﻿using System.Collections.Generic;
-﻿using ServiceGateway.Library.Global;
+using ServiceGateway.Library.Global;
 
 namespace Plugins.ScheduleGateway.Enum
 {

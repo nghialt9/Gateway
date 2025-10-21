@@ -3,6 +3,7 @@ using Plugins.PaymentGateway.Business;
 using Plugins.PaymentGateway.Enum;
 using Plugins.PaymentGateway.Models;
 using Plugins.PaymentGateway.Models.Disbursement;
+using Plugins.PaymentGateway.Providers;
 using Plugins.PaymentGateway.SOAPPaymentService;
 using ServiceGateway.Core.Extension;
 using ServiceGateway.Core.Global;
@@ -92,10 +93,23 @@ namespace Plugins.PaymentGateway.Services
         private bool PaymentCMS(TransactionRequestData transaction, out string responseCode, out string description,
             CMSPaymentData cmsPaymentData)
         {
+            PaymentData paymentData = ESBContext.QueryBalance(transaction.AccountNumber);
+            long overpaidAmount = 0, amount = (long)transaction.TransactionTotalAmount;
+            string payAccountNumber = transaction.AccountNumber;
+
+            //Repayment 
+            if (paymentData != null && string.IsNullOrWhiteSpace(paymentData.AccountFasmoNumber) == false)
+            {
+                payAccountNumber = paymentData.AccountFasmoNumber;
+                overpaidAmount = (long)(transaction.TransactionTotalAmount - paymentData.FasmoTotalAmountDue);
+                amount = overpaidAmount > 0 ? (long)paymentData.FasmoTotalAmountDue : (long)transaction.TransactionTotalAmount;
+            }
+
+            Recall:
             OperationRequest paymentRequest = new OperationRequest
             {
-                AccountNumber = transaction.AccountNumber,
-                Amount = (long)transaction.TransactionTotalAmount,
+                AccountNumber = payAccountNumber,
+                Amount = amount,
                 Type = OperationTypeEnum.REPAYMENT,
                 OriginatorRefnum = transaction.IsDop ? transaction.BankTransactionNo : transaction.TransactionReference,
                 MerchantName = cmsPaymentData.MerchantName,
@@ -104,7 +118,17 @@ namespace Plugins.PaymentGateway.Services
                 OperType = "OPTP0028"
             };
 
-            return CMSBusiness.Payment(RequestID, paymentRequest, out responseCode, out description);
+            bool result = CMSBusiness.Payment(RequestID, paymentRequest, out responseCode, out description);
+
+            if (result && overpaidAmount > 0)
+            {
+                payAccountNumber = transaction.AccountNumber;
+                amount = overpaidAmount;
+                overpaidAmount = 0;
+                goto Recall;
+            }
+
+            return result;
         }
 
         private string CreateCheckSum(string password, string timeRequest)

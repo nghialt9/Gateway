@@ -28,8 +28,8 @@ namespace Plugins.PaymentGateway.Functions
                     LogController.LogError(ex);
                 }
             }
-
-            Content = TransactionBusiness.HistoryPayment(accountNumber, dateFrom, dateTo, out ResponseCode, out Description);
+            
+            Content = PaymentBusiness.HistoryPayment(accountNumber, dateFrom, dateTo, out ResponseCode, out Description);
         }
     }
 }

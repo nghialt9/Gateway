@@ -25,7 +25,6 @@ namespace Plugins.OTPGateway.Business
         public static readonly int RequestTimeout = PluginSetting.Get<int>(PluginSettingEnum.OTPRequestTimeout);
         private static readonly string RequestTemplate = PluginSetting.Get(PluginSettingEnum.OTPRequestTemplate);
         private static readonly int RetryCount = PluginSetting.Get<int>(PluginSettingEnum.OTPTimesRetry);
-        private static readonly bool IsDefaultOTP = PluginSetting.Get<bool>(PluginSettingEnum.IsDefaultOTP);
 
         private static int GetOTPLength()
         {
@@ -148,15 +147,7 @@ namespace Plugins.OTPGateway.Business
 
             int otpLength = GetOTPLength();
             int otpTimeout = GetOTPTimeout();
-            string otpNumber = string.Empty;
-            if (IsDefaultOTP)
-            {
-                otpNumber = "123456";
-            }
-            else
-            {
-                otpNumber = FunctionBase.GetRandomNumber(otpLength);
-            }
+            string otpNumber = FunctionBase.GetRandomNumber(otpLength);
 
             Dictionary<string, string> otpData = new Dictionary<string, string>();
             otpData.Add("OTPNumber", otpNumber);

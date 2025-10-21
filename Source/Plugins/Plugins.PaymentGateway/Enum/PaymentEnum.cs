@@ -56,23 +56,6 @@
         public const string AdditionalString1 = "AdditionalString1";
         public const string AdditionalString2 = "AdditionalString2";
 
-        public const string DisbursementType = "DisbursementType";
-        public const string ReferenceNumber = "ReferenceNumber";
-        public const string OriginalTrace = "OriginalTrace";
-        public const string OriginalCreateDate = "OriginalCreateDate";
 
-        public const string QRCash = "QRCash";
-        public const string IsProd = "IsProd";
-        public const string IsFullCardnumber = "IsFullCardnumber";
-        public const string RequestId = "RequestId";
-        public const string RequestDateTime = "RequestDateTime";
-        public const string CardNumber = "CardNumber";
-        public const string ServiceCode = "ServiceCode";
-        public const string Currency = "Currency";
-        public const string ParticipantReceivingInstitutionId = "ParticipantReceivingInstitutionId";
-        public const string ParticipantCardAcceptorId = "ParticipantCardAcceptorId";
-        public const string ParticipantCardAcceptorName = "ParticipantCardAcceptorName";
-        public const string ParticipantCardAcceptorCity = "ParticipantCardAcceptorCity";
-        public const string ParticipantCardAcceptorCountry = "ParticipantCardAcceptorCountry";
     }
 }

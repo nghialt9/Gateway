@@ -13,12 +13,12 @@ namespace Plugins.ApplicationGateway.Business
     public class CRMBusiness
     {
         public static bool NumberOfLockUnlockRequest(
-     string requestID,
-     string cifNumber,
-     string ticketType,
-     out NumberLockUnlockCardData number,
-     out string responseCode,
-     out string description)
+            string requestID,
+            string cifNumber,       
+            string ticketType,
+            out NumberLockUnlockCardData number,
+            out string responseCode,
+            out string description)
         {
             Dictionary<string, string> data = new Dictionary<string, string>();
             data.Add(PluginFieldEnum.CIFNumber, cifNumber);

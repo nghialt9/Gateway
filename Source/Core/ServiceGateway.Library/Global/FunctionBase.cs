@@ -41,9 +41,6 @@ namespace ServiceGateway.Library.Global
     {
         private static readonly MethodInfo MethodLogError;
         private const string AsposeLicenseKey = "PExpY2Vuc2U+DQo8RGF0YT4NCjxMaWNlbnNlZFRvPkZsdW9yIEZlZGVyYWwgU2VydmljZXM8L0xpY2Vuc2VkVG8+DQo8RW1haWxUbz50LmoudHVtbGluQGZsdW9yLmNvbTwvRW1haWxUbz4NCjxMaWNlbnNlVHlwZT5TaXRlIFNtYWxsIEJ1c2luZXNzPC9MaWNlbnNlVHlwZT4NCjxMaWNlbnNlTm90ZT5MaW1pdGVkIHRvIDEwIHBoeXNpY2FsIGxvY2F0aW9ucywgbm90IHRvIGV4Y2VlZCAxMCBkZXZlbG9wZXJzPC9MaWNlbnNlTm90ZT4NCjxPcmRlcklEPjE5MDUwMTA5MDUxMzwvT3JkZXJJRD4NCjxVc2VySUQ+NDEyNTc3PC9Vc2VySUQ+DQo8T0VNPlRoaXMgaXMgbm90IGEgcmVkaXN0cmlidXRhYmxlIGxpY2Vuc2U8L09FTT4NCjxQcm9kdWN0cz4NCjxQcm9kdWN0PkFzcG9zZS5Ub3RhbCBmb3IgLk5FVDwvUHJvZHVjdD4NCjwvUHJvZHVjdHM+DQo8RWRpdGlvblR5cGU+RW50ZXJwcmlzZTwvRWRpdGlvblR5cGU+DQo8U2VyaWFsTnVtYmVyPjU3Y2JkY2I1LWU2NTctNGVkMS1hZWQyLWIyNjEzYmRkMzUxNzwvU2VyaWFsTnVtYmVyPg0KPFN1YnNjcmlwdGlvbkV4cGlyeT4yMDIxMDEwNjwvU3Vic2NyaXB0aW9uRXhwaXJ5Pg0KPExpY2Vuc2VWZXJzaW9uPjMuMDwvTGljZW5zZVZlcnNpb24+DQo8TGljZW5zZUluc3RydWN0aW9ucz5odHRwczovL3B1cmNoYXNlLmFzcG9zZS5jb20vcG9saWNpZXMvdXNlLWxpY2Vuc2U8L0xpY2Vuc2VJbnN0cnVjdGlvbnM+DQo8L0RhdGE+DQo8U2lnbmF0dXJlPkdOY3pidW9Ld0VFS0NRSmFRbFR1Z0Z0MzBwQndnQUVmUEFmSUNaNnY2K0NFK0FCZ202Y2JsUDhJL0tNcUppV0ZBTVRmMS9qUlhSNjFTcUtSRnBwRmwrVzFydm5kMjZZWDlmUWtJM2IvNFZxMkpIRHIxNWNaYkZOeEhtUkFBalc2Vy9iR1JjZlZCc25JRzhYc0Q3eXJwODE0Nkc4emJ5WDJCSjA1SlRDVDJZYz08L1NpZ25hdHVyZT4NCjwvTGljZW5zZT4=";
-        private static readonly string[] Digit = { "không ", "một ", "hai ", "ba ", "bốn ", "năm ", "sáu ", "bảy ", "tám ", "chín " };
-        private static readonly string[] Money = { "", "nghìn", "triệu", "tỷ", "nghìn", "triệu" };
-        private static readonly string[] Ext = { "linh ", "mốt ", "lăm ", "mươi ", "mười ", "trăm " };
 
         static FunctionBase()
         {
@@ -87,7 +84,7 @@ namespace ServiceGateway.Library.Global
         {
             if (MethodLogError != null)
             {
-                MethodLogError.Invoke(null, new object[] { exception, false });
+                MethodLogError.Invoke(null, new object[]{ exception, false });
             }
         }
 
@@ -804,16 +801,16 @@ namespace ServiceGateway.Library.Global
         }
 
         public static DateTime ToDateTime(
-            this string value,
+            this string value, 
             string format = PatternEnum.DateTimeFullUniversal)
         {
             return DateTime.TryParseExact(
-                value,
-                format,
-                CultureInfo.InvariantCulture,
-                DateTimeStyles.None,
-                out DateTime result)
-                    ? result
+                value, 
+                format, 
+                CultureInfo.InvariantCulture, 
+                DateTimeStyles.None, 
+                out DateTime result) 
+                    ? result 
                     : default;
         }
 
@@ -1178,13 +1175,13 @@ namespace ServiceGateway.Library.Global
             }
 
             int length = value.Trim().Length;
-            if (isTelephone &&
+            if (isTelephone && 
                 length == 11)
             {
                 return Regex.Match(value, "^[0-9]{11}$").Success == false;
             }
 
-            string pattern = @"^(03[23456789]|05[2689]|07[06789]|08[12345689]|09[012346789])([0-9]{7})$";
+            string pattern = @"^(03[23456789]|05[235689]|07[06789]|08[123456789]|09[012346789])([0-9]{7})$";
             return Regex.Match(value, pattern).Success == false;
         }
 
@@ -1224,13 +1221,13 @@ namespace ServiceGateway.Library.Global
 
         public static bool IsInvalidIdentityNumber(string value)
         {
-            if (string.IsNullOrWhiteSpace(value) ||
+            if (string.IsNullOrWhiteSpace(value) || 
                 IsDigit(value) == false)
             {
                 return true;
             }
 
-            return value.Length != 9 &&
+            return value.Length != 9 && 
                    value.Length != 12;
         }
 
@@ -1289,7 +1286,7 @@ namespace ServiceGateway.Library.Global
         }
 
         public static List<T> ImportExcel<T>(
-            Stream stream,
+            Stream stream, 
             int rowHeader = 1,
             bool isSupportCustomName = false) where T : class
         {
@@ -1367,7 +1364,7 @@ namespace ServiceGateway.Library.Global
                         string customName = fieldName.Replace("\n", string.Empty);
                         propertyInfo = type
                             .GetProperties()
-                            .FirstOrDefault(item =>
+                            .FirstOrDefault(item => 
                                 item.HasAttribute<DataMemberAttribute>() &&
                                 item.GetCustomAttribute<DataMemberAttribute>().Name == customName);
 
@@ -1456,8 +1453,8 @@ namespace ServiceGateway.Library.Global
         }
 
         public static byte[] ExportToExcel(
-            DataTable dtResult,
-            byte[] template,
+            DataTable dtResult, 
+            byte[] template, 
             bool printHeader = true,
             string startCell = "A1")
         {
@@ -1813,170 +1810,6 @@ namespace ServiceGateway.Library.Global
             }
         }
 
-        private static string ReadThreeNumber(long threeNumber)
-        {
-            string result = "";
-            long hundred = threeNumber / 100;
-            long dozen = (threeNumber % 100) / 10;
-            long unit = threeNumber % 10;
-
-            if (hundred == 0 && dozen == 0 && unit == 0)
-                return "";
-
-            result += Digit[hundred] + Ext[5];
-
-            if (dozen == 0 && unit != 0)
-                result += Ext[0];
-
-            if (dozen != 0 && dozen != 1)
-            {
-                result += Digit[dozen] + Ext[3];
-
-                if (dozen == 0 && unit != 0)
-                    result += Ext[0];
-            }
-
-            if (dozen == 1)
-                result += Ext[4];
-
-            switch (unit)
-            {
-                case 1:
-                    if (dozen != 0 && dozen != 1)
-                    {
-                        result += Ext[1];
-                    }
-                    else
-                    {
-                        result += Digit[unit];
-                    }
-
-                    break;
-                case 5:
-                    if (dozen == 0)
-                    {
-                        result += Digit[unit];
-                    }
-                    else
-                    {
-                        result += Ext[2];
-                    }
-
-                    break;
-                default:
-                    if (unit != 0)
-                    {
-                        result += Digit[unit];
-                    }
-
-                    break;
-            }
-
-            return result;
-        }
-
-        public static string NumberToWordsVn(string inputNumber)
-        {
-
-            bool isNegative = false;
-
-            if (!long.TryParse(inputNumber, out long number))
-            {
-                return "Số tiền âm !";
-            }
-
-            long[] location = new long[6];
-            string result = "";
-            if (number < 0)
-            {
-                return "Số tiền âm !";
-            }
-
-            if (number == 0)
-            {
-                return "Không đồng !";
-            }
-
-            if (number > 8999999999999999)
-            {
-                return "Số quá lớn!";
-            }
-
-            location[5] = number / 1000000000000000;
-            number -= location[5] * 1000000000000000;
-
-            location[4] = number / 1000000000000;
-            number -= location[4] * 1000000000000;
-
-            location[3] = number / 1000000000;
-            number -= location[3] * 1000000000;
-
-            location[2] = number / 1000000;
-            location[1] = (number % 1000000) / 1000;
-            location[0] = number % 1000;
-
-
-            int times;
-            if (location[5] > 0)
-            {
-                times = 5;
-            }
-            else if (location[4] > 0)
-            {
-                times = 4;
-            }
-            else if (location[3] > 0)
-            {
-                times = 3;
-            }
-            else if (location[2] > 0)
-            {
-                times = 2;
-            }
-            else if (location[1] > 0)
-            {
-                times = 1;
-            }
-            else
-            {
-                times = 0;
-            }
-
-            for (int i = times; i >= 0; i--)
-            {
-                string tmp = ReadThreeNumber(location[i]);
-                if (i == times && tmp.StartsWith(Digit[0]))
-                {
-                    tmp = tmp.Replace(Digit[0], "").Replace(Ext[0], "").Replace(Ext[5], "");
-                }
-
-                result += tmp;
-
-                if (location[i] > 0 || (location[i] == 0 && i == 3))
-                {
-                    result += Money[i];
-                }
-
-                if ((i > 0 && tmp.Length > 0) || (location[i] == 0 && i == 3))
-                {
-                    result += " ";
-                }
-            }
-
-            if (times > 3 && result.Trim().Split(' ').Length <= 5)
-            {
-                result += Money[3];
-            }
-
-            if (result.Substring(result.Length - 1) == ",")
-            {
-                result = result.Substring(0, result.Length - 1);
-            }
-
-            result = result.Substring(0, 1).ToUpper() + result.Substring(1);
-            return result + "đồng";
-        }
-
         public static bool HasAnyZeroOrNegative(params int[] arr)
         {
             if (arr == null || arr.Length == 0)
@@ -1984,40 +1817,6 @@ namespace ServiceGateway.Library.Global
                 return false;
             }
             return arr.Any(x => x <= 0);
-        }
-
-
-        public static string ReformatDateString(string dateString, string outputFormat)
-        {
-            DateTime? parsedDate = ParseFlexibleDate(dateString);
-
-            if (parsedDate.HasValue)
-            {
-                return parsedDate.Value.ToString(outputFormat, CultureInfo.InvariantCulture);
-            }
-
-            return string.Empty;
-        }
-
-        private static DateTime? ParseFlexibleDate(string dateString)
-        {
-            if (string.IsNullOrWhiteSpace(dateString))
-            {
-                return null;
-            }
-
-            var formats = new[]
-            {
-        "yyyyMMdd", "yyyy-MM-dd", "dd/MM/yyyy", "d/M/yyyy",
-        "dd-MM-yyyy", "MM/dd/yyyy", "M/d/yyyy"
-    };
-
-            if (DateTime.TryParseExact(dateString.Trim(), formats, CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime parsedDate))
-            {
-                return parsedDate;
-            }
-
-            return null;
         }
 
     }

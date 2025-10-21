@@ -28,19 +28,40 @@ namespace Plugins.ApplicationGateway.Functions
 
             if (FunctionBase.IsInvalidIdentityNumber(RequestContent.PersonalInfo.IdentityNumber))
             {
-                Description = "CMND/CCCD không đúng định dạng";
+                Description = DescriptionEnum.IdentityNumberValidate;
                 return;
             }
 
-            RequestContent.RequestID = RequestID;
-            bool result = ApplicationBusiness.CreateLoanApplication(
-                RequestContent,
-                out Description);
+            if (Guid.TryParse(RequestContent.ApplicationGUID, out Guid id) == false || id == Guid.Empty)
+            {
+                Description = DescriptionEnum.ApplicationGUIDvalidate;
+                return;
+            }
 
+            RequestContent.LoanApplicationId = id;
+            RequestContent.RequestID = RequestID;
+
+            bool result = true;
+            LoanApplicationData applicationData = ApplicationBusiness.GetLoanApplication(RequestContent.LoanApplicationId);
+
+            if (applicationData != null)
+            {
+                RequestContent.IsExistDatabase = true;
+
+                if (FunctionBase.IsNullOrWhiteSpace(applicationData.SubmittedApplicationNumber) == false)
+                {
+                    RequestContent.ApplicationNumber = applicationData.SubmittedApplicationNumber;
+                    goto End;
+                }
+            }
+
+            result = ApplicationBusiness.CreateLoanApplication(RequestContent, out ResponseCode, out Description);
+
+            End:
             if (result && FunctionBase.IsAllNullOrWhiteSpace(Description))
             {
                 Dictionary<string, string> content = new Dictionary<string, string>();
-                content.Add(nameof(ApplicationData.ApplicationGUID), RequestContent.LoanApplicationId.ToString("D"));
+                content.Add(nameof(ApplicationData.ApplicationGUID), RequestContent.ApplicationGUID);
                 content.Add(nameof(ApplicationData.ApplicationNumber), RequestContent.ApplicationNumber);
 
                 Content = content;

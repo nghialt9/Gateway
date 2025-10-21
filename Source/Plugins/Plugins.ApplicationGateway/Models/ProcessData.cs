@@ -1,5 +1,5 @@
-﻿using ServiceGateway.Core.Models;
-using System;
+﻿using System;
+using ServiceGateway.Core.Models;
 
 namespace Plugins.ApplicationGateway.Models
 {

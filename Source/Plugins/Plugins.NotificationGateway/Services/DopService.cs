@@ -74,6 +74,7 @@ namespace Plugins.NotificationGateway.Services
             data.Add("short_message", message.ShortMessage);
             data.Add("description_messsage", message.Content);
             data.Add("product_type", message.ProductType);
+            data.Add("type", message.Type);
             data.Add("payload", message.Payload);
 
             string content = FunctionBase.Serialize(data);

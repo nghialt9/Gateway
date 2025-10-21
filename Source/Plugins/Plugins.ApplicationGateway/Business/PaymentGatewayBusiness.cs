@@ -273,12 +273,13 @@ namespace Plugins.ApplicationGateway.Business
                 BankCode = requestData.BankCode,
                 BankTranNo = requestData.BankTranNo,
                 ReturnUrl = requestData.ReturnUrl,
-                Version = _vnPayData?.Version ?? ""
+                Version = _vnPayData?.Version ?? "",
+                Language = requestData.Language
             };
 
             RequestData requestInfo = new RequestData();
             requestInfo.RequestID = requestID;
-            requestInfo.Function = "PaymentRuleValidate";
+            requestInfo.Function = FunctionAPIEnum.PaymentRuleValidate;
             requestInfo.Data = FunctionBase.Serialize(content);
 
             ResponseData responseInfo = CoreBusiness.Execute(requestInfo);
