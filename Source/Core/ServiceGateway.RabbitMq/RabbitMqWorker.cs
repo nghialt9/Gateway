@@ -288,7 +288,7 @@ namespace ServiceGateway.RabbitMq
         {
             var channel = GetChannel();
             var consumer = new RabbitMqBasicConsumer(channel);
-            channel.BasicConsume(QueueName, noAck: true, consumer: consumer);
+            channel.BasicConsume(QueueName, noAck: false, consumer: consumer);
             return consumer;
         }
 
