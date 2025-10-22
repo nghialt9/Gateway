@@ -256,7 +256,7 @@ namespace ServiceGateway.RabbitMq
             {
                 if (!msgHandled)
                 {
-                    ////mqClient.Ack(message);
+                    mqClient.Ack(message);
                 }
 
                 this.TotalNormalMessagesReceived++;

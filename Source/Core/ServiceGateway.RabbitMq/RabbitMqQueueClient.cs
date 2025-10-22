@@ -40,7 +40,7 @@ namespace ServiceGateway.RabbitMq
 
         public virtual IMessage<T> GetAsync<T>(string queueName)
         {
-            var basicMsg = GetMessage(queueName, true);
+            var basicMsg = GetMessage(queueName, false);
             return basicMsg.ToMessage<T>();
         }
 
